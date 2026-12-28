@@ -10,12 +10,14 @@ root = Path(__file__).resolve().parent
 read = lambda p: (root / p).read_text(encoding='utf-8')
 CDN = '<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>'
 
-page = read('src/shell.html') + ''.join(read(f'src/{n}.js') for n in ('1-world', '2-game', '3-ui')) + '</script></body></html>\n'
+page = read('src/shell.html') + ''.join(read(f'src/{n}.js') for n in ('1-world', '1b-body', '2-game', '2b-post', '3-ui')) + '</script></body></html>\n'
 assert page.count(CDN) == 1
 # 音は base64 にしてHTMLの中へ入れる（Claude内の版は外部の音を読めないため）
 sounds = ','.join(f'{p.stem}:"{b64encode(p.read_bytes()).decode()}"' for p in sorted((root / 'assets/audio').glob('*.ogg')))
 assert sounds
-page = page.replace(CDN, f'<script>window.SALT_AUDIO={{{sounds}}}</script>\n' + CDN)
+# 人のモデルも同じ理由でHTMLの中へ入れる
+model = '{meta:' + read('assets/model/body.json') + ',bin:"' + b64encode((root / 'assets/model/body.bin').read_bytes()).decode() + '"}'
+page = page.replace(CDN, f'<script>window.SALT_AUDIO={{{sounds}}};window.SALT_MODEL={model}</script>\n' + CDN)
 single = page.replace(CDN, '<script>' + read('node_modules/three/build/three.min.js') + '</script>')
 release = lambda t: '\n'.join(l for l in t.split('\n') if not l.startswith('window.SALT='))
 

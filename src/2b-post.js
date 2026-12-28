@@ -1,0 +1,40 @@
+
+/* ===== 描画の仕上げ（画質「標準」以上）：物の隅の陰、明るい所のにじみ、色づくり ===== */
+// 流れ： 景色を描く → 奥行きから隅の陰を作る → 手元の銃を別に描く → 重ねて、にじみを足し、色を整えて画面へ
+const POST=(()=>{const U=v=>({value:v}),v2=()=>new T.Vector2(),VS='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
+ const tri=new T.BufferGeometry();tri.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));tri.setAttribute('uv',new T.Float32BufferAttribute([0,0,2,0,0,2],2));
+ const quad=new T.Mesh(tri,null),qs=new T.Scene(),qc=new T.OrthographicCamera(-1,1,1,-1,0,1);quad.frustumCulled=false;qs.add(quad);
+ const mat=(fs,u,add)=>new T.ShaderMaterial({uniforms:u,vertexShader:VS,fragmentShader:fs,depthTest:false,depthWrite:false,...(add?{blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,blendEquation:T.AddEquation}:{})});
+ const run=(m,rt)=>{quad.material=m;ren.setRenderTarget(rt);ren.render(qs,qc)};
+ // 隅の陰：まわりの奥行きを調べ、近くに面があるほど暗くする
+ const mAO=mat(`uniform sampler2D tD;uniform vec2 nf,tf,px;varying vec2 vUv;
+vec3 P(vec2 u){u=(floor(u/px+.25)+.5)*px;float d=texture2D(tD,u).x,z=nf.x*nf.y/((nf.y-nf.x)*d-nf.y);return vec3((u*2.-1.)*tf*-z,z);}
+void main(){if(texture2D(tD,vUv).x>=.99999){gl_FragColor=vec4(1.);return;}
+vec3 p=P(vUv),r=P(vUv+vec2(px.x,0.)),l=P(vUv-vec2(px.x,0.)),u=P(vUv+vec2(0.,px.y)),b=P(vUv-vec2(0.,px.y));
+vec3 dx=abs(r.z-p.z)<abs(p.z-l.z)?r-p:p-l,dy=abs(u.z-p.z)<abs(p.z-b.z)?u-p:p-b,n=normalize(cross(dx,dy));
+float rad=.7,ruv=rad/-p.z/tf.y*.5,a=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832,s=0.;
+for(int i=0;i<12;i++){float k=(float(i)+.5)/12.,an=a+float(i)*2.4;vec2 o=vec2(cos(an),sin(an))*sqrt(k)*ruv;o.x*=tf.y/tf.x;vec3 v=P(vUv+o)-p;float dd=dot(v,v);s+=max(0.,dot(v,n)-.012*-p.z-.015)/(dd+.03)*smoothstep(rad*rad*2.,rad*rad*.6,dd);}
+float ao=clamp(1.-s/12.*1.7,0.,1.);gl_FragColor=vec4(mix(ao,1.,smoothstep(45.,90.,-p.z)));}`,{tD:U(null),nf:U(v2()),tf:U(v2()),px:U(v2())});
+ const HDR=`uniform sampler2D tS,tV;vec3 hdr(vec2 u){vec4 v=texture2D(tV,u);return texture2D(tS,u).rgb*(1.-min(v.a,1.))+v.rgb;}`;
+ // にじみ：明るい部分だけを取り出し、縮めながらぼかして、また重ねる
+ const mPre=mat(HDR+`uniform vec2 px;varying vec2 vUv;void main(){vec3 c=(hdr(vUv+px*vec2(.5,.5))+hdr(vUv+px*vec2(-.5,.5))+hdr(vUv+px*vec2(.5,-.5))+hdr(vUv+px*vec2(-.5,-.5)))*.25;c=min(c,vec3(24.));float l=max(c.r,max(c.g,c.b)),k=clamp(l-.8,0.,.5);gl_FragColor=vec4(c*max(l-1.05,k*k)/max(l,1e-4),1.);}`,{tS:U(null),tV:U(null),px:U(v2())});
+ const BOX=`uniform sampler2D t;uniform vec2 px;varying vec2 vUv;void main(){gl_FragColor=vec4((texture2D(t,vUv+px*vec2(1.,1.))+texture2D(t,vUv+px*vec2(-1.,1.))+texture2D(t,vUv+px*vec2(1.,-1.))+texture2D(t,vUv+px*vec2(-1.,-1.))).rgb*.25,1.);}`;
+ const mDown=mat(BOX,{t:U(null),px:U(v2())}),mUp=mat(BOX,{t:U(null),px:U(v2())},true);
+ // 仕上げ：重ねる → 露出 → フィルム調の階調 → 彩度とコントラスト → 周辺を少し暗く
+ const mFin=mat(HDR+`uniform sampler2D tA,tB;uniform vec2 pa;uniform float ex,aoK,bK,dbg;varying vec2 vUv;
+vec3 aces(vec3 x){x*=.6;return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);}
+void main(){vec3 c=texture2D(tS,vUv).rgb;float ao=(texture2D(tA,vUv).r*2.+texture2D(tA,vUv+pa*vec2(1.5,.5)).r+texture2D(tA,vUv+pa*vec2(-1.5,-.5)).r+texture2D(tA,vUv+pa*vec2(.5,-1.5)).r+texture2D(tA,vUv+pa*vec2(-.5,1.5)).r)/6.;
+if(dbg>.5){gl_FragColor=vec4(vec3(ao),1.);return;}c*=mix(1.,ao,aoK);vec4 v=texture2D(tV,vUv);c=c*(1.-min(v.a,1.))+v.rgb;c+=texture2D(tB,vUv).rgb*bK;c=aces(c*ex);
+float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.16);c=mix(c,c*c*(3.-2.*c),.3);c*=mix(vec3(.95,1.,1.06),vec3(1.05,1.,.95),smoothstep(0.,1.,l));
+vec2 q=vUv-.5;c*=1.-dot(q,q)*.42;c=clamp(c,0.,1.);c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));
+gl_FragColor=vec4(c+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.,1.);}`,{tS:U(null),tV:U(null),tA:U(null),tB:U(null),pa:U(v2()),ex:U(1),aoK:U(.85),bK:U(.11),dbg:U(0)});
+ let R=null;const none=new T.Scene(),kill=()=>{if(R){for(const t of[R.s,R.v,R.a,...R.b])t.dispose();R.s.depthTexture.dispose();R=null}};
+ return{get on(){return!!R},kill,fin:mFin,
+  size(w,h){kill();if(!S.q||!ren.capabilities.isWebGL2)return;const o={type:T.HalfFloatType,samples:4},rt=(x,y,p)=>new T.WebGLRenderTarget(Math.max(1,x|0),Math.max(1,y|0),p);
+   R={w,h,s:rt(w,h,{...o,depthTexture:new T.DepthTexture(w,h,T.FloatType)}),v:rt(w,h,o),a:rt(w/2,h/2,{depthBuffer:false}),b:[]};for(let i=1;i<=5;i++)R.b.push(rt(w>>i,h>>i,{type:T.HalfFloatType,depthBuffer:false}))},
+  draw(vmOn){ren.setRenderTarget(R.s);ren.clear();ren.render(scene,cam);ren.setRenderTarget(R.v);ren.setClearAlpha(0);ren.clear();ren.setClearAlpha(1);ren.render(vmOn?vmScene:none,vmCam);
+   const t=Math.tan(cam.fov*Math.PI/360);mAO.uniforms.tD.value=R.s.depthTexture;mAO.uniforms.nf.value.set(cam.near,cam.far);mAO.uniforms.tf.value.set(t*cam.aspect,t);mAO.uniforms.px.value.set(1/R.w,1/R.h);run(mAO,R.a);
+   mPre.uniforms.tS.value=R.s.texture;mPre.uniforms.tV.value=R.v.texture;mPre.uniforms.px.value.set(1/R.w,1/R.h);run(mPre,R.b[0]);
+   for(let i=1;i<5;i++){mDown.uniforms.t.value=R.b[i-1].texture;mDown.uniforms.px.value.set(1/R.b[i-1].width,1/R.b[i-1].height);run(mDown,R.b[i])}
+   for(let i=4;i>0;i--){mUp.uniforms.t.value=R.b[i].texture;mUp.uniforms.px.value.set(.5/R.b[i].width,.5/R.b[i].height);run(mUp,R.b[i-1])}
+   const u=mFin.uniforms;u.tS.value=R.s.texture;u.tV.value=R.v.texture;u.tA.value=R.a.texture;u.tB.value=R.b[0].texture;u.pa.value.set(1/R.a.width,1/R.a.height);u.ex.value=ren.toneMappingExposure;run(mFin,null)}}})();

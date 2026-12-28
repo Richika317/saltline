@@ -23,9 +23,13 @@ npm run build
 |---|---|
 | `src/shell.html` | 画面のHTMLとCSS |
 | `assets/audio/` | 効果音とBGM。ビルド時にHTMLへ入る |
+| `assets/model/` | 人の体と動き。ビルド時にHTMLへ入る |
+| `tools/make_model.mjs` | 人のモデルを原データから作り直すスクリプト（ふだんは不要） |
 | `tools/make_audio.py` | 音を原音から作り直すスクリプト（ふだんは不要） |
-| `src/1-world.js` | 武器とキャラの数値、キー設定、マップ、当たり判定、経路探索、モデル |
+| `src/1-world.js` | 武器とキャラの数値、キー設定、マップ、当たり判定、経路探索 |
+| `src/1b-body.js` | 銃のモデル、人のモデルと装備、体の動き |
 | `src/2-game.js` | 音、効果、移動、戦闘、ボット |
+| `src/2b-post.js` | 描画の仕上げ（隅の陰、にじみ、色づくり） |
 | `src/3-ui.js` | 一人称の銃、入力、感度、HUD、試合の進行、メニュー |
 
 移動の数値は `src/2-game.js` の `PH` と `move()`、武器は `src/1-world.js` の `WEAPONS` にあります。
@@ -38,6 +42,7 @@ Playwright（Python版）を使います。先にビルドしてください。
 python3 tests/movement_test.py   # 速度、ジャンプ、壁ジャン、バニホの計測とボット
 python3 tests/input_test.py      # 感度とキー割り当て
 python3 tests/sound_test.py      # 効果音の再生とBGMの切り替え
+python3 tests/graphics_test.py   # 画質ごとの描画と、体の動き
 python3 tests/keys_test.py       # 本物のCtrl+WとEsc（LinuxとXvfb、python-xlibが必要）
 ```
 
@@ -45,6 +50,7 @@ python3 tests/keys_test.py       # 本物のCtrl+WとEsc（LinuxとXvfb、python
 
 - [three.js](https://threejs.org/) 0.160.0（MITライセンス）
 - 効果音とBGM：すべてCC0の素材。作者と入手先は [CREDITS.md](assets/audio/CREDITS.md)
+- 人の体と動き：Quaternius の Universal Animation Library（CC0）。詳しくは [CREDITS.md](assets/model/CREDITS.md)
 - 移動の数値：[Apex Movement Wiki](https://apexmovement.tech/)、[legendary-movement](https://github.com/sanford/legendary-movement)
 
 Apex LegendsおよびRespawn Entertainmentとは関係のない個人制作です。

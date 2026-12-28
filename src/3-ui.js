@@ -1,8 +1,13 @@
 
 /* ===== 一人称の銃 ===== */
-const V0={kick:0,flash:0,land:0,vig:0,bob:0,sx:0,sy:0,k:0};const vm=new T.Group();vmScene.add(vm);const vmG=new T.Mesh(GUNS.ar.geo,charM);vm.add(vmG);
+const V0={kick:0,flash:0,land:0,vig:0,bob:0,sx:0,sy:0,k:0};const vm=new T.Group();vmScene.add(vm);const vmG=new T.Mesh(GUNS.ar.geo,gunM);vm.add(vmG);
 const vmF=new T.Sprite(new T.SpriteMaterial({map:radial,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));vm.add(vmF);vmF.visible=false;const dot=new T.Mesh(new T.CircleGeometry(.0022,16),new T.MeshBasicMaterial({color:0xff3a1f,toneMapped:false}));vm.add(dot);let vmA=null;
-function vmArms(cls){if(vmA)vm.remove(vmA);const o=newAcc(),ac=CLASSES[cls].col;for(const [hx,hy,hz,ex,ey,ez]of[[.0,-.1,.05,.15,-.32,.42],[-.01,-.05,-.27,-.26,-.34,.2]]){const h=V(hx,hy,hz),e=V(ex,ey,ez),d=e.clone().sub(h),q=new T.Quaternion().setFromUnitVectors(V(0,1,0),d.clone().normalize());vgeo(o,new T.CapsuleGeometry(.043,d.length()*.8,4,12),'#11a3b2',new T.Matrix4().compose(h.clone().lerp(e,.62),q,V(1,1,1)));vgeo(o,new T.CapsuleGeometry(.047,.05,4,12),ac,new T.Matrix4().compose(h.clone().lerp(e,.27),q,V(1,1,1)));vgeo(o,new T.SphereGeometry(.043,12,8),'#3b3540',mx(h.x,h.y,h.z));for(let i=0;i<4;i++)vgeo(o,new T.CapsuleGeometry(.012,.035,3,6),'#3b3540',mx(h.x+(hx<0?.028:-.03),h.y+(hx<0?.02:0)+(hx<0?0:i*-.02+.03),h.z-.02+(hx<0?i*.024-.03:0),0,0,hx<0?.3:0))}vmA=new T.Mesh(bake(o),charM);vm.add(vmA)}
+function vmArms(cls){if(vmA)vm.remove(vmA);const o=newAcc(),ac=CLASSES[cls].col,cap=(r,l)=>new T.CapsuleGeometry(r,l,4,12);
+ // [手の位置, ひじの位置]：右手は銃把、左手は被筒
+ for(const [hx,hy,hz,ex,ey,ez]of[[.0,-.1,.05,.15,-.32,.42],[-.01,-.05,-.27,-.26,-.34,.2]]){const h=V(hx,hy,hz),e=V(ex,ey,ez),d=e.clone().sub(h),L=d.length(),q=new T.Quaternion().setFromUnitVectors(V(0,1,0),d.clone().normalize()),at=(g,c,k)=>vgeo(o,g,c,new T.Matrix4().compose(h.clone().lerp(e,k),q,V(1,1,1)));
+  at(cap(.044,L*.74),'#3a3340',.62);at(cyl(.05,.11,14,.047),'#efe6df',.3);at(cyl(.052,.022,14),ac,.21);at(cyl(.052,.014,14),'#11a3b2',.4);at(cyl(.046,.05,14,.04),'#241d29',.12);
+  vgeo(o,rbox(.074,.05,.09,.02),'#241d29',mx(h.x,h.y+(hx<0?.0:.01),h.z+(hx<0?0:.01),hx<0?0:.35,0,hx<0?.2:0));vgeo(o,rbox(.03,.03,.06,.012),'#3a3340',mx(h.x+(hx<0?.04:-.042),h.y+.015,h.z-.01));
+  for(let i=0;i<4;i++)vgeo(o,new T.CapsuleGeometry(.0115,.036,3,6),'#241d29',mx(h.x+(hx<0?.03:-.032),h.y+(hx<0?.022:0)+(hx<0?0:i*-.02+.032),h.z-.02+(hx<0?i*.024-.03:0),0,0,hx<0?.3:0))}vmA=new T.Mesh(bake(o),charM);vm.add(vmA)}
 function vmGun(){const g=GUNS[W_(me).id];vmG.geometry=g.geo;vmF.position.set(0,.01,g.mz-.05);dot.position.set(0,g.sy,-.1);dot.visible=W_(me).id!='sr'}
 const hookL=new T.Mesh(cyl(.02,1,6),new T.MeshBasicMaterial({color:0xf2b632}));hookL.visible=false;scene.add(hookL);
 
@@ -107,8 +112,8 @@ function step(dt){now+=dt;if(!G.over)G.t-=dt;if(G.t<=0&&!G.over)finish();
  for(const a of actors){if(!a.alive){a.rt-=dt;if(a.rt<=0&&!G.over){a.scanT=0;spawn(a)}}else if(a.me)playerStep(dt);else{common(a,dt);think(a,dt)}}for(const k in J)J[k]=false;worldStep(dt);fxStep(dt);
  for(const a of actors)if(!a.me||!a.alive)pose(a,dt)}
 let last=0,ft=16,pr=1,prT=0,menuT=rnd(6);
-function size(){const w=innerWidth,h=innerHeight;ren.setPixelRatio(pr*Math.min(devicePixelRatio||1,S.q==2?2:S.q?1.5:1));ren.setSize(w,h,false);cam.aspect=vmCam.aspect=w/h;cam.updateProjectionMatrix();vmCam.updateProjectionMatrix()}addEventListener('resize',size);
-function render(){ren.clear();ren.render(scene,cam);if(!G.demo&&me.alive&&vm.visible){ren.clearDepth();ren.render(vmScene,vmCam)}}
+function size(){const w=innerWidth,h=innerHeight;ren.setPixelRatio(pr*Math.min(devicePixelRatio||1,S.q==2?1.5:1));ren.setSize(w,h,false);const b=ren.getDrawingBufferSize(new T.Vector2());POST.size(b.x,b.y);cam.aspect=vmCam.aspect=w/h;cam.updateProjectionMatrix();vmCam.updateProjectionMatrix()}addEventListener('resize',size);
+function render(){const v=!G.demo&&me.alive&&vm.visible;if(POST.on){POST.draw(v);return}ren.setRenderTarget(null);ren.clear();ren.render(scene,cam);if(v){ren.clearDepth();ren.render(vmScene,vmCam)}}
 function quality(){sun.castShadow=S.q>0;const n=S.q==2?4096:2048;if(sun.shadow.mapSize.x!=n){sun.shadow.mapSize.set(n,n);sun.shadow.map?.dispose();sun.shadow.map=null}pr=1;size()}
 function frame(t){requestAnimationFrame(frame);const raw=Math.min(100,t-last);last=t;if(!G||document.hidden)return;let dt=Math.min(.05,raw/1000);ft=lerp(ft,raw,.04);prT+=raw;if(prT>1500){prT=0;const o=pr;if(ft>24)pr=Math.max(.5,pr-.12);else if(ft<14&&pr<1)pr=Math.min(1,pr+.06);if(o!=pr)size()}
  sky.material.uniforms.t.value+=dt;if(G.demo){step(dt);menuT+=dt*.05;cam.position.set(Math.cos(menuT)*33,13+Math.sin(menuT*2.3)*3,Math.sin(menuT)*25);cam.lookAt(0,2.5,0);cam.fov=58;if(innerWidth>900){cam.setViewOffset(innerWidth,innerHeight,-innerWidth*.17,0,innerWidth,innerHeight)}cam.updateProjectionMatrix();sky.position.copy(cam.position);render();return}
@@ -143,5 +148,5 @@ function setBind(code){const {k,i}=cap;let m=code?'':'空欄にしました。';
 sets($('sets'));keys($('keys'));$('touch').hidden=!matchMedia('(hover:none) and (pointer:coarse)').matches;
 const signs=()=>{sign('A',-17.83,5.9,-24,Math.PI/2,2);sign('1',-24,1.6,13.27,0,1.9,'#fdeee4');sign('塩',-24,8,-13.6,0,.01)};(document.fonts?Promise.race([document.fonts.load('40px "Dela Gothic One"','A1塩'),new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).catch(()=>{}).then(signs);
 quality();setup(true);$('go').disabled=false;$('go').textContent='出撃する';$('go').onclick=start;requestAnimationFrame(t=>{last=t;frame(t)});
-window.SALT={holster,BUF,SND,get ac(){return AC},get bgm(){return bgm&&bgm.n},get bgmGain(){return bgmG&&bgmG.gain.value},step,render,viewStep,hud,start,think,get a(){return actors},get g(){return G},get me(){return me},nodes,path,nodeAt,cam,S,K,J,sky,free,setup,spawn,hold(f){K.fire=f},ads(f){K.ads=f},turnCm,get kb(){return kb},get err(){return window.__le},get paused(){return paused},get dn(){return dn},stop(){G=G;window.requestAnimationFrame=()=>0}};
+window.SALT={W:WEAPONS,vmGun,GUNS,gunM,vmScene,quality,POST,pose,vm,scene,ren,T,holster,BUF,SND,get ac(){return AC},get bgm(){return bgm&&bgm.n},get bgmGain(){return bgmG&&bgmG.gain.value},step,render,viewStep,hud,start,think,get a(){return actors},get g(){return G},get me(){return me},nodes,path,nodeAt,cam,S,K,J,sky,free,setup,spawn,hold(f){K.fire=f},ads(f){K.ads=f},turnCm,get kb(){return kb},get err(){return window.__le},get paused(){return paused},get dn(){return dn},stop(){G=G;window.requestAnimationFrame=()=>0}};
 }
