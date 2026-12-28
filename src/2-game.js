@@ -1,9 +1,10 @@
 
 /* ===== 音（素材は assets/audio。読めないときは合成音で代わる） ===== */
-let AC,master,noise,bgmG,bgm=null,bgmWant='';const BUF={},AUD=window.SALT_AUDIO||{};
+let AC,master,noise,bgmG,bgm=null,bgmWant='',wind=null;const BUF={},AUD=window.SALT_AUDIO||{};
 function audio(){if(AC){AC.resume();return}try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createDynamicsCompressor();const g=AC.createGain();master.connect(g);g.connect(AC.destination);master.g=g;g.gain.value=S.vol;noise=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
  bgmG=AC.createGain();bgmG.gain.value=S.bgm;bgmG.connect(AC.destination);
  const w=AC.createBufferSource(),f=AC.createBiquadFilter(),q=AC.createGain();w.buffer=noise;w.loop=true;w.playbackRate.value=.4;f.type='lowpass';f.frequency.value=380;q.gain.value=.05;w.connect(f).connect(q).connect(master);w.start();
+ {const w2=AC.createBufferSource(),f2=AC.createBiquadFilter(),q2=AC.createGain();w2.buffer=noise;w2.loop=true;f2.type='bandpass';f2.Q.value=.6;f2.frequency.value=700;q2.gain.value=0;w2.connect(f2).connect(q2).connect(master);w2.start();wind={f:f2,g:q2}}
  for(const k in AUD){const s=atob(AUD[k]),u=new Uint8Array(s.length);for(let i=0;i<u.length;i++)u[i]=s.charCodeAt(i);AC.decodeAudioData(u.buffer).then(b=>{BUF[k]=b;if(k=='bgm_'+bgmWant)music(bgmWant)}).catch(()=>{})}}catch(e){AC=null}}
 // BGM：menu か battle。曲が変わるときは1秒で入れ替える。読み込み中なら終わりしだい鳴らす
 function music(n){bgmWant=n;if(!AC||bgm&&bgm.n==n)return;const t=AC.currentTime,b=BUF['bgm_'+n];if(bgm){const o=bgm;o.g.gain.cancelScheduledValues(t);o.g.gain.setValueAtTime(o.g.gain.value,t);o.g.gain.linearRampToValueAtTime(0,t+1);o.s.stop(t+1.05);bgm=null}if(!n||!b)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.loop=true;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+1);s.connect(g).connect(bgmG);s.start();bgm={n,s,g}}
@@ -25,7 +26,7 @@ const SND={...SYN,
  step(p,v,hard){smp((hard?'hard':'salt')+(Math.random()*5|0),p,v*(hard?1:1.3),4)||SYN.step(p,v)},click(n=0){smp(['reload','loaded','swap'][n],0,.4)||SYN.click(n)},holster(){smp('holster',0,.45)||SYN.click(2)},
  slide(p){smp('slide',p,.3,6);SYN.slide(p)},jump(p){smp('jump',p,.16,4)||SYN.jump(p)},land(p,v){smp('land',p,Math.min(.6,v*.045),5)||SYN.land(p,v)},swing(){smp('swing',0,.4)||SYN.jump(0)},
  boom(p){smp(n2('boom'),p,1.1,16,1,1)?smp('low',p,.9,16):SYN.boom(p)},zap(p){smp('hook',p,.45)||SYN.zap(p)},dome(p){smp('dome',p,.4)||SYN.zap(p)},pulse(p){smp('pulse',p,.4)||SYN.pulse(p)},pad(p){smp('launch',p,.6)||SYN.pad(p)},
- heal(){smp('heal',0,.25)||SYN.heal()},ult(){smp('ult',0,.32)||SYN.ult()},end(w){smp(w?'win':'lose',0,.6)||SYN.end(w)}};
+ heal(){smp('heal',0,.55)||SYN.heal()},healTick(k){smp('loaded',0,.1+.12*k,9,.75+k*.9)},healStart(){smp('swap',0,.4,9,.8);smp('pulse',0,.16,9,1.5)},ult(){smp('ult',0,.32)||SYN.ult()},end(w){smp(w?'win':'lose',0,.6)||SYN.end(w)}};
 
 /* ===== 効果 ===== */
 const NP=420,pm=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial(),NP),ps=[];pm.frustumCulled=false;scene.add(pm);for(let i=0;i<NP;i++){ps.push({l:0,p:V(),v:V()});pm.setColorAt(i,new T.Color(1,1,1))}let pi=0;const _m=new T.Matrix4(),_c=new T.Color();
@@ -104,7 +105,7 @@ function fire(a){const w=W_(a),d=w.d;if(a.hol||a.cool>0||a.rel>0||a.sw>0||!w.amm
  a.shots++;if(hits.size)a.hitn++;for(const [e,h]of hits)damage(e,Math.round(h.n*(a.me?1:DIFF[S.diff].dmg**(e.team==0||e.me?1:0))),a,d.name,h.head,h.p);
  SND.shot(w.id,a.me?0:a.pos);if(a.me){const s=1-a.ads*.35;V0.kick=1;a.pitch=Math.min(1.5,a.pitch+d.kick*s*Math.PI/180*rnd(.8,1.15));a.yaw+=d.side*s*rnd(-1,1)*Math.PI/180;a.recY+=d.kick*s*.55*Math.PI/180;V0.flash=.045}else{puff(m,.55,.06);if(m.distanceTo(cam.position)<25){flashL.position.copy(m);flashL.intensity=16}}
  return true}
-function damage(e,n,a,how,head,p){if(!e.alive||G.over||now<e.prot||n<=0)return;const had=e.sh>0,s=Math.min(e.sh,n);e.sh-=s;const h=Math.min(e.hp,n-s);e.hp-=h;const real=s+h;e.hurtT=now;e.healT=0;a.dmg+=real;a.z+=real;e.by.set(a,now);if(e.ai&&!e.me){e.ai.hit=a;e.ai.hitT=now}
+function damage(e,n,a,how,head,p){if(!e.alive||G.over||now<e.prot||n<=0)return;const had=e.sh>0,s=Math.min(e.sh,n);e.sh-=s;const h=Math.min(e.hp,n-s);e.hp-=h;const real=s+h;e.hurtT=now;if(!e.me)e.healT=0;a.dmg+=real;a.z+=real;e.by.set(a,now);if(e.ai&&!e.me){e.ai.hit=a;e.ai.hitT=now}
  const brk=had&&e.sh<=0;if(brk){SND.crack(a.me||e.me?0:e.pos);burst(p||e.pos,14,0x9ff0ff,5,.08,.6)}
  if(a.me&&e!=a){num(n,e,head,had,p);hitmark(head,brk,e.hp<=0);SND.hit(head)}if(e.me){SND.hurt();V0.vig=Math.min(1,V0.vig+n/70);shake=Math.min(.8,shake+n/130);if(a!=e)dirMark(a.pos)}
  if(e.hp<=0)kill(e,a,how,head)}
@@ -131,12 +132,12 @@ function worldStep(dt){for(let i=nades.length;i--;){const n=nades[i];n.t-=dt;n.v
  for(const p of PADS)p.r.position.y=.22+Math.sin(now*4)*.06}
 function common(a,dt){a.cool-=dt;a.sw-=dt;a.bloom=Math.max(0,a.bloom-dt*1.6);a.z+=dt*(a.me?9:6);if(a.ulT>0)a.ulT-=dt;const w=W_(a),q=(a.ulT>0&&a.cls!='iwato')?1.6:1;if(a.rel>0){a.rel-=dt*q;if(a.rel<=0){w.ammo=w.d.mag;if(a.me)SND.click(1)}}
  if(a.cls=='mihari'&&a.ulT>0)for(const e of enemies(a))e.scanT=Math.max(e.scanT,now+.3);
- if(a.healT>0){a.healT-=dt;if(a.healT<=0){a.sh=Math.min(100,a.sh+50);a.cells--;if(a.me)SND.heal()}}
+ if(a.healT>0){a.healT-=dt;if(a.healT<=0){a.sh=Math.min(100,a.sh+50);a.cells--;if(a.me){SND.heal();V0.hfx=1}}}
  if(now-a.hurtT>6.5){if(a.hp<100)a.hp=Math.min(100,a.hp+22*dt);else if(a.sh<100)a.sh=Math.min(100,a.sh+16*dt)}}
-const reload=a=>{const w=W_(a);if(a.hol||a.rel>0||w.ammo>=w.d.mag||a.sw>0)return;a.rel=w.d.rel;a.healT=0;if(a.me)SND.click()};
+const reload=a=>{const w=W_(a);if(a.hol||a.rel>0||w.ammo>=w.d.mag||a.sw>0||a.me&&a.healT>0)return;a.rel=w.d.rel;a.healT=0;if(a.me)SND.click()};
 // 武器をしまう：しまい終わると移動が速くなる。撃つか武器を選ぶと取り出す
-function holster(a){if(a.hol){swap(a,a.cur);return}a.hol=true;a.rel=0;a.sw=.25;setGun(a);if(a.me)SND.holster()}
-function swap(a,i){if(i==a.cur&&!a.hol||!a.w[i])return;a.cur=i;a.hol=false;a.rel=0;a.sw=.38;a.healT=0;setGun(a);if(a.me){SND.click(2);vmGun()}}
+function holster(a){if(a.me&&a.healT>0)return;if(a.hol){swap(a,a.cur);return}a.hol=true;a.rel=0;a.sw=.25;setGun(a);if(a.me)SND.holster()}
+function swap(a,i){if(i==a.cur&&!a.hol||!a.w[i]||a.me&&a.healT>0)return;a.cur=i;a.hol=false;a.rel=0;a.sw=.38;a.healT=0;setGun(a);if(a.me){SND.click(2);vmGun()}}
 
 /* ===== ボット ===== */
 function think(b,dt){const A=b.ai,D=DIFF[b.team==0?'normal':S.diff],w=W_(b),o={},e0=eye(b);
