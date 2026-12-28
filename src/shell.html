@@ -36,7 +36,7 @@ details{border-top:1px solid rgba(255,255,255,.25);padding:10px 0}summary{font-w
 label.f{grid-template-columns:minmax(0,1fr) auto!important}input[type=number]{width:110px;min-height:40px;font:700 17px "Saira Semi Condensed",sans-serif;text-align:right;color:#fff;background:rgba(0,0,0,.3);border:1px solid rgba(255,238,232,.45);border-radius:6px;padding:4px 8px}input[type=checkbox]{width:24px;height:24px;accent-color:var(--foe)}
 @media(max-width:480px){.bd{grid-template-columns:minmax(0,1fr) 80px 80px}}
 label.s{display:grid;grid-template-columns:200px minmax(0,1fr) 40px;gap:10px;align-items:center;min-height:44px;font-size:15px}input[type=range]{width:100%;accent-color:var(--foe)}
-#touch{background:var(--foe);padding:10px 12px;border-radius:6px;margin:0 0 14px}
+#touch,#inframe{background:var(--foe);padding:10px 12px;border-radius:6px;margin:0 0 14px}
 </style>
 <style>
 #title{position:fixed;inset:0;z-index:5;cursor:pointer;display:grid;grid-template-rows:1fr auto 1fr;justify-items:center;text-align:center;background:radial-gradient(ellipse at 50% 42%,rgba(42,24,38,0) 0,rgba(42,24,38,.2) 45%,rgba(26,12,22,.88) 100%),linear-gradient(180deg,rgba(26,12,22,.5) 0,rgba(26,12,22,0) 22%,rgba(26,12,22,0) 60%,rgba(26,12,22,.9) 100%);text-shadow:0 2px 14px rgba(26,12,22,.8)}
@@ -59,6 +59,7 @@ label.s{display:grid;grid-template-columns:200px minmax(0,1fr) 40px;gap:10px;ali
 <p class="go">クリックで続行</p><p class="ft"><span>キーボードとマウスで遊びます</span><span>相手はすべてAIです</span></p></div>
 <main id="menu" hidden><div class="in">
 <h1>ソルトライン</h1><p class="lead">桃色の塩湖に浮かぶ精製基地で、AIの隊と撃ち合うチームデスマッチ。</p>
+<p id="inframe" hidden>いまは別の画面の中（プレビューなど）で開いています。この状態ではマウスを固定できず、カーソルが画面の外へ出ます。ファイルをダウンロードして、ChromeかEdgeで直接開いてください。</p>
 <p id="touch" hidden>このゲームはキーボードとマウスで遊びます。パソコンで開いてください。</p>
 <fieldset><legend>キャラクター</legend><div class="cards" id="cls"></div></fieldset>
 <fieldset><legend>メイン武器</legend><div class="row" id="w1"></div></fieldset><fieldset><legend>サブ武器</legend><div class="row" id="w2"></div></fieldset>
@@ -88,6 +89,7 @@ label.s{display:grid;grid-template-columns:200px minmax(0,1fr) 40px;gap:10px;ali
 #banner{left:50%;top:66%;transform:translateX(-50%);text-align:center;font-weight:900;font-size:22px;white-space:nowrap;opacity:0;transition:opacity .2s}#banner small{display:block;font-size:16px;font-weight:700}
 #prompt{left:50%;top:58%;transform:translateX(-50%);background:var(--plate);border-radius:4px;padding:3px 12px;font-size:15px;white-space:nowrap}
 #hfx{inset:0;opacity:0;background:radial-gradient(ellipse at center,transparent 40%,rgba(99,228,240,.75))}
+#nolock{left:50%;top:96px;transform:translateX(-50%);max-width:min(720px,92vw);background:var(--foe);border-radius:4px;padding:4px 14px;font-weight:700;font-size:15px;text-align:center;text-shadow:none}
 #healp{left:50%;top:73%;transform:translateX(-50%);width:min(320px,60vw);text-align:center;font-weight:900;font-size:16px}#healp i{display:block;height:12px;margin-bottom:6px;background:rgba(38,22,34,.75);border:2px solid #63e4f0;position:relative;overflow:hidden}#healp i::before{content:"";position:absolute;inset:0;background:#63e4f0;transform-origin:0 0;transform:scaleX(var(--v,0))}#healp small{display:block;font-weight:700;font-size:13px;color:#f3d5d3}
 #vig{inset:0;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(214,32,20,.75))}
 #scope{inset:0;background:radial-gradient(circle at center,transparent 0 37vh,#150a12 37.4vh)}#scope::before,#scope::after{content:"";position:absolute;background:#150a12}#scope::before{left:50%;top:0;bottom:0;width:2px;margin-left:-1px}#scope::after{top:50%;left:0;right:0;height:2px;margin-top:-1px}
@@ -118,7 +120,7 @@ label.s{display:grid;grid-template-columns:200px minmax(0,1fr) 40px;gap:10px;ali
 <div id="abil"><div class="ab" id="aq"><b class="n">Q</b><span></span></div><div class="ab" id="az"><b class="n">Z</b><span></span></div><div class="ab" id="ag"><b class="n">G</b><span></span></div></div>
 <div id="gun"><div id="ammo" class="n"></div><div id="gname"></div><div id="gother"></div></div>
 <div id="x"><i></i><i></i><i></i><i></i><i></i></div><svg id="hit" viewBox="0 0 34 34"><path d="M3 3l8 8M31 3l-8 8M3 31l8-8M31 31l-8-8"/></svg>
-<div id="nums" class="n"></div><div id="dirs"></div><div id="banner"></div><div id="prompt" hidden></div><div id="healp" hidden><i></i><span id="healt"></span><small>射撃かダッシュで中断</small></div><div id="dead" hidden></div><div id="board" hidden></div>
+<div id="nums" class="n"></div><div id="dirs"></div><div id="banner"></div><div id="prompt" hidden></div><div id="nolock" hidden>マウスを固定できていません。クリックでもう一度試します。直らないときは、ファイルをChromeかEdgeで直接開いてください。</div><div id="healp" hidden><i></i><span id="healt"></span><small>射撃かダッシュで中断</small></div><div id="dead" hidden></div><div id="board" hidden></div>
 </div>
 <div id="over" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
