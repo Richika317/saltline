@@ -50,7 +50,7 @@ python3 tests/keys_test.py       # 本物のCtrl+WとEsc（LinuxとXvfb、python
 
 - [three.js](https://threejs.org/) 0.160.0（MITライセンス）
 - 効果音とBGM：すべてCC0の素材。作者と入手先は [CREDITS.md](assets/audio/CREDITS.md)
-- 人の体と動き：Quaternius の Universal Animation Library（CC0）。詳しくは [CREDITS.md](assets/model/CREDITS.md)
+- 人の体と動き：Quaternius の Ultimate Modular Men / Women と Universal Animation Library（CC0）。詳しくは [CREDITS.md](assets/model/CREDITS.md)
 - 移動の数値：[Apex Movement Wiki](https://apexmovement.tech/)、[legendary-movement](https://github.com/sanford/legendary-movement)
 
 Apex LegendsおよびRespawn Entertainmentとは関係のない個人制作です。

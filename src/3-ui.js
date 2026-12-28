@@ -2,12 +2,14 @@
 /* ===== 一人称の銃 ===== */
 const V0={kick:0,flash:0,land:0,vig:0,bob:0,sx:0,sy:0,k:0};const vm=new T.Group();vmScene.add(vm);const vmG=new T.Mesh(GUNS.ar.geo,gunM);vm.add(vmG);
 const vmF=new T.Sprite(new T.SpriteMaterial({map:radial,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));vm.add(vmF);vmF.visible=false;const dot=new T.Mesh(new T.CircleGeometry(.0022,16),new T.MeshBasicMaterial({color:0xff3a1f,toneMapped:false}));vm.add(dot);let vmA=null;
-function vmArms(cls){if(vmA)vm.remove(vmA);const o=newAcc(),ac=CLASSES[cls].col,cap=(r,l)=>new T.CapsuleGeometry(r,l,4,12);
+// 一人称の腕。色は三人称の体に合わせる：[腕, 袖口, 手]。ハヤテとミハリは素肌の腕、イワトは長袖に手袋
+const VARM={hayate:['#ba9c79','#ba9c79','#2b2926'],mihari:['#cead86','#cead86','#cead86'],iwato:['#4f535a','#3a3d44','#312e2b']};
+function vmArms(cls){if(vmA)vm.remove(vmA);const o=newAcc(),ac=CLASSES[cls].col,[ca,cc,ch]=VARM[cls],cap=(r,l)=>new T.CapsuleGeometry(r,l,4,12);
  // [手の位置, ひじの位置]：右手は銃把、左手は被筒
  for(const [hx,hy,hz,ex,ey,ez]of[[.0,-.1,.05,.15,-.32,.42],[-.01,-.05,-.27,-.26,-.34,.2]]){const h=V(hx,hy,hz),e=V(ex,ey,ez),d=e.clone().sub(h),L=d.length(),q=new T.Quaternion().setFromUnitVectors(V(0,1,0),d.clone().normalize()),at=(g,c,k)=>vgeo(o,g,c,new T.Matrix4().compose(h.clone().lerp(e,k),q,V(1,1,1)));
-  at(cap(.044,L*.74),'#3a3340',.62);at(cyl(.05,.11,14,.047),'#efe6df',.3);at(cyl(.052,.022,14),ac,.21);at(cyl(.052,.014,14),'#11a3b2',.4);at(cyl(.046,.05,14,.04),'#241d29',.12);
-  vgeo(o,rbox(.074,.05,.09,.02),'#241d29',mx(h.x,h.y+(hx<0?.0:.01),h.z+(hx<0?0:.01),hx<0?0:.35,0,hx<0?.2:0));vgeo(o,rbox(.03,.03,.06,.012),'#3a3340',mx(h.x+(hx<0?.04:-.042),h.y+.015,h.z-.01));
-  for(let i=0;i<4;i++)vgeo(o,new T.CapsuleGeometry(.0115,.036,3,6),'#241d29',mx(h.x+(hx<0?.03:-.032),h.y+(hx<0?.022:0)+(hx<0?0:i*-.02+.032),h.z-.02+(hx<0?i*.024-.03:0),0,0,hx<0?.3:0))}vmA=new T.Mesh(bake(o),charM);vm.add(vmA)}
+  at(cap(.042,L*.74),ca,.62);at(cyl(.046,.11,14,.043),cc,.3);at(cyl(.048,.02,14),'#25222a',.2);at(cyl(.049,.006,14),ac,.2);at(cyl(.043,.05,14,.038),ch,.12);
+  vgeo(o,rbox(.074,.05,.09,.02),ch,mx(h.x,h.y+(hx<0?.0:.01),h.z+(hx<0?0:.01),hx<0?0:.35,0,hx<0?.2:0));vgeo(o,rbox(.03,.03,.06,.012),ch,mx(h.x+(hx<0?.04:-.042),h.y+.015,h.z-.01));
+  for(let i=0;i<4;i++)vgeo(o,new T.CapsuleGeometry(.0115,.036,3,6),ch,mx(h.x+(hx<0?.03:-.032),h.y+(hx<0?.022:0)+(hx<0?0:i*-.02+.032),h.z-.02+(hx<0?i*.024-.03:0),0,0,hx<0?.3:0))}vmA=new T.Mesh(bake(o),charM);vm.add(vmA)}
 function vmGun(){const g=GUNS[W_(me).id];vmG.geometry=g.geo;vmF.position.set(0,.01,g.mz-.05);dot.position.set(0,g.sy,-.1);dot.visible=W_(me).id!='sr'}
 const hookL=new T.Mesh(cyl(.02,1,6),new T.MeshBasicMaterial({color:0xf2b632}));hookL.visible=false;scene.add(hookL);
 
@@ -148,5 +150,5 @@ function setBind(code){const {k,i}=cap;let m=code?'':'空欄にしました。';
 sets($('sets'));keys($('keys'));$('touch').hidden=!matchMedia('(hover:none) and (pointer:coarse)').matches;
 const signs=()=>{sign('A',-17.83,5.9,-24,Math.PI/2,2);sign('1',-24,1.6,13.27,0,1.9,'#fdeee4');sign('塩',-24,8,-13.6,0,.01)};(document.fonts?Promise.race([document.fonts.load('40px "Dela Gothic One"','A1塩'),new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).catch(()=>{}).then(signs);
 quality();setup(true);$('go').disabled=false;$('go').textContent='出撃する';$('go').onclick=start;requestAnimationFrame(t=>{last=t;frame(t)});
-window.SALT={BASE,BM,CM,charGeo,W:WEAPONS,vmGun,GUNS,gunM,vmScene,quality,POST,pose,vm,scene,ren,T,holster,BUF,SND,get ac(){return AC},get bgm(){return bgm&&bgm.n},get bgmGain(){return bgmG&&bgmG.gain.value},step,render,viewStep,hud,start,think,get a(){return actors},get g(){return G},get me(){return me},nodes,path,nodeAt,cam,S,K,J,sky,free,setup,spawn,hold(f){K.fire=f},ads(f){K.ads=f},turnCm,get kb(){return kb},get err(){return window.__le},get paused(){return paused},get dn(){return dn},stop(){G=G;window.requestAnimationFrame=()=>0}};
+window.SALT={RIGS,BM,CM,charGeo,W:WEAPONS,vmGun,GUNS,gunM,vmScene,quality,POST,pose,vm,scene,ren,T,holster,BUF,SND,get ac(){return AC},get bgm(){return bgm&&bgm.n},get bgmGain(){return bgmG&&bgmG.gain.value},step,render,viewStep,hud,start,think,get a(){return actors},get g(){return G},get me(){return me},nodes,path,nodeAt,cam,S,K,J,sky,free,setup,spawn,hold(f){K.fire=f},ads(f){K.ads=f},turnCm,get kb(){return kb},get err(){return window.__le},get paused(){return paused},get dn(){return dn},stop(){G=G;window.requestAnimationFrame=()=>0}};
 }
