@@ -6,6 +6,7 @@ with sync_playwright() as p:
     pg.on('pageerror',lambda e:print('ERR',str(e)[:400]))
     pg.add_init_script("window.requestAnimationFrame=f=>{window.__f=f;return 1}")
     pg.route('**/fonts.g*/**',lambda r:r.abort());pg.goto('file://'+str(ROOT/'build')+'/standalone_test.html',wait_until='commit');pg.wait_for_function('window.SALT',timeout=90000,polling=200);pg.evaluate("__f(16)")
+    pg.click('#title');pg.wait_for_timeout(600)
     pg.click('summary >> nth=1');pg.click('summary >> nth=2');pg.click('[data-t="1"]');pg.click('[data-t="2"]');print(pg.evaluate('SALT.S.b.jump'));print(pg.evaluate("[SALT.S.b.fwd,SALT.S.b.next]"));pg.evaluate("document.querySelectorAll('summary')[1].scrollIntoView()");pg.screenshot(path='m1.png')
     pg.evaluate("SALT.start()")
     for r in pg.evaluate("""()=>{const G=SALT,m=G.me,o=[];G.g.t=1e6;const hs=()=>Math.hypot(m.vel.x,m.vel.z),dg=()=>Math.round(Math.atan2(m.vel.z,m.vel.x)*57.3),f=v=>+v.toFixed(2);

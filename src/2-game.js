@@ -46,7 +46,7 @@ function fxStep(dt){for(let i=0;i<NP;i++){const q=ps[i];if(q.l<=0){pm.setMatrixA
 /* ===== 隊員 ===== */
 let actors=[],me=null,G=null,now=0;const nades=[],strikes=[];
 const eyeH=a=>a.h-.18,eye=a=>V(a.pos.x,a.pos.y+eyeH(a)+a.eyeOff,a.pos.z),aimDir=(y,p)=>V(-Math.sin(y)*Math.cos(p),Math.sin(p),-Math.cos(y)*Math.cos(p));
-function mkActor(name,team,cls,w,isMe){const a={name,team,cls,me:isMe,w:w.map(id=>({id,d:WEAPONS[id],ammo:WEAPONS[id].mag})),cur:0,pos:V(),vel:V(),yaw:0,pitch:0,h:1.8,eyeOff:0,hp:100,sh:100,alive:false,rt:0,k:0,d:0,as:0,dmg:0,z:0,ulT:0,scanT:0,streak:0,phase:rnd(6),by:new Map(),hurtT:-9,fireT:-9,anim:0};a.m=makeChar(a);if(isMe){a.m.root.visible=false}return a}
+function mkActor(name,team,cls,w,isMe){const a={name,team,cls,me:isMe,w:w.map(id=>({id,d:WEAPONS[id],ammo:WEAPONS[id].mag})),cur:0,pos:V(),vel:V(),yaw:0,pitch:0,h:1.8,eyeOff:0,hp:100,sh:100,alive:false,rt:0,k:0,d:0,as:0,dmg:0,z:0,hs:0,best:0,shots:0,hitn:0,ulT:0,scanT:0,streak:0,phase:rnd(6),by:new Map(),hurtT:-9,fireT:-9,anim:0};a.m=makeChar(a);if(isMe){a.m.root.visible=false}return a}
 const enemies=a=>actors.filter(b=>b.team!=a.team&&b.alive);
 function spawn(a){let B=null,Q=-1e9;const E=enemies(a);for(let i=0;i<14;i++){const n=pick(SP[a.team]);let q=rnd(6);for(const e of E){const d=Math.hypot(e.pos.x-n.x,e.pos.z-n.z);if(d<26)q-=(26-d)*2}for(const f of actors)if(f!=a&&f.alive&&Math.hypot(f.pos.x-n.x,f.pos.z-n.z)<1.4)q-=30;if(q>Q){Q=q;B=n}}
  a.pos.set(B.x,B.y+.02,B.z);a.vel.set(0,0,0);a.yaw=a.team?Math.PI/2:-Math.PI/2;a.pitch=0;Object.assign(a,{hp:100,sh:100,alive:true,ground:true,foot:B.y,gT:-9,jT:-9,jb:-9,wT:-9,lT:-9,landV:0,lastY:B.y,h:1.8,slide:0,crouch:false,hol:false,eyeOff:0,rel:0,cool:0,sw:0,cells:3,nades:2,climb:.75,zip:null,hook:null,ads:0,healT:0,prot:now+1.6,by:new Map(),anim:0,recY:0,bloom:0,spT:now});for(const w of a.w)w.ammo=w.d.mag;a.cur=0;setGun(a);a.m.root.rotation.set(0,0,0);a.m.lq=null;
@@ -101,14 +101,14 @@ function fire(a){const w=W_(a),d=w.d;if(a.hol||a.cool>0||a.rel>0||a.sw>0||!w.amm
  const m=muzzle(a),hits=new Map();for(let i=0;i<(d.pel||1);i++){const an=rnd(6.283),q=Math.sqrt(Math.random())*sp,D=aimDir(a.yaw+Math.cos(an)*q/Math.max(.3,Math.cos(a.pitch)),a.pitch+Math.sin(an)*q),r=shootRay(a,o,D);tracer(m,r.p,a.me?0xfff4d8:a.team==me.team?0xaef6fb:0xffb39c);
   if(r.a){let k=d.dmg*(r.head?d.head:r.leg?.85:1);if(r.t>d.far[0])k*=lerp(1,d.far[2],clamp((r.t-d.far[0])/(d.far[1]-d.far[0]),0,1));const h=hits.get(r.a)||{n:0,head:false,p:r.p};h.n+=k;h.head=h.head||r.head;hits.set(r.a,h);burst(r.p,d.pel?2:4,r.a.sh>0?0x9ff0ff:0xff6a4a,3,.05,.35)}
   else if(r.dome){burst(r.p,3,0xd9c4ff,3,.05,.3,r.n);r.dome.hit=1}else if(r.n&&r.t<159)burst(r.p,d.pel?2:5,0xfdeee4,2.6,.05,.45,r.n)}
- for(const [e,h]of hits)damage(e,Math.round(h.n*(a.me?1:DIFF[S.diff].dmg**(e.team==0||e.me?1:0))),a,d.name,h.head,h.p);
+ a.shots++;if(hits.size)a.hitn++;for(const [e,h]of hits)damage(e,Math.round(h.n*(a.me?1:DIFF[S.diff].dmg**(e.team==0||e.me?1:0))),a,d.name,h.head,h.p);
  SND.shot(w.id,a.me?0:a.pos);if(a.me){const s=1-a.ads*.35;V0.kick=1;a.pitch=Math.min(1.5,a.pitch+d.kick*s*Math.PI/180*rnd(.8,1.15));a.yaw+=d.side*s*rnd(-1,1)*Math.PI/180;a.recY+=d.kick*s*.55*Math.PI/180;V0.flash=.045}else{puff(m,.55,.06);if(m.distanceTo(cam.position)<25){flashL.position.copy(m);flashL.intensity=16}}
  return true}
 function damage(e,n,a,how,head,p){if(!e.alive||G.over||now<e.prot||n<=0)return;const had=e.sh>0,s=Math.min(e.sh,n);e.sh-=s;const h=Math.min(e.hp,n-s);e.hp-=h;const real=s+h;e.hurtT=now;e.healT=0;a.dmg+=real;a.z+=real;e.by.set(a,now);if(e.ai&&!e.me){e.ai.hit=a;e.ai.hitT=now}
  const brk=had&&e.sh<=0;if(brk){SND.crack(a.me||e.me?0:e.pos);burst(p||e.pos,14,0x9ff0ff,5,.08,.6)}
  if(a.me&&e!=a){num(n,e,head,had,p);hitmark(head,brk,e.hp<=0);SND.hit(head)}if(e.me){SND.hurt();V0.vig=Math.min(1,V0.vig+n/70);shake=Math.min(.8,shake+n/130);if(a!=e)dirMark(a.pos)}
  if(e.hp<=0)kill(e,a,how,head)}
-function kill(e,a,how,head){e.alive=false;e.d++;e.rt=e.me?3.6:rnd(3,4.5);e.streak=0;e.hook=e.zip=null;e.anim=0;e.killer=a;if(a!=e){a.k++;a.streak++;a.z+=180;G.sc[a.team]++;a.mk=now-(a.lk||-9)<4.5?(a.mk||1)+1:1;a.lk=now}for(const [b,t]of e.by)if(b!=a&&b!=e&&now-t<9){b.as++;if(b.me)banner('アシスト','')}
+function kill(e,a,how,head){e.alive=false;e.d++;e.rt=e.me?3.6:rnd(3,4.5);e.streak=0;e.hook=e.zip=null;e.anim=0;e.killer=a;if(a!=e){a.k++;a.streak++;a.best=Math.max(a.best,a.streak);if(head)a.hs++;a.z+=180;G.sc[a.team]++;a.mk=now-(a.lk||-9)<4.5?(a.mk||1)+1:1;a.lk=now}for(const [b,t]of e.by)if(b!=a&&b!=e&&now-t<9){b.as++;if(b.me)banner('アシスト','')}
  e.m.root.visible=true;burst(e.pos.clone().add(V(0,1,0)),22,e.team?0xff5a3a:0x3fd6e2,5,.1,.9);feed(a,e,how,head);
  if(a.me&&e!=a){SND.kill();banner(['','撃破','ダブルキル','トリプルキル','クアッドキル'][Math.min(a.mk,4)]+(a.mk>4?' ×'+a.mk:''),e.name+(head?'　ヘッドショット':'')+(a.streak>=5?`　${a.streak}連続撃破`:''))}
  if(e.me){$('dead').hidden=false;V0.vig=0;$('prompt').hidden=true}

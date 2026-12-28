@@ -26,7 +26,7 @@ with sync_playwright() as p:
             c.route('**/three.min.js',lambda r:r.fulfill(body=three,content_type='text/javascript'));c.route('**/fonts.g*/**',lambda r:r.abort())
             c.add_init_script("{const o=window.requestAnimationFrame;window.requestAnimationFrame=f=>setTimeout(()=>o(f),400)}")
             pg.goto(url);f=pg if 'top' in name else pg.frames[1];f.wait_for_function('window.SALT',timeout=90000)
-            f.evaluate("document.querySelector('[data-p=\"1\"]').click()");f.locator('#go').click(timeout=60000);time.sleep(4)
+            f.locator('#title').click(timeout=60000);time.sleep(.7);f.evaluate("document.querySelector('[data-p=\"1\"]').click()");f.locator('#go').click(timeout=60000);time.sleep(4)
             print(name,f.evaluate("({fs:!!document.fullscreenElement,kb:SALT.kb,pl:!!document.pointerLockElement,paused:SALT.paused,err:SALT.err,crouch:SALT.S.b.crouch[0]})"))
             if 'top' in name:ctrlw();
             closed=pg.is_closed();print('  after real Ctrl+W: closed',closed,'dialog',dl)

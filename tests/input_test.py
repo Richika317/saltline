@@ -10,6 +10,7 @@ with sync_playwright() as p:
     pg.add_init_script("window.requestAnimationFrame=f=>{window.__f=f;return 1}")
     pg.goto('file://'+str(ROOT/'build')+'/index.html');pg.wait_for_function('window.SALT',timeout=90000);pg.evaluate("__f(16)")
     E=pg.evaluate
+    pg.click('#title');pg.wait_for_timeout(600)
     pg.click('#w1 button >> nth=1');print('menu click locks?',E("!!document.pointerLockElement"),E("SALT.S.w1"))
     pg.fill('#sets-asens','1.5');print('turn@1.5/800',pg.input_value('#sets-turn'))
     pg.fill('#sets-turn','20');print('sens for 20cm',pg.input_value('#sets-asens'),pg.inner_text('#sets-full'))
