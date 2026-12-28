@@ -22,6 +22,8 @@ npm run build
 | ファイル | 内容 |
 |---|---|
 | `src/shell.html` | 画面のHTMLとCSS |
+| `assets/audio/` | 効果音とBGM。ビルド時にHTMLへ入る |
+| `tools/make_audio.py` | 音を原音から作り直すスクリプト（ふだんは不要） |
 | `src/1-world.js` | 武器とキャラの数値、キー設定、マップ、当たり判定、経路探索、モデル |
 | `src/2-game.js` | 音、効果、移動、戦闘、ボット |
 | `src/3-ui.js` | 一人称の銃、入力、感度、HUD、試合の進行、メニュー |
@@ -35,12 +37,14 @@ Playwright（Python版）を使います。先にビルドしてください。
 ```
 python3 tests/movement_test.py   # 速度、ジャンプ、壁ジャン、バニホの計測とボット
 python3 tests/input_test.py      # 感度とキー割り当て
+python3 tests/sound_test.py      # 効果音の再生とBGMの切り替え
 python3 tests/keys_test.py       # 本物のCtrl+WとEsc（LinuxとXvfb、python-xlibが必要）
 ```
 
 ## 使用ライブラリと参考
 
 - [three.js](https://threejs.org/) 0.160.0（MITライセンス）
+- 効果音とBGM：すべてCC0の素材。作者と入手先は [CREDITS.md](assets/audio/CREDITS.md)
 - 移動の数値：[Apex Movement Wiki](https://apexmovement.tech/)、[legendary-movement](https://github.com/sanford/legendary-movement)
 
 Apex LegendsおよびRespawn Entertainmentとは関係のない個人制作です。

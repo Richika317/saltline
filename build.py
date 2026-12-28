@@ -3,6 +3,7 @@ index.html     three.js をCDNから読む軽い版
 saltline.html  three.js を含む単体ファイル版
 build/         テスト用（window.SALT から中身を触れる）
 """
+from base64 import b64encode
 from pathlib import Path
 
 root = Path(__file__).resolve().parent
@@ -11,6 +12,10 @@ CDN = '<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.j
 
 page = read('src/shell.html') + ''.join(read(f'src/{n}.js') for n in ('1-world', '2-game', '3-ui')) + '</script></body></html>\n'
 assert page.count(CDN) == 1
+# 音は base64 にしてHTMLの中へ入れる（Claude内の版は外部の音を読めないため）
+sounds = ','.join(f'{p.stem}:"{b64encode(p.read_bytes()).decode()}"' for p in sorted((root / 'assets/audio').glob('*.ogg')))
+assert sounds
+page = page.replace(CDN, f'<script>window.SALT_AUDIO={{{sounds}}}</script>\n' + CDN)
 single = page.replace(CDN, '<script>' + read('node_modules/three/build/three.min.js') + '</script>')
 release = lambda t: '\n'.join(l for l in t.split('\n') if not l.startswith('window.SALT='))
 
