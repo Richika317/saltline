@@ -35,7 +35,7 @@ document.addEventListener('keydown',e=>{if(e.code=='Escape'&&!e.repeat&&inMatch(
 let escArm=false;document.addEventListener('keyup',e=>{if(e.code=='Escape'&&escArm){escArm=false;setTimeout(escBack,40)} // Escを離す瞬間にもカーソル固定が外れるため、離してから戻る
  if(playing()&&e.code.startsWith('Alt'))e.preventDefault();release(e.code)});addEventListener('blur',()=>{if(cap)endCap();letGo();if(playing()&&performance.now()-fsT>900)pause()});
 document.addEventListener('mousedown',e=>{if(!playing())return;if(e.button)e.preventDefault();press('Mouse'+e.button);if(!document.pointerLockElement){if(freeLook)grab().catch(()=>{});else lock()}});
-document.addEventListener('mouseup',e=>{if(playing()&&e.button>2)e.preventDefault();release('Mouse'+e.button)});document.addEventListener('contextmenu',e=>{if(playing())e.preventDefault()});
+document.addEventListener('mouseup',e=>{if(playing()&&e.button>2)e.preventDefault();release('Mouse'+e.button)});document.addEventListener('contextmenu',e=>{if(!e.target.closest||!e.target.closest('input'))e.preventDefault()});for(const t of['dragstart','selectstart'])document.addEventListener(t,e=>{if(!e.target.closest||!e.target.closest('input'))e.preventDefault()});
 document.addEventListener('wheel',e=>{if(!playing())return;e.preventDefault();if(e.deltaY)tap(e.deltaY<0?'WheelUp':'WheelDown')},{passive:false});
 // Ctrl+Wなどでタブが閉じないように：全画面＋キーボードロック。使えない環境では閉じる前に確認を出す
 let kb='',fsT=-1e9;const inMatch=()=>!!G&&!G.demo&&!G.over;
@@ -47,7 +47,8 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 const kbText=()=>kb=='ok'?'いま有効です。Ctrl+Wでタブは閉じず、Escはメニューの開閉だけに使います。':framed?'Claudeの中の表示ではブラウザがCtrl+Wを譲りません。ファイル版をChromeかEdgeで開くと無効にできます。':!navigator.keyboard?.lock?'このブラウザはCtrl+Wの無効化に対応していません。ChromeかEdgeで開いてください。':'出撃すると全画面になり、Ctrl+Wでタブが閉じなくなります。Escはメニューの開閉だけに使います。';
 // 感度：Apexと同じく 1カウント＝0.022度×感度。覗き込み中は画面中央基準の倍率×ADS倍率
 const YAW=.022,turnCm=(s=S.asens)=>180/(YAW*s*S.dpi)*2.54,sensOf=cm=>180*2.54/(YAW*cm*S.dpi);
-let edge=0,meas=null;document.addEventListener('mousemove',e=>{if(meas){if(document.pointerLockElement&&meas.on&&performance.now()-meas.t>150)meas.x+=e.movementX;return}if(!playing()||!me||!(document.pointerLockElement||freeLook))return;const x=clamp(e.movementX,-4000,4000),y=clamp(e.movementY,-4000,4000),z=me.ads*me.ads*(3-2*me.ads),k=YAW*Math.PI/180*S.asens*lerp(1,W_(me).d.fov*S.adsMul,z);if(me.alive){me.yaw=wrap(me.yaw-x*k);me.pitch=clamp(me.pitch-y*k*(S.inv?-1:1),-1.52,1.52);V0.sx=clamp(V0.sx+x,-300,300);V0.sy=clamp(V0.sy+y,-300,300)}if(freeLook){const u=e.clientX/innerWidth;edge=u<.06?1:u>.94?-1:0}});
+const adsKey=()=>({sr:'adsSr',dmr:'adsDmr'})[W_(me).id]||'adsMul',sensNow=()=>TR&&TR.mode=='hip'?TR.val:S.asens,adsNow=()=>TR&&TR.mode!='hip'?TR.val:S[adsKey()];
+let edge=0,meas=null;document.addEventListener('mousemove',e=>{if(meas){if(document.pointerLockElement&&meas.on&&performance.now()-meas.t>150)meas.x+=e.movementX;return}if(!playing()||!me||!(document.pointerLockElement||freeLook))return;const x=clamp(e.movementX,-4000,4000),y=clamp(e.movementY,-4000,4000),z=me.ads*me.ads*(3-2*me.ads),k=YAW*Math.PI/180*sensNow()*lerp(1,W_(me).d.fov*adsNow(),z);if(me.alive){me.yaw=wrap(me.yaw-x*k);me.pitch=clamp(me.pitch-y*k*(S.inv?-1:1),-1.52,1.52);V0.sx=clamp(V0.sx+x,-300,300);V0.sy=clamp(V0.sy+y,-300,300)}if(freeLook){const u=e.clientX/innerWidth;edge=u<.06?1:u>.94?-1:0}});
 let rawNG=false;
 // カーソルの固定。加速なしの指定で断られたら、理由が何であれ、ふつうの固定をもう一度試す
 async function grab(){if(S.raw&&!rawNG){try{await view.requestPointerLock({unadjustedMovement:true});return}catch(e){if(e.name=='NotSupportedError')rawNG=true}}await view.requestPointerLock()}
@@ -56,7 +57,7 @@ document.addEventListener('pointerlockchange',()=>{const l=!!document.pointerLoc
 // 視野角もApexと同じ4:3基準の数値
 const baseFov=()=>2*Math.atan(Math.tan(S.afov*Math.PI/360)*.75)*180/Math.PI;
 
-function playerStep(dt){const a=me;common(a,dt);if(freeLook&&edge)a.yaw+=edge*2.2*dt;const d=W_(a).d,f=(K.fwd||J.fwd?1:0)-(K.back||J.back?1:0),r=(K.right||J.right?1:0)-(K.left||J.left?1:0),s=Math.sin(a.yaw),c=Math.cos(a.yaw);
+function playerStep(dt){const a=me;if(TR)trainStep(dt);common(a,dt);if(freeLook&&edge)a.yaw+=edge*2.2*dt;const d=W_(a).d,f=(K.fwd||J.fwd?1:0)-(K.back||J.back?1:0),r=(K.right||J.right?1:0)-(K.left||J.left?1:0),s=Math.sin(a.yaw),c=Math.cos(a.yaw);
  if(J.crouchT)tg.c=!tg.c;if(J.jump||J.sprint)tg.c=false;if(J.adsT)tg.a=!tg.a;fireD=!!K.fire;if(J.fire)fireP=true;adsD=!!K.ads||tg.a;const ads=adsD&&!a.zip&&!a.hol&&!(a.rel>0);const sprint=K.sprint&&f>0&&!ads&&!fireD&&now-a.fireT>.2;a.ads=clamp(a.ads+(ads?1:-1)*dt/(d.scope?.3:.19),0,1);a.spr=damp(a.spr||0,sprint&&a.ground&&!a.slide?1:0,10,dt);
  if(J.w1)swap(a,0);if(J.w2)swap(a,1);if(J.next)swap(a,a.hol?a.cur:1-a.cur);if(J.holster)holster(a);if(J.reload)reload(a);if(J.q)tactical(a);if(J.z)ultimate(a);if(J.nade)throwNade(a,aimDir(a.yaw,a.pitch));
  // 回復：もう一度押しても中断しない。中断するのは射撃（fire() の中）か、ダッシュを押し直したときだけ
@@ -112,7 +113,7 @@ function hud(dt){const a=me,w=W_(a),d=w.d,W=innerWidth,H=innerHeight;txt('sa',''
 
 /* ===== 試合 ===== */
 function clearMatch(){for(const a of actors)scene.remove(a.m.root);actors=[];for(const n of nades.splice(0))scene.remove(n.m);for(const s of domes.splice(0))scene.remove(s.m);strikes.length=0;$('feed').textContent='';for(const n of nums.splice(0))n.el.remove();for(const d of dirs.splice(0))d.el.remove();me=null}
-function setup(demo){clearMatch();now=0;const n=demo?6:+S.size;G={sc:[0,0],goal:demo?1e9:{3:20,4:30,6:50}[n]||30,t:demo?1e9:n<4?300:n<6?420:540,over:false,demo};const cs=Object.keys(CLASSES),ws=['ar','ar','smg','smg','sg','dmr','sr'],nm=NAMES.slice().sort(()=>Math.random()-.5);
+function setup(demo){clearMatch();now=0;TR=null;trM.visible=false;$('score').hidden=false;const n=demo?6:+S.size;G={sc:[0,0],goal:demo?1e9:{3:20,4:30,6:50}[n]||30,t:demo?1e9:n<4?300:n<6?420:540,over:false,demo};const cs=Object.keys(CLASSES),ws=['ar','ar','smg','smg','sg','dmr','sr'],nm=NAMES.slice().sort(()=>Math.random()-.5);
  me=mkActor('あなた',0,S.cls,[S.w1,S.w2],true);if(!demo)actors.push(me);for(let t=0;t<2;t++)for(let i=t||demo?0:1;i<n;i++){const a=mkActor(nm.pop()||'ルカ',t,cs[(i+t)%3],[ws[(i*3+t+(Math.random()*7|0))%7]],false);actors.push(a)}for(const a of actors)spawn(a);if(!demo){vmArms(S.cls);vmGun();labels();$('goal').textContent=`先に${G.goal}キルで勝利`;$('pname').textContent=CLASSES[S.cls].name}}
 let titleOn=true;function closeTitle(){if(!titleOn)return;titleOn=false;const t=$('title'),m=$('menu');t.classList.add('out');setTimeout(()=>t.hidden=true,450);if($('hud').hidden&&$('over').hidden){m.hidden=false;m.classList.add('in2')}}
 $('title').onclick=closeTitle;addEventListener('keydown',e=>{if(titleOn&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&e.code!='Tab'&&!/^F\d+$/.test(e.code)){e.preventDefault();closeTitle()}});
@@ -140,6 +141,31 @@ let curS='';function frame(t){requestAnimationFrame(frame);const cu=playing()?'n
  sky.material.uniforms.t.value+=dt;if(G.demo){step(dt);menuT+=dt*.05;if(titleOn){cam.position.set(Math.cos(menuT)*27,7+Math.sin(menuT*2.3)*1.5,Math.sin(menuT)*21);cam.lookAt(0,3.2,0);cam.fov=50}else{cam.position.set(Math.cos(menuT)*33,13+Math.sin(menuT*2.3)*3,Math.sin(menuT)*25);cam.lookAt(0,2.5,0);cam.fov=58}if(!titleOn&&innerWidth>900){cam.setViewOffset(innerWidth,innerHeight,-innerWidth*.17,0,innerWidth,innerHeight)}cam.updateProjectionMatrix();sky.position.copy(cam.position);render();return}
  if(cam.view)cam.clearViewOffset();if(!paused||G.over&&$('over').hidden){if(G.over)dt*=.3;step(dt);viewStep(dt);hud(dt)}sky.position.copy(cam.position);if(!paused||ft>0)render()}
 
+/* ===== おすすめの感度をはかる =====
+ 的へ視点を振ったとき、最初のひと振りが的の手前で止まったか、行き過ぎたかを測る。
+ 行き過ぎが多ければ感度が高すぎるので下げ、届かなければ上げる。12個の的を3ラウンド繰り返して、ひと振りがちょうど的で止まる感度を出す。
+ 腰だめは感度そのもの、覗き込みとスコープは倍率を出す（武器の種類ごとに別） */
+const TRM={hip:{t:'腰だめ',w:null,key:'asens'},ads:{t:'覗き込み（アサルト・SMG・散弾銃）',w:'ar',key:'adsMul'},dmr:{t:'覗き込み（単発銃）',w:'dmr',key:'adsDmr'},sr:{t:'スコープ（狙撃銃）',w:'sr',key:'adsSr'}},TRN=12,TRR=3;
+let TR=null;const trM=new T.Mesh(new T.SphereGeometry(1,24,16),new T.MeshBasicMaterial({color:0xff5a2e,depthTest:false,transparent:true,toneMapped:false}));trM.renderOrder=20;trM.visible=false;scene.add(trM);
+{const c=new T.Mesh(new T.SphereGeometry(.36,16,12),new T.MeshBasicMaterial({color:0xfff4d8,depthTest:false,transparent:true,toneMapped:false}));c.renderOrder=21;trM.add(c)}
+function train(mode){const M=TRM[mode],w1=S.w1;if(M.w)S.w1=M.w;start();S.w1=w1;for(const a of actors)if(!a.me)scene.remove(a.m.root);actors=[me];G.t=G.goal=1e9;G.train=true;$('score').hidden=true;
+ TR={mode,M,val:S[M.key],org:S[M.key],round:0,i:0,rs:[],est:[],miss:0,anchor:me.pos.clone(),side:1};me.pitch=0;banner('感度をはかる：'+M.t,'出てくる的へ、いつもの速さで視点を振って撃ってください');trainNext()}
+function trainNext(){const t=TR,zf=t.mode=='hip'?1:W_(me).d.fov,R=Math.PI/180;t.side=Math.random()<.7?-t.side:t.side;t.ty=me.yaw+t.side*rnd(9,34)*zf*R;t.tp=clamp(me.pitch*.6+rnd(-7,7)*zf*R,-.6,.6);t.ar=1.5*zf*R;t.y0=me.yaw;t.p0=me.pitch;
+ const c=Math.cos((t.p0+t.tp)/2),nx=wrap(t.ty-t.y0)*c,ny=t.tp-t.p0;t.th=Math.hypot(nx,ny)||1e-3;t.ux=nx/t.th*c;t.uy=ny/t.th;t.prog=0;t.peak=0;t.stop=null;t.t0=now;trM.visible=true}
+function trainStep(dt){const t=TR,a=me;a.pos.x=t.anchor.x;a.pos.z=t.anchor.z;a.vel.x=a.vel.z=0;a.sh=100;a.hp=100;for(const w of a.w)w.ammo=w.d.mag;tg.a=t.mode!='hip';
+ const e=eye(a),d=aimDir(t.ty,t.tp),D=18;trM.position.copy(e).addScaledVector(d,D);trM.scale.setScalar(D*Math.tan(t.ar));
+ // 最初のひと振りが止まった所（速さが山の1割強まで落ちた所）を、必要な角度に対する割合で覚える
+ const pr=wrap(a.yaw-t.y0)*t.ux+(a.pitch-t.p0)*t.uy,sp=(pr-t.prog)/Math.max(dt,1e-3);t.prog=pr;t.peak=Math.max(t.peak,sp);if(t.stop==null&&pr>.35*t.th&&sp<t.peak*.12)t.stop=pr/t.th;
+ txt('goal',`感度をはかる（${t.M.t}）　ラウンド ${t.round+1}/${TRR}　的 ${t.i+1}/${TRN}`);
+ if(J.fire){if(aimDir(a.yaw,a.pitch).angleTo(d)<t.ar*1.25){const r=t.stop??pr/t.th;if(r>.5&&r<1.8)t.rs.push(r);SND.hit(1);t.i++;if(t.i>=TRN)trainRound();else trainNext()}else t.miss++}
+ else if(now-t.t0>5){t.i++;if(t.i>=TRN)trainRound();else trainNext()}}
+function trainRound(){const t=TR,s=t.rs.slice().sort((x,y)=>x-y),med=s.length?s[s.length>>1]:1,lim=t.mode=='hip'?[.2,30]:[.2,4],est=clamp(t.val/Math.pow(med,.85),lim[0],lim[1]);t.est.push(est);t.round++;t.i=0;t.rs=[];
+ if(t.round<TRR){t.val=est;banner(`ラウンド ${t.round+1}/${TRR}`,med>1.03?'行き過ぎていたので、感度を下げました':med<.97?'届いていなかったので、感度を上げました':'ちょうどよく止まっています');trainNext();return}
+ // 結果：最後の2ラウンドの平均
+ const rec=+((t.est[1]+t.est[2])/2).toFixed(2),hip=t.mode=='hip',o=$('over');trM.visible=false;paused=true;letGo();document.exitPointerLock?.();duck(.4);$('hud').hidden=true;
+ o.innerHTML=`<h2>おすすめの感度</h2><p><b>${t.M.t}</b></p><div class="my n" style="grid-template-columns:repeat(${hip?4:2},minmax(0,1fr));width:min(640px,92vw)"><div><b>${fmt(t.org,2)}</b><span>いまの${hip?'感度':'倍率'}</span></div><div><b>${fmt(rec,2)}</b><span>おすすめの${hip?'感度':'倍率'}</span></div>${hip?`<div><b>${fmt(turnCm(t.org),1)}</b><span>いまの振り向き cm</span></div><div><b>${fmt(turnCm(rec),1)}</b><span>おすすめの振り向き cm</span></div>`:''}</div><p style="max-width:560px">最初のひと振りが、的の上でちょうど止まる${hip?'感度':'倍率'}です。3ラウンドぶんの「行き過ぎ」「届かない」から計算しました。${t.miss>TRN?'外した回数が多めでした。落ち着いてもう一度はかると、より確かな値になります。':''}</p><div class="btns"><button class="p" id="tuse">この${hip?'感度':'倍率'}にする</button><button id="tkeep">いまのままにする</button><button id="tagain">もう一度はかる</button></div>`;o.hidden=false;
+ const key=t.M.key,mode=t.mode;$('tuse').onclick=()=>{S[key]=rec;save();menu()};$('tkeep').onclick=menu;$('tagain').onclick=()=>train(mode)}
+
 /* ===== メニュー ===== */
 function group(id,items,key,cb){const el=$(id);el.innerHTML=items.map(([v,h])=>`<button type="button" data-v="${v}" aria-pressed="${String(S[key])==v}">${h}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset.v;save();for(const x of el.children)x.setAttribute('aria-pressed',x==b);cb&&cb(b.dataset.v)}}
 const winfo=k=>{const w=WEAPONS[k];$('winfo').textContent=`${w.name}（${w.type}）　${w.info}`};
@@ -149,13 +175,13 @@ group('size',[['3','3対3'],['4','4対4'],['6','6対6']],'size');group('diff',Ob
 const labels=()=>{for(const [e,k]of[['aq','q'],['az','z'],['ag','nade']])$(e).firstElementChild.textContent=keyOf(k)};
 const fmt=(v,n)=>String(+v.toFixed(n));
 function sets(el){const p=el.id+'-',num=(k,t,v,s,u='')=>`<label class="s f">${t}<span><input type="number" id="${p+k}" inputmode="decimal" step="${s}" min="0" value="${v}">${u}</span></label>`,chk=(k,t)=>`<label class="s f">${t}<input type="checkbox" id="${p+k}" ${S[k]?'checked':''}></label>`;
- el.innerHTML=`<b>マウス感度</b>`+num('asens','感度（Apexと同じ数値）',fmt(S.asens,3),.1)+num('dpi','マウスのDPI',S.dpi,50)+num('turn','振り向き（180度）',fmt(turnCm(),2),.5,' cm')+`<p class="note" id="${p}full"></p>`+num('adsMul','ADS感度倍率',S.adsMul,.05)+chk('raw','マウス加速を使わない')+chk('inv','上下を反転')+chk('fs','全画面で遊ぶ（Ctrl+W対策）')+`<p class="note">${kbText()}</p>`
+ el.innerHTML=`<b>マウス感度</b>`+num('asens','感度（Apexと同じ数値）',fmt(S.asens,3),.1)+num('dpi','マウスのDPI',S.dpi,50)+num('turn','振り向き（180度）',fmt(turnCm(),2),.5,' cm')+`<p class="note" id="${p}full"></p>`+num('adsMul','覗き込みの感度倍率（アサルト・SMG・散弾銃）',S.adsMul,.05)+num('adsDmr','覗き込みの感度倍率（単発銃）',S.adsDmr,.05)+num('adsSr','スコープの感度倍率（狙撃銃）',S.adsSr,.05)+(el.id=='sets'?`<b>おすすめの感度をはかる</b><p class="note">的を撃つ練習を1分ほどして、視点のひと振りがちょうど的で止まる感度を出します。終わったら、その値にするかどうかを選べます。</p><div class="row" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:10px">${Object.entries(TRM).map(([k,m])=>`<button type="button" data-tr="${k}">${m.t}</button>`).join('')}</div>`:'')+chk('raw','マウス加速を使わない')+chk('inv','上下を反転')+chk('fs','全画面で遊ぶ（Ctrl+W対策）')+`<p class="note">${kbText()}</p>`
  +`<button type="button" class="sub" id="${p}cal">マウスを動かしてDPIを実測</button><p class="note" id="${p}msg" role="status">振り向きの数値を変えると、感度が自動で決まります。</p><b>画面と音</b>`
  +[['afov','視野角（Apexと同じ数値）',70,110,1],['vol','効果音の音量',0,1,.05],['bgm','BGMの音量',0,1,.05]].map(([k,t,a,b,s])=>`<label class="s">${t}<input type="range" id="${p+k}" min="${a}" max="${b}" step="${s}" value="${S[k]}"><span class="n">${S[k]}</span></label>`).join('')+`<div class="row" id="${p}q">${['画質 軽い','画質 標準','画質 高い'].map((t,i)=>`<button type="button" data-v="${i}" aria-pressed="${S.q==i}">${t}</button>`).join('')}</div>`;
  const full=()=>$(p+'full').textContent=`360度で ${fmt(turnCm()*2,2)} cm　eDPI ${fmt(S.asens*S.dpi,0)}`;full();
  const on=(k,f)=>$(p+k).oninput=e=>{const v=parseFloat(e.target.value);if(!(v>0))return;f(v);if(k!='asens')$(p+'asens').value=fmt(S.asens,3);if(k!='turn')$(p+'turn').value=fmt(turnCm(),2);full();save()};
- on('asens',v=>S.asens=clamp(v,.01,100));on('dpi',v=>S.dpi=clamp(v,50,64000));on('turn',v=>S.asens=clamp(sensOf(v),.01,100));on('adsMul',v=>S.adsMul=clamp(v,.05,10));
- for(const k of['asens','dpi','turn','adsMul'])$(p+k).onchange=e=>e.target.value=k=='turn'?fmt(turnCm(),2):fmt(S[k],3);
+ on('asens',v=>S.asens=clamp(v,.01,100));on('dpi',v=>S.dpi=clamp(v,50,64000));on('turn',v=>S.asens=clamp(sensOf(v),.01,100));on('adsMul',v=>S.adsMul=clamp(v,.05,10));on('adsDmr',v=>S.adsDmr=clamp(v,.05,10));on('adsSr',v=>S.adsSr=clamp(v,.05,10));for(const b of el.querySelectorAll('[data-tr]'))b.onclick=()=>train(b.dataset.tr);
+ for(const k of['asens','dpi','turn','adsMul','adsDmr','adsSr'])$(p+k).onchange=e=>e.target.value=k=='turn'?fmt(turnCm(),2):fmt(S[k],3);
  for(const k of['raw','inv','fs'])$(p+k).onchange=e=>{S[k]=e.target.checked;save()};
  for(const k of['afov','vol','bgm'])$(p+k).oninput=e=>{S[k]=+e.target.value;e.target.nextElementSibling.textContent=S[k];if(k=='vol'&&AC)master.g.gain.value=S.vol;if(k=='bgm')duck(paused?.4:1);save()};
  $(p+'q').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.q=+b.dataset.v;for(const x of $(p+'q').children)x.setAttribute('aria-pressed',x==b);quality();save()};
@@ -169,5 +195,5 @@ function setBind(code){const {k,i}=cap;let m=code?'':'空欄にしました。';
 sets($('sets'));keys($('keys'));$('touch').hidden=!matchMedia('(hover:none) and (pointer:coarse)').matches;$('inframe').hidden=!framed;
 const signs=()=>{sign('A',-17.83,5.9,-24,Math.PI/2,2);sign('1',-24,1.6,13.27,0,1.9,'#fdeee4');sign('塩',-24,8,-13.6,0,.01)};(document.fonts?Promise.race([document.fonts.load('40px "Dela Gothic One"','A1塩'),new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).catch(()=>{}).then(signs);
 quality();setup(true);$('go').disabled=false;$('go').textContent='出撃する';$('go').onclick=start;requestAnimationFrame(t=>{last=t;frame(t)});
-window.SALT={RIGS,BM,CM,charGeo,W:WEAPONS,vmGun,GUNS,gunM,vmScene,quality,POST,pose,vm,scene,ren,T,holster,BUF,SND,get ac(){return AC},get bgm(){return bgm&&bgm.n},get bgmGain(){return bgmG&&bgmG.gain.value},step,render,viewStep,hud,start,think,get a(){return actors},get g(){return G},get me(){return me},nodes,path,nodeAt,cam,S,K,J,sky,free,setup,spawn,hold(f){K.fire=f},ads(f){K.ads=f},turnCm,get kb(){return kb},get err(){return window.__le},get paused(){return paused},get dn(){return dn},stop(){G=G;window.requestAnimationFrame=()=>0}};
+window.SALT={get tr(){return TR},train,RIGS,BM,CM,charGeo,W:WEAPONS,vmGun,GUNS,gunM,vmScene,quality,POST,pose,vm,scene,ren,T,holster,BUF,SND,get ac(){return AC},get bgm(){return bgm&&bgm.n},get bgmGain(){return bgmG&&bgmG.gain.value},step,render,viewStep,hud,start,think,get a(){return actors},get g(){return G},get me(){return me},nodes,path,nodeAt,cam,S,K,J,sky,free,setup,spawn,hold(f){K.fire=f},ads(f){K.ads=f},turnCm,get kb(){return kb},get err(){return window.__le},get paused(){return paused},get dn(){return dn},stop(){G=G;window.requestAnimationFrame=()=>0}};
 }
