@@ -1,0 +1,8 @@
+{
+  "name": "saltline",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ブラウザで遊べるチームデスマッチFPS",
+  "scripts": { "build": "python3 build.py" },
+  "dependencies": { "three": "0.160.0" }
+}

@@ -1,0 +1,35 @@
+import os,pathlib
+ROOT=pathlib.Path(__file__).resolve().parent.parent;os.chdir(ROOT/'build')
+from playwright.sync_api import sync_playwright
+three=open(ROOT/'node_modules/three/build/three.min.js').read()
+with sync_playwright() as p:
+    b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+    pg=b.new_page(viewport={'width':1280,'height':800})
+    pg.on('pageerror',lambda e:print('ERR',str(e)[:400],(e.stack or '')[:400]))
+    pg.route('**/three.min.js',lambda r:r.fulfill(body=three,content_type='text/javascript'));pg.route('**/fonts.g*/**',lambda r:r.abort())
+    pg.add_init_script("window.requestAnimationFrame=f=>{window.__f=f;return 1}")
+    pg.goto('file://'+str(ROOT/'build')+'/index.html');pg.wait_for_function('window.SALT',timeout=90000);pg.evaluate("__f(16)")
+    E=pg.evaluate
+    pg.click('#w1 button >> nth=1');print('menu click locks?',E("!!document.pointerLockElement"),E("SALT.S.w1"))
+    pg.fill('#sets-asens','1.5');print('turn@1.5/800',pg.input_value('#sets-turn'))
+    pg.fill('#sets-turn','20');print('sens for 20cm',pg.input_value('#sets-asens'),pg.inner_text('#sets-full'))
+    pg.click('summary >> nth=2')
+    pg.click('[data-k=melee][data-i="0"]');pg.keyboard.press('f');print(E("SALT.S.b.melee"))
+    pg.click('[data-k=nade][data-i="1"]');pg.mouse.click(300,400);pg.wait_for_timeout(120);print('mouse0 stolen',E("[SALT.S.b.nade,SALT.S.b.fire]"),E("!!document.querySelector('.w')"))
+    pg.click('[data-k=jump][data-i="1"]');pg.mouse.wheel(0,100);pg.wait_for_timeout(100);print(E("[SALT.S.b.jump,SALT.S.b.next]"))
+    pg.evaluate("document.querySelector('#keys').scrollIntoView()");E("__f(40)");pg.screenshot(path='k1.png')
+    pg.click('[data-p="1"]');print('apex',E("[SALT.S.b.crouch,SALT.S.b.crouchT,SALT.S.b.fire]"))
+    E("document.querySelector('#sets').scrollIntoView()");pg.screenshot(path='k2.png')
+    # real measured turn: 1000 counts
+    pg.fill('#sets-asens','2');pg.click('#go');pg.wait_for_timeout(300);print('locked',E("!!document.pointerLockElement"))
+    E("()=>{window.mv=n=>document.dispatchEvent(new MouseEvent('mousemove',{movementX:n}));SALT.me.yaw=0}")
+    E("mv(1000)");print('hip deg (expect 44)',E("-SALT.me.yaw*180/Math.PI"))
+    E("()=>{SALT.me.yaw=0;SALT.me.ads=1;mv(1000)}");print('ads deg (smg .82 -> 36.08)',E("-SALT.me.yaw*180/Math.PI"))
+    pg.keyboard.press('c');E("for(let i=0;i<20;i++)SALT.step(1/60)");print('toggle crouch h',E("SALT.me.h"));pg.keyboard.press('c');E("for(let i=0;i<30;i++)SALT.step(1/60)");print('stand',E("SALT.me.h"))
+    pg.mouse.wheel(0,100);pg.wait_for_timeout(100);E("SALT.step(1/60)");print('swap',E("SALT.me.cur"))
+    pg.wait_for_timeout(1500);E("dispatchEvent(new Event('blur'))");pg.wait_for_timeout(100);E("__f(60)");pg.screenshot(path='k3.png')
+    # calibrate from pause
+    pg.click('#psets-cal');pg.wait_for_timeout(600);E("mv(6299)");pg.mouse.down();pg.mouse.up();pg.wait_for_timeout(200);print(pg.inner_text('#psets-msg'),E("SALT.S.dpi"))
+    pg.click('#res');pg.wait_for_timeout(200);print('resumed',pg.is_hidden('#over'))
+    pg.reload();pg.wait_for_function('window.SALT',timeout=90000);print('saved',E("[SALT.S.asens,SALT.S.dpi,SALT.S.b.crouchT]"))
+    b.close()
