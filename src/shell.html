@@ -87,7 +87,6 @@ label.s{display:grid;grid-template-columns:200px minmax(0,1fr) 40px;gap:10px;ali
 #hit{left:50%;top:50%;width:34px;height:34px;margin:-17px;opacity:0}#hit path{stroke:var(--h,#fff);stroke-width:3;fill:none}
 #banner{left:50%;top:66%;transform:translateX(-50%);text-align:center;font-weight:900;font-size:22px;white-space:nowrap;opacity:0;transition:opacity .2s}#banner small{display:block;font-size:16px;font-weight:700}
 #prompt{left:50%;top:58%;transform:translateX(-50%);background:var(--plate);border-radius:4px;padding:3px 12px;font-size:15px;white-space:nowrap}
-#spd{inset:-30%;opacity:0;pointer-events:none;background:repeating-conic-gradient(rgba(255,255,255,0) 0 1.5deg,rgba(255,255,255,.8) 1.7deg 2deg,rgba(255,255,255,0) 2.2deg 4.2deg,rgba(255,255,255,.5) 4.35deg 4.5deg,rgba(255,255,255,0) 4.65deg 7deg);-webkit-mask-image:radial-gradient(circle closest-side,transparent 30%,#000 58%);mask-image:radial-gradient(circle closest-side,transparent 30%,#000 58%)}
 #hfx{inset:0;opacity:0;background:radial-gradient(ellipse at center,transparent 40%,rgba(99,228,240,.75))}
 #healp{left:50%;top:73%;transform:translateX(-50%);width:min(320px,60vw);text-align:center;font-weight:900;font-size:16px}#healp i{display:block;height:12px;margin-bottom:6px;background:rgba(38,22,34,.75);border:2px solid #63e4f0;position:relative;overflow:hidden}#healp i::before{content:"";position:absolute;inset:0;background:#63e4f0;transform-origin:0 0;transform:scaleX(var(--v,0))}#healp small{display:block;font-weight:700;font-size:13px;color:#f3d5d3}
 #vig{inset:0;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(214,32,20,.75))}
@@ -112,7 +111,7 @@ label.s{display:grid;grid-template-columns:200px minmax(0,1fr) 40px;gap:10px;ali
 @media(min-width:900px){.my{grid-template-columns:repeat(8,minmax(0,1fr))}}
 </style>
 <div id="hud" hidden>
-<div id="vig"></div><div id="spd"></div><div id="hfx"></div><div id="scope" hidden></div><canvas id="map" width="352" height="352"></canvas>
+<div id="vig"></div><div id="hfx"></div><div id="scope" hidden></div><canvas id="map" width="352" height="352"></canvas>
 <div id="score" class="n"><div class="a" id="sa">0</div><div class="t" id="time">6:00</div><div class="f" id="sf">0</div></div><div id="goal"></div>
 <div id="feed" aria-live="off"></div>
 <div id="vit"><b id="pname"></b><div class="bar" id="shb"><i></i><i></i><i></i><i></i></div><div class="bar" id="hpb"><i></i></div><div id="cells"></div></div>

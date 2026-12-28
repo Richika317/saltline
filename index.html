@@ -87,7 +87,6 @@ label.s{display:grid;grid-template-columns:200px minmax(0,1fr) 40px;gap:10px;ali
 #hit{left:50%;top:50%;width:34px;height:34px;margin:-17px;opacity:0}#hit path{stroke:var(--h,#fff);stroke-width:3;fill:none}
 #banner{left:50%;top:66%;transform:translateX(-50%);text-align:center;font-weight:900;font-size:22px;white-space:nowrap;opacity:0;transition:opacity .2s}#banner small{display:block;font-size:16px;font-weight:700}
 #prompt{left:50%;top:58%;transform:translateX(-50%);background:var(--plate);border-radius:4px;padding:3px 12px;font-size:15px;white-space:nowrap}
-#spd{inset:-30%;opacity:0;pointer-events:none;background:repeating-conic-gradient(rgba(255,255,255,0) 0 1.5deg,rgba(255,255,255,.8) 1.7deg 2deg,rgba(255,255,255,0) 2.2deg 4.2deg,rgba(255,255,255,.5) 4.35deg 4.5deg,rgba(255,255,255,0) 4.65deg 7deg);-webkit-mask-image:radial-gradient(circle closest-side,transparent 30%,#000 58%);mask-image:radial-gradient(circle closest-side,transparent 30%,#000 58%)}
 #hfx{inset:0;opacity:0;background:radial-gradient(ellipse at center,transparent 40%,rgba(99,228,240,.75))}
 #healp{left:50%;top:73%;transform:translateX(-50%);width:min(320px,60vw);text-align:center;font-weight:900;font-size:16px}#healp i{display:block;height:12px;margin-bottom:6px;background:rgba(38,22,34,.75);border:2px solid #63e4f0;position:relative;overflow:hidden}#healp i::before{content:"";position:absolute;inset:0;background:#63e4f0;transform-origin:0 0;transform:scaleX(var(--v,0))}#healp small{display:block;font-weight:700;font-size:13px;color:#f3d5d3}
 #vig{inset:0;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(214,32,20,.75))}
@@ -112,7 +111,7 @@ label.s{display:grid;grid-template-columns:200px minmax(0,1fr) 40px;gap:10px;ali
 @media(min-width:900px){.my{grid-template-columns:repeat(8,minmax(0,1fr))}}
 </style>
 <div id="hud" hidden>
-<div id="vig"></div><div id="spd"></div><div id="hfx"></div><div id="scope" hidden></div><canvas id="map" width="352" height="352"></canvas>
+<div id="vig"></div><div id="hfx"></div><div id="scope" hidden></div><canvas id="map" width="352" height="352"></canvas>
 <div id="score" class="n"><div class="a" id="sa">0</div><div class="t" id="time">6:00</div><div class="f" id="sf">0</div></div><div id="goal"></div>
 <div id="feed" aria-live="off"></div>
 <div id="vit"><b id="pname"></b><div class="bar" id="shb"><i></i><i></i><i></i><i></i></div><div class="bar" id="hpb"><i></i></div><div id="cells"></div></div>
@@ -847,11 +846,10 @@ function playerStep(dt){const a=me;common(a,dt);if(freeLook&&edge)a.yaw+=edge*2.
  if(a.recY>0&&now-a.fireT>.09){const q=Math.min(a.recY,dt*a.recY*9+dt*.01);a.recY-=q;a.pitch-=q}}
 function viewStep(dt){const a=me,d=W_(a).d,z=a.ads*a.ads*(3-2*a.ads);
  if(a.alive){const sp=Math.hypot(a.vel.x,a.vel.z);V0.bob+=dt*sp*1.55*(a.ground&&!a.slide?1:0);V0.land=damp(V0.land,0,9,dt);V0.roll=damp(V0.roll||0,a.slide?.045:a.climbing?-.02:0,9,dt);V0.wall=damp(V0.wall||0,0,7,dt);cam.position.copy(eye(a));cam.position.y-=V0.land*.18;cam.rotation.set(a.pitch+rnd(-1,1)*shake*.012,a.yaw+rnd(-1,1)*shake*.012,V0.roll+V0.wall);
-  // スピード感：速いほど視野を広げ、横移動で少し傾け、走ると視点を揺らし、画面の端に線を流し、風の音を大きくする
+  // スピード感：速いほど視野を広げ、横移動で少し傾け、走ると視点を揺らし、風の音を大きくする
   const fast=clamp((sp-4.4)/6.5,0,1),tf=2*Math.atan(Math.tan(baseFov()*Math.PI/360)*lerp(1+fast*.17,d.fov,z))*180/Math.PI;cam.fov=damp(cam.fov,tf,10,dt);
   const side=(a.vel.x*Math.cos(a.yaw)-a.vel.z*Math.sin(a.yaw))/7;V0.lean=damp(V0.lean||0,clamp(-side,-1,1)*.022*(1-z),8,dt);cam.rotation.z+=V0.lean;
   if(a.ground&&!a.slide){const bk=clamp(sp/6.6,0,1)*(1-z*.9);cam.position.y+=Math.sin(V0.bob*2)*.016*bk*bk;cam.rotation.z+=Math.sin(V0.bob)*.004*bk}
-  V0.spd=damp(V0.spd||0,clamp((sp-7.2)/4,0,1)*(1-z),6,dt);const L=$('spd');if(V0.spd>.02){L.style.opacity=(V0.spd*.45).toFixed(2);L.style.transform=`rotate(${(now*40%360).toFixed(1)}deg) scale(${(1.5+Math.sin(now*31)*.04).toFixed(3)})`}else if(L.style.opacity!='0')L.style.opacity='0';
   if(wind){const k=clamp((sp-4.5)/7,0,1);wind.g.gain.setTargetAtTime(k*k*.2+k*.03,AC.currentTime,.12);wind.f.frequency.setTargetAtTime(500+sp*110,AC.currentTime,.15)}
   V0.sx=damp(V0.sx,0,12,dt);V0.sy=damp(V0.sy,0,12,dt);V0.kick=damp(V0.kick,0,15,dt);V0.mel=damp(V0.mel||0,0,9,dt);V0.flash-=dt;
   const g=GUNS[W_(a).id],b=(1-z*.92)*clamp(sp/7,0,1),rl=a.rel>0?Math.sin(clamp(1-a.rel/d.rel,0,1)*Math.PI):0,sw=Math.max(0,a.sw)/.38,hl=a.healT>0?1:0;V0.hl=damp(V0.hl||0,hl,10,dt);V0.hol=damp(V0.hol||0,a.hol?1:0,14,dt);
@@ -859,7 +857,7 @@ function viewStep(dt){const a=me,d=W_(a).d,z=a.ads*a.ads*(3-2*a.ads);
   vm.rotation.set(V0.kick*.03*(1+d.kick*.5)*(1-z*.8)-rl*.35-a.spr*.25,lerp(.03,0,z)+a.spr*.65-V0.sx*.0004+V0.mel*.6,rl*.55-a.spr*.1+(a.slide?-.18*(1-z):0));vmF.visible=V0.flash>0;if(vmF.visible){vmF.scale.setScalar(rnd(.16,.28)*(d.pel?1.5:1));vmF.material.rotation=rnd(6);flashL.position.copy(muzzle(a));flashL.intensity=14}
   {const k=a.healT>0?1-a.healT/HEAL:0,on=V0.hl>.03;vmCell.visible=on;if(on){const u=V0.hl*V0.hl*(3-2*V0.hl);vmCell.position.set(-.1+Math.sin(now*37)*.0015*k,-.42+u*.3+Math.sin(now*3)*.004,-.46);vmCell.rotation.set(.12,.5,.3-u*.22+Math.sin(now*43)*.012*k);vmCell.gl.scale.y=Math.max(.02,k);vmCell.gl.material.color.setRGB(.5+k*1.2,1.6+k,1.8+k)}}
   dot.visible=!d.scope&&z>.3;$('scope').hidden=!(d.scope&&a.ads>.92);vm.visible=$('scope').hidden&&V0.hol<.97}
- else{vmCell.visible=false;$('spd').style.opacity='0';if(wind)wind.g.gain.setTargetAtTime(0,AC.currentTime,.1);tg.c=tg.a=false;V0.k=Math.min(1,V0.k+dt*.7);const k=a.killer&&a.killer!=a?a.killer.pos:a.pos.clone().add(V(0,0,-1)),d=k.clone().sub(a.pos);d.y=0;d.normalize();const p=a.pos.clone().add(V(0,1.2,0)),q=p.clone().addScaledVector(d,-3.4*V0.k-.6).add(V(0,1.1*V0.k,0)),dr=q.clone().sub(p),L=dr.length(),r=rayWorld(p,dr.normalize(),L+.3);cam.position.copy(p).addScaledVector(dr,Math.max(.2,Math.min(L,r.t-.3)));cam.lookAt(k.x,k.y+1.2,k.z);cam.fov=damp(cam.fov,baseFov(),8,dt);vm.visible=false;$('scope').hidden=true}
+ else{vmCell.visible=false;if(wind)wind.g.gain.setTargetAtTime(0,AC.currentTime,.1);tg.c=tg.a=false;V0.k=Math.min(1,V0.k+dt*.7);const k=a.killer&&a.killer!=a?a.killer.pos:a.pos.clone().add(V(0,0,-1)),d=k.clone().sub(a.pos);d.y=0;d.normalize();const p=a.pos.clone().add(V(0,1.2,0)),q=p.clone().addScaledVector(d,-3.4*V0.k-.6).add(V(0,1.1*V0.k,0)),dr=q.clone().sub(p),L=dr.length(),r=rayWorld(p,dr.normalize(),L+.3);cam.position.copy(p).addScaledVector(dr,Math.max(.2,Math.min(L,r.t-.3)));cam.lookAt(k.x,k.y+1.2,k.z);cam.fov=damp(cam.fov,baseFov(),8,dt);vm.visible=false;$('scope').hidden=true}
  cam.updateProjectionMatrix();cam.updateMatrixWorld();
  hookL.visible=!!(a.hook&&a.alive);if(hookL.visible){const s=V(-.22,-.25,-.4).applyQuaternion(cam.quaternion).add(cam.position),q=a.hook.p.clone().sub(s),L=q.length();hookL.position.copy(s).addScaledVector(q,.5);hookL.scale.set(1,L,1);hookL.quaternion.setFromUnitVectors(V(0,1,0),q.divideScalar(L))}}
 
