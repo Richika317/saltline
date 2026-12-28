@@ -108,6 +108,7 @@ label.s{display:grid;grid-template-columns:200px minmax(0,1fr) 40px;gap:10px;ali
 .sb .ft{padding:6px 18px;font-size:13px;color:#f3d5d3;background:rgba(255,238,232,.05)}
 #over{position:fixed;inset:0;background:rgba(42,24,38,.88);display:grid;place-content:safe center;justify-items:center;padding:16px;gap:14px;text-align:center;overflow:auto}#over h2{font:400 clamp(36px,7vw,64px)/1.1 "Dela Gothic One",sans-serif;margin:0}#over p{margin:0}#over .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}#over .btns button{border:0;border-radius:6px;min-height:52px;padding:0 28px;font-weight:900;font-size:18px;background:var(--salt);color:var(--deep)}#over .btns button.p{background:var(--foe);color:#fff}
 #over .sb{width:min(1000px,94vw)}#over>.s{width:min(560px,90vw);text-align:left}
+#measv{position:fixed;inset:0;z-index:6;background:rgba(26,12,22,.93);display:grid;place-content:center;padding:16px;text-align:center}.mv{width:min(720px,94vw)}.mv h3{margin:0 0 8px;font:400 clamp(24px,4vw,36px)/1.2 "Dela Gothic One",sans-serif}.mv p{margin:6px 0}.mv svg{width:100%;height:auto;margin:10px 0;background:rgba(255,238,232,.07);border-radius:8px}.mv #measn{font-size:22px}
 #over h2.w{color:#7ff1f8}#over h2.l{color:#ff8d78}
 .my{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:min(1000px,94vw)}.my div{background:rgba(20,12,20,.9);padding:8px 6px;border-bottom:3px solid var(--foe)}.my b{display:block;font-size:30px;line-height:1.1}.my span{font-size:13px;color:#f3d5d3}
 @media(min-width:900px){.my{grid-template-columns:repeat(8,minmax(0,1fr))}}
@@ -122,6 +123,6 @@ label.s{display:grid;grid-template-columns:200px minmax(0,1fr) 40px;gap:10px;ali
 <div id="x"><i></i><i></i><i></i><i></i><i></i></div><svg id="hit" viewBox="0 0 34 34"><path d="M3 3l8 8M31 3l-8 8M3 31l8-8M31 31l-8-8"/></svg>
 <div id="nums" class="n"></div><div id="dirs"></div><div id="banner"></div><div id="prompt" hidden></div><div id="nolock" hidden>マウスを固定できていません。クリックでもう一度試します。直らないときは、ファイルをChromeかEdgeで直接開いてください。</div><div id="healp" hidden><i></i><span id="healt"></span><small>射撃かダッシュで中断</small></div><div id="dead" hidden></div><div id="board" hidden></div>
 </div>
-<div id="over" hidden></div>
+<div id="over" hidden></div><div id="measv" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
