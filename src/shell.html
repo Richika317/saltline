@@ -84,7 +84,11 @@ label.s{display:grid;grid-template-columns:200px minmax(0,1fr) 40px;gap:10px;ali
 #gun{right:24px;bottom:24px;text-align:right}#ammo{font-size:58px;line-height:1}#ammo small{font-size:24px;opacity:.8}#gname{font-weight:900;font-size:18px}#gother{font-size:14px;opacity:.85}
 #abil{left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:10px}
 .ab{width:92px;text-align:center;background:var(--plate);border-radius:6px;padding:5px 4px;position:relative;overflow:hidden;font-size:14px;line-height:1.35}.ab::before{content:"";position:absolute;inset:0;background:rgba(240,137,156,.5);transform-origin:0 100%;transform:scaleY(var(--v,0))}.ab.ok{background:var(--salt);color:var(--deep);text-shadow:none}.ab.ok::before{display:none}.ab b,.ab span{position:relative;display:block}.ab b{font-size:19px;line-height:1.2}
-#x{left:50%;top:50%;width:0;height:0}#x i{position:absolute;background:#fff;box-shadow:0 0 2px #000}
+#x{left:50%;top:50%;width:0;height:0}#x i,.xhp i{position:absolute}
+.xhp{height:96px;margin:6px 0 10px;border-radius:6px;background:linear-gradient(90deg,#8fb9c9 0 34%,#c97f6b 34% 67%,#efe6df 67%);position:relative}.xhp>div{position:absolute;left:50%;top:50%;width:0;height:0}
+#trh{left:50%;top:104px;transform:translateX(-50%);background:var(--plate);border-radius:6px;padding:8px 20px;text-align:center;max-width:94vw}#trh b{display:block;font-size:20px;font-weight:900}#trh span{font-size:15px}
+#trA{left:50%;top:50%;transform:translate(-50%,30px);background:var(--salt);color:var(--deep);border-radius:4px;padding:1px 10px;font-weight:900;font-size:15px;white-space:nowrap;text-shadow:none}
+#trB{transform:translate(-50%,26px);background:var(--foe);border-radius:4px;padding:1px 10px;font-weight:900;font-size:15px;white-space:nowrap;text-shadow:none}
 #hit{left:50%;top:50%;width:34px;height:34px;margin:-17px;opacity:0}#hit path{stroke:var(--h,#fff);stroke-width:3;fill:none}
 #banner{left:50%;top:66%;transform:translateX(-50%);text-align:center;font-weight:900;font-size:22px;white-space:nowrap;opacity:0;transition:opacity .2s}#banner small{display:block;font-size:16px;font-weight:700}
 #prompt{left:50%;top:58%;transform:translateX(-50%);background:var(--plate);border-radius:4px;padding:3px 12px;font-size:15px;white-space:nowrap}
@@ -121,7 +125,7 @@ label.s{display:grid;grid-template-columns:200px minmax(0,1fr) 40px;gap:10px;ali
 <div id="abil"><div class="ab" id="aq"><b class="n">Q</b><span></span></div><div class="ab" id="az"><b class="n">Z</b><span></span></div><div class="ab" id="ag"><b class="n">G</b><span></span></div></div>
 <div id="gun"><div id="ammo" class="n"></div><div id="gname"></div><div id="gother"></div></div>
 <div id="x"><i></i><i></i><i></i><i></i><i></i></div><svg id="hit" viewBox="0 0 34 34"><path d="M3 3l8 8M31 3l-8 8M3 31l8-8M31 31l-8-8"/></svg>
-<div id="nums" class="n"></div><div id="dirs"></div><div id="banner"></div><div id="prompt" hidden></div><div id="nolock" hidden>マウスを固定できていません。クリックでもう一度試します。直らないときは、ファイルをChromeかEdgeで直接開いてください。</div><div id="healp" hidden><i></i><span id="healt"></span><small>射撃かダッシュで中断</small></div><div id="dead" hidden></div><div id="board" hidden></div>
+<div id="nums" class="n"></div><div id="dirs"></div><div id="banner"></div><div id="prompt" hidden></div><div id="trh" hidden><b id="trh1"></b><span id="trh2"></span></div><div id="trA" hidden>ここから</div><div id="trB" hidden>ここまで</div><div id="nolock" hidden>マウスを固定できていません。クリックでもう一度試します。直らないときは、ファイルをChromeかEdgeで直接開いてください。</div><div id="healp" hidden><i></i><span id="healt"></span><small>射撃かダッシュで中断</small></div><div id="dead" hidden></div><div id="board" hidden></div>
 </div>
 <div id="over" hidden></div><div id="measv" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
