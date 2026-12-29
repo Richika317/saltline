@@ -25,7 +25,8 @@ npm run build
 | `assets/audio/` | 効果音とBGM。ビルド時にHTMLへ入る |
 | `assets/model/` | 人の体と動き。ビルド時にHTMLへ入る |
 | `tools/make_model.mjs` | 人のモデルを原データから作り直すスクリプト（ふだんは不要） |
-| `tools/make_audio.py` | 音を原音から作り直すスクリプト（ふだんは不要） |
+| `tools/make_audio.py` | 効果音を、ElevenLabsで生成した原音から作り直すスクリプト（ふだんは不要） |
+| `tools/make_bgm.py` | BGMを原曲から、つなぎ目のない繰り返し用に作り直すスクリプト（ふだんは不要） |
 | `src/1-world.js` | 武器とキャラの数値、キー設定、マップ、当たり判定、経路探索 |
 | `src/1b-body.js` | 銃のモデル、人のモデルと装備、体の動き |
 | `src/2-game.js` | 音、効果、移動、戦闘、ボット |
@@ -49,7 +50,7 @@ python3 tests/keys_test.py       # 本物のCtrl+WとEsc（LinuxとXvfb、python
 ## 使用ライブラリと参考
 
 - [three.js](https://threejs.org/) 0.160.0（MITライセンス）
-- 効果音とBGM：すべてCC0の素材。作者と入手先は [CREDITS.md](assets/audio/CREDITS.md)
+- 効果音：[elevenlabs.io](https://elevenlabs.io) で生成（無料プランなので非商用のみ、表記が必要）。BGM：CC0の素材。生成に使った文と入手先は [CREDITS.md](assets/audio/CREDITS.md)
 - 人の体と動き：Quaternius の Ultimate Modular Men / Women と Universal Animation Library（CC0）。詳しくは [CREDITS.md](assets/model/CREDITS.md)
 - 移動の数値：[Apex Movement Wiki](https://apexmovement.tech/)、[legendary-movement](https://github.com/sanford/legendary-movement)
 

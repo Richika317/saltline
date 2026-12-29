@@ -72,7 +72,7 @@ function playerStep(dt){const a=me;if(TR)trainStep(dt);common(a,dt);if(freeLook&
  // グレネード：Gで手に持つ → 左クリックを押している間は構える（軌道が出る） → 離すと投げる → 銃に戻る。もう一度Gか武器のキーでやめる
  if((J.sprint||J.reload)&&(a.gr==1||a.gr==2)){a.gr=0;a.sw=.3;SND.click(2)}
  if(J.nade){if(a.gr==1||a.gr==2){a.gr=0;a.sw=.3;SND.click(2)}else if(!a.gr&&a.nades&&a.healT<=0&&!a.zip){a.gr=1;a.grT=now;a.rel=0;a.hol=false;SND.holster()}}
- if(a.gr==1&&K.fire&&now-a.grT>.2){a.gr=2;a.grT=now;SND.click()}else if(a.gr==2&&!K.fire&&now-a.grT>.12){throwNade(a,aimDir(a.yaw,a.pitch));a.gr=3;a.grT=now;V0.thr=1;SND.swing()}else if(a.gr==3&&now-a.grT>.4){a.gr=0;a.sw=.3;setGun(a)}
+ if(a.gr==1&&K.fire&&now-a.grT>.2){a.gr=2;a.grT=now;SND.pin()}else if(a.gr==2&&!K.fire&&now-a.grT>.12){throwNade(a,aimDir(a.yaw,a.pitch));a.gr=3;a.grT=now;V0.thr=1;SND.swing()}else if(a.gr==3&&now-a.grT>.4){a.gr=0;a.sw=.3;setGun(a)}
  if(a.gr&&a.healT>0)a.gr=0;
  // 回復：もう一度押しても中断しない。中断するのは射撃（fire() の中）か、ダッシュを押し直したときだけ
  if(J.heal&&a.cells&&a.sh<100&&a.healT<=0){a.healT=HEAL;a.rel=0;a.healK=0;SND.healStart()}

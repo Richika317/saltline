@@ -1,10 +1,8 @@
-"""assets/audio/ の音を、CC0の原音から作り直す（ふだんのビルドでは不要）。
+"""assets/audio/ の効果音を、ElevenLabsで生成した原音（mp3）から作り直す（ふだんのビルドでは不要）。
 使い方： python3 tools/make_audio.py 原音フォルダ
-原音フォルダの中身（入手先は assets/audio/CREDITS.md）
-  gse/     npm の game-sound-effects の public/sounds
-  fm/      npm の @fastmotion/sfx の sounds
-  guns/    FreeFirearmsSFXLibrary の "Prepared SFX"
-  bgm/     battle.ogg（Cyber Runner）と menu.mp3（April's Finale v2）
+原音フォルダの中身： 名前_番号.mp3（例 ar_0.mp3、salt_3.mp3、kill_0.mp3）。生成に使った文は assets/audio/CREDITS.md にある。
+やること：モノラルにして、頭の無音を詰め、終わりの無音を切って短くフェードし、音量をそろえて Opus（.ogg）にする。
+BGM（bgm_*.ogg）と、ここに原音がない名前のファイルには触らない。
 必要なもの：ffmpeg、numpy
 """
 import subprocess, sys
@@ -13,6 +11,9 @@ import numpy as np
 SRC = Path(sys.argv[1]).resolve()
 OUT = Path(__file__).resolve().parent.parent / 'assets/audio'
 SR = 48000
+MANY = {'ar', 'smg', 'sg', 'dmr', 'sr', 'crack', 'hurt', 'boom', 'salt', 'hard'}  # 番号つきで複数持つ音
+SOFT = {'heal', 'cell', 'slide'}  # 小さな立ち上がりも音の一部なので、頭を詰めすぎない
+RATE = {'ar': '72k', 'smg': '72k', 'sg': '72k', 'dmr': '72k', 'sr': '72k', 'boom': '64k', 'low': '48k'}
 
 def load(p):
     r = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(p), '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True)
@@ -22,49 +23,15 @@ def save(name, x, rate='56k', peak=.89):
     x = x / np.abs(x).max() * peak
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-i', '-', '-c:a', 'libopus', '-b:a', rate, '-map_metadata', '-1', '-fflags', '+bitexact', str(OUT / f'{name}.ogg')], input=x.astype(np.float32).tobytes(), check=True)
 
-def fade(x, out):
-    n = min(len(x), int(out * SR)); x = x.copy(); x[-n:] *= np.linspace(1, 0, n) ** 2
-    return x
+def trim(x, soft=False):
+    a = np.abs(x); pk = a.max(); on = int(np.argmax(a > pk * (.006 if soft else .04))); s = max(0, on - int(.004 * SR))
+    w = 480; e = np.sqrt((x[:len(x) // w * w].reshape(-1, w) ** 2).mean(1)); loud = np.nonzero(e > e.max() * .012)[0]
+    end = min(len(x), (loud[-1] + 2) * w) if len(loud) else len(x); y = x[s:end].copy()
+    n = min(len(y), int(.03 * SR)); y[-n:] *= np.linspace(1, 0, n) ** 2; m = min(len(y), 96); y[:m] *= np.linspace(0, 1, m)
+    return y, on / SR
 
-# --- 銃声：近い録音の鋭さに、少し離れた録音の胴鳴りを足し、響きを持ち上げる
-def shots(p, dur):
-    x = load(p); w = 480; e = np.sqrt((x[:len(x) // w * w].reshape(-1, w) ** 2).mean(1)); out = []; i = 0
-    while i < len(e):
-        if e[i] > e.max() * .4:
-            s = i * w; k = s + int(np.argmax(np.abs(x[max(0, s - w):s + 4 * w]))) - w
-            a = max(0, k - 90)
-            if a + int(dur * SR) <= len(x): out.append(x[a:a + int(dur * SR)])
-            i += int(.8 * SR / w)
-        else: i += 1
-    return out
-
-GUNS = {  # 武器: (近い録音, 離れた録音, 長さ, 離れた録音の割合, 押し上げ)
-    'ar': ('AK-47/C_28P', 'AK-47/C_31P', .55, .8, 5), 'smg': ('PPSh/P_30P', 'PPSh/P_16P', .42, .6, 4),
-    'sg': ('Nova/O_21P', 'Nova/O_17P', .85, 1, 7), 'dmr': ('SKS/U_14P', 'SKS/U_19P', .7, .8, 5),
-    'sr': ('Tikka/W_29P', 'Tikka/W_24P', 1.3, 1, 8)}
-for g, (near, mid, dur, k, drive) in GUNS.items():
-    a, b = shots(SRC / f'guns/{near}.wav', dur), shots(SRC / f'guns/{mid}.wav', dur)
-    for i in range(2):
-        n, m = a[i % len(a)], b[i % len(b)]
-        x = np.tanh((n / np.abs(n).max() + k * m / np.abs(m).max()) * drive)
-        save(f'{g}{i}', fade(x, dur * .6), '72k')
-
-# --- そのほか： 名前: (原音, 長さの上限)
-FX = {'hit': ('impact-sounds/impactGeneric_light_000', .2), 'head': ('impact-sounds/impactMetal_light_001', .3),
-      'crack0': ('impact-sounds/impactGlass_heavy_001', .5), 'crack1': ('impact-sounds/impactGlass_heavy_004', .5),
-      'kill': ('interface-sounds/confirmation_004', .6), 'hurt0': ('impact-sounds/impactPunch_heavy_000', .4), 'hurt1': ('impact-sounds/impactPunch_heavy_003', .4),
-      'reload': ('opengameart/reload-1', .5), 'loaded': ('opengameart/reload-4', .5), 'swap': ('rpg-audio/metalLatch', .3),
-      'holster': ('rpg-audio/clothBelt2', .6), 'slide': ('rpg-audio/cloth3', .5), 'jump': ('rpg-audio/cloth2', .3), 'land': ('impact-sounds/impactSoft_heavy_000', .4),
-      'boom0': ('sci-fi-sounds/explosionCrunch_000', 1.2), 'boom1': ('sci-fi-sounds/explosionCrunch_001', 1.4), 'low': ('sci-fi-sounds/lowFrequency_explosion_000', 1.6),
-      'hook': ('rpg-audio/drawKnife1', .4), 'dome': ('sci-fi-sounds/forceField_000', 1), 'pulse': ('sci-fi-sounds/forceField_002', 1),
-      'heal': ('digital-audio/powerUp2', .4), 'ult': ('digital-audio/powerUp1', 1.1), 'win': ('music-jingles/jingles_STEEL02', 1.4), 'lose': ('music-jingles/jingles_STEEL14', 1.4)}
-for i in range(5):
-    FX[f'salt{i}'] = (f'impact-sounds/footstep_snow_00{i}', .3)      # 塩の地面
-    FX[f'hard{i}'] = (f'impact-sounds/footstep_concrete_00{i}', .15)  # 床や箱の上
-for n, (p, t) in FX.items(): x = load(SRC / f'gse/{p}.mp3')[:int(t * SR)]; save(n, fade(x, .03))
-for n, p in {'swing': 'swipes/swipe-fast-firm', 'launch': 'whooshes/whoosh-fast-hard'}.items(): x = load(SRC / f'fm/{p}.flac')[:int(.8 * SR)]; save(n, fade(x, .05))
-
-# --- BGM：音量をそろえて軽くする。どちらも継ぎ目なしで繰り返せる曲なので切らない
-for n, f in {'bgm_battle': 'battle.ogg', 'bgm_menu': 'menu.mp3'}.items():
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(SRC / 'bgm' / f), '-af', 'volume=' + ('-5dB' if n == 'bgm_battle' else '-3dB'), '-ar', '48000', '-c:a', 'libopus', '-b:a', '72k' if n == 'bgm_battle' else '56k', '-map_metadata', '-1', '-fflags', '+bitexact', str(OUT / f'{n}.ogg')], check=True)
-print('ok', sum(p.stat().st_size for p in OUT.glob('*.ogg')) // 1024, 'KB')
+for p in sorted(SRC.glob('*.mp3')):
+    name, i = p.stem.rsplit('_', 1); out = name + i if name in MANY else name
+    if name not in MANY and i != '0': continue
+    x, on = trim(load(p), name in SOFT); save(out, x, RATE.get(name, '56k'))
+    print(f'{out:8s} {len(x) / SR:5.2f}秒  頭の無音 {on * 1000:4.0f}ms  実効値 {20 * np.log10(np.sqrt((x ** 2).mean()) / np.abs(x).max() + 1e-9):6.1f}dB')

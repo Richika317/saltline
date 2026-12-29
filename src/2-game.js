@@ -23,10 +23,10 @@ const SYN={shot(id,p){const o=out(p,p?.7:.42,14),k={ar:[3800,300,.17,150],smg:[5
  ult(){const o=out(0,.4);for(const [f,d]of[[330,0],[495,.08],[660,.16]])tone(o,f,f*1.01,.45,'triangle',.6,d)},end(w){const o=out(0,.45);(w?[392,523,659,784]:[392,349,311,262]).forEach((f,i)=>tone(o,f,f,.6,'triangle',.6,i*.16))}};
 const SND={...SYN,
  shot(id,p){smp(n2(id),p,p?.75:.5,14,1,1)||SYN.shot(id,p)},hit(h){smp(h?'head':'hit',0,h?.5:.45)||SYN.hit(h)},crack(p){smp(n2('crack'),p,.8,9)||SYN.crack(p)},kill(){smp('kill',0,.32)||SYN.kill()},hurt(){smp(n2('hurt'),0,.5)||SYN.hurt()},
- step(p,v,hard){smp((hard?'hard':'salt')+(Math.random()*5|0),p,v*(hard?1:1.3),4)||SYN.step(p,v)},click(n=0){smp(['reload','loaded','swap'][n],0,.4)||SYN.click(n)},holster(){smp('holster',0,.45)||SYN.click(2)},
+ step(p,v,hard){smp((hard?'hard':'salt')+(Math.random()*4|0),p,v*(hard?1:1.3),4)||SYN.step(p,v)},click(n=0){smp(['reload','loaded','swap'][n],0,.4)||SYN.click(n)},holster(){smp('holster',0,.45)||SYN.click(2)},
  slide(p){smp('slide',p,.3,6);SYN.slide(p)},jump(p){smp('jump',p,.16,4)||SYN.jump(p)},land(p,v){smp('land',p,Math.min(.6,v*.045),5)||SYN.land(p,v)},swing(){smp('swing',0,.4)||SYN.jump(0)},
  boom(p){smp(n2('boom'),p,1.1,16,1,1)?smp('low',p,.9,16):SYN.boom(p)},zap(p){smp('hook',p,.45)||SYN.zap(p)},dome(p){smp('dome',p,.4)||SYN.zap(p)},pulse(p){smp('pulse',p,.4)||SYN.pulse(p)},pad(p){smp('launch',p,.6)||SYN.pad(p)},
- heal(){smp('heal',0,.55)||SYN.heal()},healTick(k){smp('loaded',0,.1+.12*k,9,.75+k*.9)},healStart(){smp('swap',0,.4,9,.8);smp('pulse',0,.16,9,1.5)},ult(){smp('ult',0,.32)||SYN.ult()},end(w){smp(w?'win':'lose',0,.6)||SYN.end(w)}};
+ heal(){smp('heal',0,.55)||SYN.heal()},healTick(k){smp('loaded',0,.1+.12*k,9,.75+k*.9)},healStart(){smp('cell',0,.5)||smp('swap',0,.4,9,.8)},pin(){smp('pin',0,.45)||SYN.click()},ult(){smp('ult',0,.32)||SYN.ult()},end(w){smp(w?'win':'lose',0,.6)||SYN.end(w)}};
 
 /* ===== 効果 ===== */
 const NP=420,pm=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial(),NP),ps=[];pm.frustumCulled=false;scene.add(pm);for(let i=0;i<NP;i++){ps.push({l:0,p:V(),v:V()});pm.setColorAt(i,new T.Color(1,1,1))}let pi=0;const _m=new T.Matrix4(),_c=new T.Color();
