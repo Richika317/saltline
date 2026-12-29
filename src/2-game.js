@@ -26,7 +26,7 @@ const SND={...SYN,
  step(p,v,hard){smp((hard?'hard':'salt')+(Math.random()*4|0),p,v*(hard?1:1.3),4)||SYN.step(p,v)},click(n=0){smp(['reload','loaded','swap'][n],0,.4)||SYN.click(n)},holster(){smp('holster',0,.45)||SYN.click(2)},
  slide(p){smp('slide',p,.3,6);SYN.slide(p)},jump(p){smp('jump',p,.16,4)||SYN.jump(p)},land(p,v){smp('land',p,Math.min(.6,v*.045),5)||SYN.land(p,v)},swing(){smp('swing',0,.4)||SYN.jump(0)},
  boom(p){smp(n2('boom'),p,1.1,16,1,1)?smp('low',p,.9,16):SYN.boom(p)},zap(p){smp('hook',p,.45)||SYN.zap(p)},dome(p){smp('dome',p,.4)||SYN.zap(p)},pulse(p){smp('pulse',p,.4)||SYN.pulse(p)},pad(p){smp('launch',p,.6)||SYN.pad(p)},
- heal(){smp('heal',0,.55)||SYN.heal()},healTick(k){smp('loaded',0,.1+.12*k,9,.75+k*.9)},healStart(){smp('cell',0,.5)||smp('swap',0,.4,9,.8)},pin(){smp('pin',0,.45)||SYN.click()},ult(){smp('ult',0,.32)||SYN.ult()},end(w){smp(w?'win':'lose',0,.6)||SYN.end(w)}};
+ heal(){smp('heal',0,.55)||SYN.heal()},healTick(k){smp('loaded',0,.1+.12*k,9,.75+k*.9)},healStart(){smp('cell',0,.5)||smp('swap',0,.4,9,.8)},pin(){smp('pin',0,.45)||SYN.click()},magIn(){smp('swap',0,.5,9,.85)||SYN.click(2)},ult(){smp('ult',0,.32)||SYN.ult()},end(w){smp(w?'win':'lose',0,.6)||SYN.end(w)}};
 
 /* ===== 効果 ===== */
 const NP=420,pm=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial(),NP),ps=[];pm.frustumCulled=false;scene.add(pm);for(let i=0;i<NP;i++){ps.push({l:0,p:V(),v:V()});pm.setColorAt(i,new T.Color(1,1,1))}let pi=0;const _m=new T.Matrix4(),_c=new T.Color();
@@ -138,11 +138,11 @@ function worldStep(dt){for(let i=nades.length;i--;){const n=nades[i];n.t-=dt;n.v
  for(let i=domes.length;i--;){const s=domes[i];s.t-=dt;s.hit=Math.max(0,s.hit-dt*5);s.m.material.opacity=.2+s.hit*.25;s.m.rotation.y+=dt*.2;s.m.scale.setScalar(Math.min(1,(9-s.t)*5));if(s.t<=0){scene.remove(s.m);domes.splice(i,1)}}
  for(let i=strikes.length;i--;){const s=strikes[i];s.t-=dt;if(s.t<=0){const a=rnd(6.283),r=Math.sqrt(Math.random())*7.5,p=V(s.p.x+Math.cos(a)*r,0,s.p.z+Math.sin(a)*r);p.y=floorAt(p)+.2;tracer(p.clone().add(V(4,45,3)),p,0xfff0dc);explode(p,4.6,75,s.a,'塩の雨');s.t=.16;if(--s.n<=0)strikes.splice(i,1)}}
  for(const p of PADS)p.r.position.y=.22+Math.sin(now*4)*.06}
-function common(a,dt){a.cool-=dt;a.sw-=dt;a.bloom=Math.max(0,a.bloom-dt*1.6);a.z+=dt*(a.me?9:6);if(a.ulT>0)a.ulT-=dt;const w=W_(a),q=(a.ulT>0&&a.cls!='iwato')?1.6:1;if(a.rel>0){a.rel-=dt*q;if(a.rel<=0){w.ammo=w.d.mag;if(a.me)SND.click(1)}}
+function common(a,dt){a.cool-=dt;a.sw-=dt;a.bloom=Math.max(0,a.bloom-dt*1.6);a.z+=dt*(a.me?9:6);if(a.ulT>0)a.ulT-=dt;const w=W_(a),q=(a.ulT>0&&a.cls!='iwato')?1.6:1;if(a.rel>0){a.rel-=dt*q;if(a.me&&!a.relM&&a.rel<w.d.rel*.5){a.relM=1;SND.magIn()}if(a.rel<=0){w.ammo=w.d.mag;if(a.me){SND.click(1);V0.rfx=1}}}
  if(a.cls=='mihari'&&a.ulT>0)for(const e of enemies(a))e.scanT=Math.max(e.scanT,now+.3);
  if(a.healT>0){a.healT-=dt;if(a.healT<=0){a.sh=Math.min(100,a.sh+50);a.cells--;if(a.me){SND.heal();V0.hfx=1}}}
  if(now-a.hurtT>6.5){if(a.hp<100)a.hp=Math.min(100,a.hp+22*dt);else if(a.sh<100)a.sh=Math.min(100,a.sh+16*dt)}}
-const reload=a=>{const w=W_(a);if(a.gr||a.hol||a.rel>0||w.ammo>=w.d.mag||a.sw>0||a.me&&a.healT>0)return;a.rel=w.d.rel;a.healT=0;if(a.me)SND.click()};
+const reload=a=>{const w=W_(a);if(a.gr||a.hol||a.rel>0||w.ammo>=w.d.mag||a.sw>0||a.me&&a.healT>0)return;a.rel=w.d.rel;a.relM=0;a.healT=0;if(a.me)SND.click()};
 // 武器をしまう：しまい終わると移動が速くなる。撃つか武器を選ぶと取り出す
 function holster(a){if(a.me&&a.healT>0||a.gr)return;if(a.hol){swap(a,a.cur);return}a.hol=true;a.rel=0;a.sw=.25;setGun(a);if(a.me)SND.holster()}
 function swap(a,i){if(a.gr&&a.gr<3){a.gr=0;a.hol=true}if(i==a.cur&&!a.hol||!a.w[i]||a.me&&a.healT>0)return;a.cur=i;a.hol=false;a.rel=0;a.sw=.38;a.healT=0;setGun(a);if(a.me){SND.click(2);vmGun()}}
