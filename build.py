@@ -10,7 +10,7 @@ root = Path(__file__).resolve().parent
 read = lambda p: (root / p).read_text(encoding='utf-8')
 CDN = '<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>'
 
-page = read('src/shell.html') + ''.join(read(f'src/{n}.js') for n in ('1-world', '1b-body', '2-game', '2b-post', '3-ui')) + '</script></body></html>\n'
+page = read('src/shell.html') + ''.join(read(f'src/{n}.js') for n in ('1-world', '1b-body', '2-game', '2b-post', '2c-hands', '3-ui')) + '</script></body></html>\n'
 assert page.count(CDN) == 1
 # 音は base64 にしてHTMLの中へ入れる（Claude内の版は外部の音を読めないため）
 sounds = ','.join(f'{p.stem}:"{b64encode(p.read_bytes()).decode()}"' for p in sorted((root / 'assets/audio').glob('*.ogg')))

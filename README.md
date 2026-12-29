@@ -31,6 +31,7 @@ npm run build
 | `src/1b-body.js` | 銃のモデル、人のモデルと装備、体の動き |
 | `src/2-game.js` | 音、効果、移動、戦闘、ボット |
 | `src/2b-post.js` | 描画の仕上げ（隅の陰、にじみ、色づくり） |
+| `src/2c-hands.js` | 一人称の腕と手（指の形、銃ごとの握る所） |
 | `src/3-ui.js` | 一人称の銃、入力、感度、HUD、試合の進行、メニュー |
 
 移動の数値は `src/2-game.js` の `PH` と `move()`、武器は `src/1-world.js` の `WEAPONS` にあります。

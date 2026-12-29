@@ -138,7 +138,7 @@ function worldStep(dt){for(let i=nades.length;i--;){const n=nades[i];n.t-=dt;n.v
  for(let i=domes.length;i--;){const s=domes[i];s.t-=dt;s.hit=Math.max(0,s.hit-dt*5);s.m.material.opacity=.2+s.hit*.25;s.m.rotation.y+=dt*.2;s.m.scale.setScalar(Math.min(1,(9-s.t)*5));if(s.t<=0){scene.remove(s.m);domes.splice(i,1)}}
  for(let i=strikes.length;i--;){const s=strikes[i];s.t-=dt;if(s.t<=0){const a=rnd(6.283),r=Math.sqrt(Math.random())*7.5,p=V(s.p.x+Math.cos(a)*r,0,s.p.z+Math.sin(a)*r);p.y=floorAt(p)+.2;tracer(p.clone().add(V(4,45,3)),p,0xfff0dc);explode(p,4.6,75,s.a,'塩の雨');s.t=.16;if(--s.n<=0)strikes.splice(i,1)}}
  for(const p of PADS)p.r.position.y=.22+Math.sin(now*4)*.06}
-function common(a,dt){a.cool-=dt;a.sw-=dt;a.bloom=Math.max(0,a.bloom-dt*1.6);a.z+=dt*(a.me?9:6);if(a.ulT>0)a.ulT-=dt;const w=W_(a),q=(a.ulT>0&&a.cls!='iwato')?1.6:1;if(a.rel>0){a.rel-=dt*q;if(a.me&&!a.relM&&a.rel<w.d.rel*.5){a.relM=1;SND.magIn()}if(a.rel<=0){w.ammo=w.d.mag;if(a.me){SND.click(1);V0.rfx=1}}}
+function common(a,dt){a.cool-=dt;a.sw-=dt;a.bloom=Math.max(0,a.bloom-dt*1.6);a.z+=dt*(a.me?9:6);if(a.ulT>0)a.ulT-=dt;const w=W_(a),q=(a.ulT>0&&a.cls!='iwato')?1.6:1;if(a.rel>0){a.rel-=dt*q;if(a.me&&!a.relM&&a.rel<w.d.rel*.41){a.relM=1;SND.magIn()}if(a.rel<=0){w.ammo=w.d.mag;if(a.me){SND.click(1);V0.rfx=1}}}
  if(a.cls=='mihari'&&a.ulT>0)for(const e of enemies(a))e.scanT=Math.max(e.scanT,now+.3);
  if(a.healT>0){a.healT-=dt;if(a.healT<=0){a.sh=Math.min(100,a.sh+50);a.cells--;if(a.me){SND.heal();V0.hfx=1}}}
  if(now-a.hurtT>6.5){if(a.hp<100)a.hp=Math.min(100,a.hp+22*dt);else if(a.sh<100)a.sh=Math.min(100,a.sh+16*dt)}}
