@@ -53,10 +53,14 @@ BGM以外の音（44本）は、[elevenlabs.io](https://elevenlabs.io) の効果
 
 | 音 | 原音 | 作者 | 入手先 |
 |---|---|---|---|
-| `bgm_battle` | Cyber Runner Music | ansimuz（Luis Zuno） | [OpenGameArt](https://opengameart.org/content/cyber-runner-music)、[GitHubのミラー](https://github.com/zuujis-cc0/opengameart-music-47) |
-| `bgm_menu` | April's Finale v2 (loop) Electronic | Pro Sensory | [OpenGameArt](https://opengameart.org/content/aprils-finale-v2-loop-electronic)、[GitHubのミラー](https://github.com/zuujis-cc0/opengameart-music) |
+| `bgm_battle` | Planetary Assault（44.0〜181.8秒を切り出し、終わりを頭へ2.5秒重ねて繰り返せるようにした） | vitalezzz | [OpenGameArt](https://opengameart.org/content/planetary-assault)、[GitHubのミラー](https://github.com/zuujis-cc0/opengameart-music-52) |
+| `bgm_menu` | Epic Main Menu Theme ~ Loop（ファイル名は Übermensch [ Main Menu ].wav。そのまま繰り返せる曲なので、全体を使った） | CleytonKauffman | [OpenGameArt](https://opengameart.org/content/epic-main-menu-theme-loop)、[GitHubのミラー](https://github.com/zuujis-cc0/opengameart-music-68) |
 
-BGMをElevenLabsの曲に替えなかった理由：無料プランでは、作曲（Eleven Music）の曲はダウンロードが認められていません（[Eleven Musicの規約](https://elevenlabs.io/eleven-music-model-specific-terms) の表、Free の「Monthly download limit: Not permitted」）。有料プランにすれば使えます。そのときは `tools/make_bgm.py` で、つなぎ目のない繰り返し用の .ogg を作れます。
+入手はGitHubのミラーからで、ミラーはOpenGameArtでCC0として公開された作品だけを集めたものです。作り直しは `tools/make_bgm.py`（上の秒数を引数に渡す）。
+
+前の曲（Cyber Runner Music と April's Finale v2）もCC0で、コミット `69e61b1` の `assets/audio/` にあります。
+
+BGMをElevenLabsの曲にしなかった理由：無料プランでは、作曲（Eleven Music）の曲はダウンロードが認められていません（[Eleven Musicの規約](https://elevenlabs.io/eleven-music-model-specific-terms) の表、Free の「Monthly download limit: Not permitted」）。
 
 ## CC0の効果音に戻すには
 
