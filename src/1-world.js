@@ -98,7 +98,11 @@ for(const [x0,z0,x1,z1]of[[-48,-33,48,-31.4],[-48,-31.4,-46.4,31.4]])B('conc',x0
 B('grate',-9,3.7,-6,9,4,6,'#e7dedd',0);B('plain',-9.1,3.62,-6.15,9.1,3.98,-6,YEL);B('plain',-9.15,3.62,-6,-9,3.98,6,YEL);
 for(const x of[-8.4,0])B('conc',x-.4,0,-5.4,x+.4,3.7,-4.6,WALL,1);B('conc',-8.8,0,4.6,-8,3.7,5.4,WALL);
 B(null,-1.8,0,-1.8,1.8,12,1.8,0,0);deco('metal',cyl(2.05,12,28),0,6,0,'#f7ede6',0,0);deco('metal',cyl(2.1,2.2,28,.5),0,13.1,0,YEL,0,0);for(const y of[1.2,5.2,8.6,11.6])deco('plain',cyl(2.14,.28,28),0,y,0,y==8.6?'#c8553f':SLATE,0,0);
-const rail=(x0,z0,x1,z1,y)=>{const X=x0!=x1;B(null,X?x0:x0-.06,y,X?z0-.06:z0,X?x1:x0+.06,y+1,X?z0+.06:z1);const l=Math.abs(X?x1-x0:z1-z0),n=Math.max(1,Math.round(l/2));for(let i=0;i<=n;i++)deco('plain',new T.BoxGeometry(.07,1,.07),X?lerp(x0,x1,i/n):x0,y+.5,X?z0:lerp(z0,z1,i/n),SLATE);for(const h of[.5,1])deco('plain',new T.BoxGeometry(X?l:.07,.07,X?.07:l),X?(x0+x1)/2:x0,y+h,X?z0:(z0+z1)/2,YEL)};
+// 柵：体は通さないが、弾と視線はすき間を通る。動きの判定は1枚の板（soft）、弾の判定は柱と横棒（bars）だけ
+const bars=[],bar=(x0,y0,z0,x1,y1,z1)=>bars.push(ab(x0,y0,z0,x1,y1,z1),ab(-x0,y0,-z0,-x1,y1,-z1));
+const rail=(x0,z0,x1,z1,y)=>{const X=x0!=x1;B(null,X?x0:x0-.06,y,X?z0-.06:z0,X?x1:x0+.06,y+1,X?z0+.06:z1);boxes[boxes.length-1].soft=boxes[boxes.length-2].soft=true;const l=Math.abs(X?x1-x0:z1-z0),n=Math.max(1,Math.round(l/2));
+ for(let i=0;i<=n;i++){const px=X?lerp(x0,x1,i/n):x0,pz=X?z0:lerp(z0,z1,i/n);deco('plain',new T.BoxGeometry(.07,1,.07),px,y+.5,pz,SLATE);bar(px-.04,y,pz-.04,px+.04,y+1,pz+.04)}
+ for(const h of[.5,1]){deco('plain',new T.BoxGeometry(X?l:.07,.07,X?.07:l),X?(x0+x1)/2:x0,y+h,X?z0:(z0+z1)/2,YEL);X?bar(x0,y+h-.04,z0-.04,x1,y+h+.04,z0+.04):bar(x0-.04,y+h-.04,z0,x0+.04,y+h+.04,z1)}};
 rail(-9,-6,-1.6,-6,4);rail(6.4,-6,9,-6,4);rail(-9,-6,-9,1.6,4);rail(-9,5.4,-9,6,4);
 B('conc',-6.6,4,-3.4,-4.2,5.1,-2.9,WALL);B('metal',5,4,-3.6,6.2,5.2,-2.4,TEAL);
 ramp('x',-18,-9,2,5,4,'#d9cfd0');
@@ -109,13 +113,15 @@ for(const x of[-14,-6])B('plain',x-.18,0,-20.2,x+.18,3.7,-19.8,SLATE);B('plain',
 const HX0=-30,HX1=-18,HZ0=-26,HZ1=-14;
 function wall(ax,at,a0,a1,y0,h,ops,c){let p=a0;const put=(s,e,lo,hi)=>{if(e-s>.01&&hi-lo>.01)ax=='x'?B('conc',s,lo,at-.15,e,hi,at+.15,c):B('conc',at-.15,lo,s,at+.15,hi,e,c)};for(const [s,e,lo,hi]of ops){put(p,s,y0,y0+h);put(s,e,y0,y0+lo);put(s,e,y0+hi,y0+h);p=e}put(p,a1,y0,y0+h)}
 const W=[1.05,2.4],D=[0,2.6];
-wall('x',HZ1,HX0,HX1,0,3.7,[[-28,-26,...W],[-24.6,-22.2,...D],[-21,-19.4,...W]],WALL);wall('x',HZ0,HX0,HX1,0,3.7,[[-22,-19.6,...D]],WALL);
-wall('z',HX0,HZ0,HZ1,0,3.7,[[-20.6,-18.2,...D]],WALL);wall('z',HX1,HZ0,HZ1,0,3.7,[[-24.6,-23,...W],[-19,-16.6,...D]],WALL);
-B('conc',HX0,3.7,-24,HX1,4,HZ1,SLAB);B('conc',-20.4,3.7,HZ0,HX1,4,-24,SLAB);
-wall('x',HZ1,HX0,HX1,4,3.4,[[-28.6,-25.4,...W],[-23,-20,...W]],'#efc9bd');wall('x',HZ0,HX0,HX1,4,3.4,[[-27,-24,...W]],'#efc9bd');
-wall('z',HX0,HZ0,HZ1,4,3.4,[[-22,-18,...W]],'#efc9bd');wall('z',HX1,HZ0,HZ1,4,3.4,[[-21,-19,...D],[-17.6,-15.6,...W]],'#efc9bd');
-B('conc',-30.4,7.4,-26.4,-17.6,7.7,-13.6,'#c8705c');ramp('x',-29.4,-20.4,-25.7,-24.1,4,'#d9cfd0');rail(-29.6,-23.95,-20.4,-23.95,4);
-B('metal',-27.5,0,-17.5,-25.5,1.1,-16.3,TEAL);B('metal',-23,4,-18.4,-21,5.1,-17.4,YEL);
+// 中には入れない。扉と窓のあった所には、閉じた扉と鎧戸を外側に付ける（見た目だけ）
+const shut=(ax,at,out,y0,ops)=>{for(const [s0,e,lo,hi]of ops){const door=lo==0,c=(s0+e)/2,y=y0+(lo+hi)/2,w=e-s0,h=hi-lo,g=ax=='x'?new T.BoxGeometry(w,h,.1):new T.BoxGeometry(.1,h,w),f=ax=='x'?new T.BoxGeometry(w+.24,h+.24,.06):new T.BoxGeometry(.06,h+.24,w+.24),k=at+out*.17;
+  ax=='x'?(deco('plain',f,c,y,k-out*.03,SLATE),deco('metal',g,c,y,k,door?'#8a6f6a':'#5f7f86')):(deco('plain',f,k-out*.03,y,c,SLATE),deco('metal',g,k,y,c,door?'#8a6f6a':'#5f7f86'));
+  if(!door)for(let i=1;i<5;i++)ax=='x'?deco('plain',new T.BoxGeometry(w,.04,.03),c,y0+lo+h*i/5,k+out*.06,SLATE):deco('plain',new T.BoxGeometry(.03,.04,w),k+out*.06,y0+lo+h*i/5,c,SLATE)}};
+for(const [y0,h,c]of[[0,3.7,WALL],[4,3.4,'#efc9bd']]){wall('x',HZ1,HX0,HX1,y0,h,[],c);wall('x',HZ0,HX0,HX1,y0,h,[],c);wall('z',HX0,HZ0,HZ1,y0,h,[],c);wall('z',HX1,HZ0,HZ1,y0,h,[],c)}
+shut('x',HZ1,1,0,[[-28,-26,...W],[-24.6,-22.2,...D],[-21,-19.4,...W]]);shut('x',HZ0,-1,0,[[-22,-19.6,...D]]);shut('z',HX0,-1,0,[[-20.6,-18.2,...D]]);shut('z',HX1,1,0,[[-24.6,-23,...W],[-19,-16.6,...D]]);
+shut('x',HZ1,1,4,[[-28.6,-25.4,...W],[-23,-20,...W]]);shut('x',HZ0,-1,4,[[-27,-24,...W]]);shut('z',HX0,-1,4,[[-22,-18,...W]]);shut('z',HX1,1,4,[[-21,-19,...D],[-17.6,-15.6,...W]]);
+B('conc',HX0,3.7,HZ0,HX1,4,HZ1,SLAB);B(null,HX0+.15,0,HZ0+.15,HX1-.15,7.4,HZ1-.15);
+B('conc',-30.4,7.4,-26.4,-17.6,7.7,-13.6,'#c8705c');
 // コンテナ置き場
 const cont=(x,y,z,al,c)=>{const l=3.1,w=1.25,X=al?w:l,Z=al?l:w;B('corr',x-X,y,z-Z,x+X,y+2.6,z+Z,c);for(const s of[-1,1])for(const h of[.09,2.51])deco('plain',new T.BoxGeometry(al?.16:2*l+.06,.18,al?2*l+.06:.16),x+(al?s*w:0),y+h,z+(al?0:s*w),SLATE)};
 cont(-24,0,12,0,'#dfa33a');cont(-24,2.6,12,0,'#7fb0a8');cont(-26,0,20,1,'#c96a55');cont(-17,0,23,0,'#e9ddd2');cont(-14,0,14,1,'#7fb0a8');cont(-6,0,20.5,0,'#c98a8d');cont(-31,0,-6,1,'#e9ddd2');
@@ -126,6 +132,10 @@ for(const [a,b]of[[-31,-25],[-18,-10],[-4,5],[13,17],[24,31]])B('conc',-37.3,0,a
 for(const [x,z,X]of[[-12,-9,1],[-20,-2,0],[-25,4,1],[-13,8.6,1],[-6,11,0],[-10,-25,0],[-4,-27,1],[-31,-29,0],[-38.5,-7,0],[-3,14,1],[-20,28,0]])B('conc',x-(X?1.4:.3),0,z-(X?.3:1.4),x+(X?1.4:.3),1.15,z+(X?.3:1.4),SLAB);
 for(const [x,y,z,s,c]of[[-16,0,-10,1.3,YEL],[-14.6,0,-10.4,1.3,TEAL],[-15.6,1.3,-10.2,1.1,ROSE],[-22,0,7.6,1.3,TEAL],[-10.5,0,27,1.4,YEL],[-9,0,27.2,1.4,TEAL],[-5,0,1.6,1.3,YEL],[-33,0,1,1.4,TEAL],[-33.2,0,2.6,1.4,YEL],[-41,0,14,1.4,YEL],[-41,0,-18,1.4,TEAL]])B('metal',x-s/2,y,z-s/2,x+s/2,y+s,z+s/2,c);
 for(const [x,z]of[[-39,25],[-13,-15]]){B(null,x-1.5,0,z-1.5,x+1.5,5,z+1.5);deco('metal',cyl(1.7,4.6),x,2.3,z,'#f3e5dc');deco('metal',new T.SphereGeometry(1.7,20,8,0,7,0,Math.PI/2),x,4.6,z,'#c8705c');deco('plain',cyl(1.74,.2),x,3.6,z,SLATE)}
+// 高い壁（立ったまま隠れられる）と、追加のコンテナ・箱
+for(const [x,z,X,l]of[[-22,-9.6,1,2.5],[-27,1.5,0,2.2],[-12,17.6,1,2.5],[-2,24.5,0,2.2],[-8,-12,0,2],[-30,6,1,2],[-20,17.6,0,2],[-5,-23.6,1,2],[-33.5,-14,1,1.5],[-15,-4,0,1.6],[-36,20,1,1.6]]){B('conc',x-(X?l:.25),0,z-(X?.25:l),x+(X?l:.25),2.6,z+(X?.25:l),WALL);B('plain',x-(X?l+.04:.29),2.6,z-(X?.29:l+.04),x+(X?l+.04:.29),2.72,z+(X?.29:l+.04),YEL)}
+cont(-12,0,-29.5,0,'#7fb0a8');cont(-23.6,0,-4.5,1,'#dfa33a');cont(-40,0,-27,1,'#c98a8d');
+for(const [x,y,z,s0,c]of[[-18,0,-6.5,1.4,ROSE],[-29,0,-10.5,1.4,YEL],[-28,0,15.5,1.4,TEAL],[-9.5,0,9.5,1.3,ROSE],[-1.5,0,-16,1.4,YEL],[-1.3,1.4,-16,1.1,TEAL],[-35,0,-22,1.4,TEAL],[-16,0,28,1.4,ROSE],[-27.5,0,24.5,1.3,YEL],[-7,0,-8.6,1.3,TEAL]])B('metal',x-s0/2,y,z-s0/2,x+s0/2,y+s0,z+s0/2,c);
 // 塩の山（登れる段）
 for(const [x,z,r]of[[-29,28,1]]){B(null,x-2,0,z-2,x+2,.5,z+2);B(null,x-1.4,.5,z-1.4,x+1.4,1.1,z+1.4);B(null,x-.8,1.1,z-.8,x+.8,1.7,z+.8);deco('salt',new T.ConeGeometry(2.9,2.2,14,3),x,1.05,z,'#ffffff')}
 // 遠景
@@ -146,8 +156,8 @@ for(const [a,b]of ZIPS){const d=b.clone().sub(a),m=new T.Mesh(cyl(.035,d.length(
 function rayBox(o,d,b,max){let t0=0,t1=max,ax=0,s=0;
  for(let i=0;i<3;i++){const O=i?i>1?o.z:o.y:o.x,Dd=i?i>1?d.z:d.y:d.x,lo=i?i>1?b.z0:b.y0:b.x0,hi=i?i>1?b.z1:b.y1:b.x1;if(Math.abs(Dd)<1e-9){if(O<lo||O>hi)return null;continue}let a=(lo-O)/Dd,c=(hi-O)/Dd,q=-1;if(a>c){const z=a;a=c;c=z;q=1}if(a>t0){t0=a;ax=i;s=q}if(c<t1)t1=c;if(t0>t1)return null}
  return t0>0?[t0,ax,s]:null}
-function rayWorld(o,d,max){let t=max,n=null;if(d.y<0){const g=-o.y/d.y;if(g<t){t=g;n=V(0,1,0)}}for(const b of boxes){const h=rayBox(o,d,b,t);if(h){t=h[0];n=V(0,0,0);n.setComponent(h[1],h[2])}}return{t,n}}
-const _d=V();function los(a,b){_d.subVectors(b,a);const L=_d.length();_d.divideScalar(L);for(const k of boxes)if(rayBox(a,_d,k,L))return false;for(const s of domes)if(raySphere(a,_d,s.pos,DOME)<L)return false;return true}
+function rayWorld(o,d,max){let t=max,n=null;if(d.y<0){const g=-o.y/d.y;if(g<t){t=g;n=V(0,1,0)}}for(const L of[boxes,bars])for(const b of L){if(b.soft)continue;const h=rayBox(o,d,b,t);if(h){t=h[0];n=V(0,0,0);n.setComponent(h[1],h[2])}}return{t,n}}
+const _d=V();function los(a,b){_d.subVectors(b,a);const L=_d.length();_d.divideScalar(L);for(const k of boxes)if(!k.soft&&rayBox(a,_d,k,L))return false;for(const k of bars)if(rayBox(a,_d,k,L))return false;for(const s of domes)if(raySphere(a,_d,s.pos,DOME)<L)return false;return true}
 function raySphere(o,d,c,r){const x=o.x-c.x,y=o.y-c.y,z=o.z-c.z,b=x*d.x+y*d.y+z*d.z,q=x*x+y*y+z*z-r*r,D=b*b-q;if(D<0)return 1e9;const s=Math.sqrt(D);return -b-s>0?-b-s:-b+s>0?-b+s:1e9}
 const DOME=4.2,domes=[];
 const R=.38,STEP=.55;

@@ -238,7 +238,11 @@ for(const [x0,z0,x1,z1]of[[-48,-33,48,-31.4],[-48,-31.4,-46.4,31.4]])B('conc',x0
 B('grate',-9,3.7,-6,9,4,6,'#e7dedd',0);B('plain',-9.1,3.62,-6.15,9.1,3.98,-6,YEL);B('plain',-9.15,3.62,-6,-9,3.98,6,YEL);
 for(const x of[-8.4,0])B('conc',x-.4,0,-5.4,x+.4,3.7,-4.6,WALL,1);B('conc',-8.8,0,4.6,-8,3.7,5.4,WALL);
 B(null,-1.8,0,-1.8,1.8,12,1.8,0,0);deco('metal',cyl(2.05,12,28),0,6,0,'#f7ede6',0,0);deco('metal',cyl(2.1,2.2,28,.5),0,13.1,0,YEL,0,0);for(const y of[1.2,5.2,8.6,11.6])deco('plain',cyl(2.14,.28,28),0,y,0,y==8.6?'#c8553f':SLATE,0,0);
-const rail=(x0,z0,x1,z1,y)=>{const X=x0!=x1;B(null,X?x0:x0-.06,y,X?z0-.06:z0,X?x1:x0+.06,y+1,X?z0+.06:z1);const l=Math.abs(X?x1-x0:z1-z0),n=Math.max(1,Math.round(l/2));for(let i=0;i<=n;i++)deco('plain',new T.BoxGeometry(.07,1,.07),X?lerp(x0,x1,i/n):x0,y+.5,X?z0:lerp(z0,z1,i/n),SLATE);for(const h of[.5,1])deco('plain',new T.BoxGeometry(X?l:.07,.07,X?.07:l),X?(x0+x1)/2:x0,y+h,X?z0:(z0+z1)/2,YEL)};
+// 柵：体は通さないが、弾と視線はすき間を通る。動きの判定は1枚の板（soft）、弾の判定は柱と横棒（bars）だけ
+const bars=[],bar=(x0,y0,z0,x1,y1,z1)=>bars.push(ab(x0,y0,z0,x1,y1,z1),ab(-x0,y0,-z0,-x1,y1,-z1));
+const rail=(x0,z0,x1,z1,y)=>{const X=x0!=x1;B(null,X?x0:x0-.06,y,X?z0-.06:z0,X?x1:x0+.06,y+1,X?z0+.06:z1);boxes[boxes.length-1].soft=boxes[boxes.length-2].soft=true;const l=Math.abs(X?x1-x0:z1-z0),n=Math.max(1,Math.round(l/2));
+ for(let i=0;i<=n;i++){const px=X?lerp(x0,x1,i/n):x0,pz=X?z0:lerp(z0,z1,i/n);deco('plain',new T.BoxGeometry(.07,1,.07),px,y+.5,pz,SLATE);bar(px-.04,y,pz-.04,px+.04,y+1,pz+.04)}
+ for(const h of[.5,1]){deco('plain',new T.BoxGeometry(X?l:.07,.07,X?.07:l),X?(x0+x1)/2:x0,y+h,X?z0:(z0+z1)/2,YEL);X?bar(x0,y+h-.04,z0-.04,x1,y+h+.04,z0+.04):bar(x0-.04,y+h-.04,z0,x0+.04,y+h+.04,z1)}};
 rail(-9,-6,-1.6,-6,4);rail(6.4,-6,9,-6,4);rail(-9,-6,-9,1.6,4);rail(-9,5.4,-9,6,4);
 B('conc',-6.6,4,-3.4,-4.2,5.1,-2.9,WALL);B('metal',5,4,-3.6,6.2,5.2,-2.4,TEAL);
 ramp('x',-18,-9,2,5,4,'#d9cfd0');
@@ -249,13 +253,15 @@ for(const x of[-14,-6])B('plain',x-.18,0,-20.2,x+.18,3.7,-19.8,SLATE);B('plain',
 const HX0=-30,HX1=-18,HZ0=-26,HZ1=-14;
 function wall(ax,at,a0,a1,y0,h,ops,c){let p=a0;const put=(s,e,lo,hi)=>{if(e-s>.01&&hi-lo>.01)ax=='x'?B('conc',s,lo,at-.15,e,hi,at+.15,c):B('conc',at-.15,lo,s,at+.15,hi,e,c)};for(const [s,e,lo,hi]of ops){put(p,s,y0,y0+h);put(s,e,y0,y0+lo);put(s,e,y0+hi,y0+h);p=e}put(p,a1,y0,y0+h)}
 const W=[1.05,2.4],D=[0,2.6];
-wall('x',HZ1,HX0,HX1,0,3.7,[[-28,-26,...W],[-24.6,-22.2,...D],[-21,-19.4,...W]],WALL);wall('x',HZ0,HX0,HX1,0,3.7,[[-22,-19.6,...D]],WALL);
-wall('z',HX0,HZ0,HZ1,0,3.7,[[-20.6,-18.2,...D]],WALL);wall('z',HX1,HZ0,HZ1,0,3.7,[[-24.6,-23,...W],[-19,-16.6,...D]],WALL);
-B('conc',HX0,3.7,-24,HX1,4,HZ1,SLAB);B('conc',-20.4,3.7,HZ0,HX1,4,-24,SLAB);
-wall('x',HZ1,HX0,HX1,4,3.4,[[-28.6,-25.4,...W],[-23,-20,...W]],'#efc9bd');wall('x',HZ0,HX0,HX1,4,3.4,[[-27,-24,...W]],'#efc9bd');
-wall('z',HX0,HZ0,HZ1,4,3.4,[[-22,-18,...W]],'#efc9bd');wall('z',HX1,HZ0,HZ1,4,3.4,[[-21,-19,...D],[-17.6,-15.6,...W]],'#efc9bd');
-B('conc',-30.4,7.4,-26.4,-17.6,7.7,-13.6,'#c8705c');ramp('x',-29.4,-20.4,-25.7,-24.1,4,'#d9cfd0');rail(-29.6,-23.95,-20.4,-23.95,4);
-B('metal',-27.5,0,-17.5,-25.5,1.1,-16.3,TEAL);B('metal',-23,4,-18.4,-21,5.1,-17.4,YEL);
+// 中には入れない。扉と窓のあった所には、閉じた扉と鎧戸を外側に付ける（見た目だけ）
+const shut=(ax,at,out,y0,ops)=>{for(const [s0,e,lo,hi]of ops){const door=lo==0,c=(s0+e)/2,y=y0+(lo+hi)/2,w=e-s0,h=hi-lo,g=ax=='x'?new T.BoxGeometry(w,h,.1):new T.BoxGeometry(.1,h,w),f=ax=='x'?new T.BoxGeometry(w+.24,h+.24,.06):new T.BoxGeometry(.06,h+.24,w+.24),k=at+out*.17;
+  ax=='x'?(deco('plain',f,c,y,k-out*.03,SLATE),deco('metal',g,c,y,k,door?'#8a6f6a':'#5f7f86')):(deco('plain',f,k-out*.03,y,c,SLATE),deco('metal',g,k,y,c,door?'#8a6f6a':'#5f7f86'));
+  if(!door)for(let i=1;i<5;i++)ax=='x'?deco('plain',new T.BoxGeometry(w,.04,.03),c,y0+lo+h*i/5,k+out*.06,SLATE):deco('plain',new T.BoxGeometry(.03,.04,w),k+out*.06,y0+lo+h*i/5,c,SLATE)}};
+for(const [y0,h,c]of[[0,3.7,WALL],[4,3.4,'#efc9bd']]){wall('x',HZ1,HX0,HX1,y0,h,[],c);wall('x',HZ0,HX0,HX1,y0,h,[],c);wall('z',HX0,HZ0,HZ1,y0,h,[],c);wall('z',HX1,HZ0,HZ1,y0,h,[],c)}
+shut('x',HZ1,1,0,[[-28,-26,...W],[-24.6,-22.2,...D],[-21,-19.4,...W]]);shut('x',HZ0,-1,0,[[-22,-19.6,...D]]);shut('z',HX0,-1,0,[[-20.6,-18.2,...D]]);shut('z',HX1,1,0,[[-24.6,-23,...W],[-19,-16.6,...D]]);
+shut('x',HZ1,1,4,[[-28.6,-25.4,...W],[-23,-20,...W]]);shut('x',HZ0,-1,4,[[-27,-24,...W]]);shut('z',HX0,-1,4,[[-22,-18,...W]]);shut('z',HX1,1,4,[[-21,-19,...D],[-17.6,-15.6,...W]]);
+B('conc',HX0,3.7,HZ0,HX1,4,HZ1,SLAB);B(null,HX0+.15,0,HZ0+.15,HX1-.15,7.4,HZ1-.15);
+B('conc',-30.4,7.4,-26.4,-17.6,7.7,-13.6,'#c8705c');
 // コンテナ置き場
 const cont=(x,y,z,al,c)=>{const l=3.1,w=1.25,X=al?w:l,Z=al?l:w;B('corr',x-X,y,z-Z,x+X,y+2.6,z+Z,c);for(const s of[-1,1])for(const h of[.09,2.51])deco('plain',new T.BoxGeometry(al?.16:2*l+.06,.18,al?2*l+.06:.16),x+(al?s*w:0),y+h,z+(al?0:s*w),SLATE)};
 cont(-24,0,12,0,'#dfa33a');cont(-24,2.6,12,0,'#7fb0a8');cont(-26,0,20,1,'#c96a55');cont(-17,0,23,0,'#e9ddd2');cont(-14,0,14,1,'#7fb0a8');cont(-6,0,20.5,0,'#c98a8d');cont(-31,0,-6,1,'#e9ddd2');
@@ -266,6 +272,10 @@ for(const [a,b]of[[-31,-25],[-18,-10],[-4,5],[13,17],[24,31]])B('conc',-37.3,0,a
 for(const [x,z,X]of[[-12,-9,1],[-20,-2,0],[-25,4,1],[-13,8.6,1],[-6,11,0],[-10,-25,0],[-4,-27,1],[-31,-29,0],[-38.5,-7,0],[-3,14,1],[-20,28,0]])B('conc',x-(X?1.4:.3),0,z-(X?.3:1.4),x+(X?1.4:.3),1.15,z+(X?.3:1.4),SLAB);
 for(const [x,y,z,s,c]of[[-16,0,-10,1.3,YEL],[-14.6,0,-10.4,1.3,TEAL],[-15.6,1.3,-10.2,1.1,ROSE],[-22,0,7.6,1.3,TEAL],[-10.5,0,27,1.4,YEL],[-9,0,27.2,1.4,TEAL],[-5,0,1.6,1.3,YEL],[-33,0,1,1.4,TEAL],[-33.2,0,2.6,1.4,YEL],[-41,0,14,1.4,YEL],[-41,0,-18,1.4,TEAL]])B('metal',x-s/2,y,z-s/2,x+s/2,y+s,z+s/2,c);
 for(const [x,z]of[[-39,25],[-13,-15]]){B(null,x-1.5,0,z-1.5,x+1.5,5,z+1.5);deco('metal',cyl(1.7,4.6),x,2.3,z,'#f3e5dc');deco('metal',new T.SphereGeometry(1.7,20,8,0,7,0,Math.PI/2),x,4.6,z,'#c8705c');deco('plain',cyl(1.74,.2),x,3.6,z,SLATE)}
+// 高い壁（立ったまま隠れられる）と、追加のコンテナ・箱
+for(const [x,z,X,l]of[[-22,-9.6,1,2.5],[-27,1.5,0,2.2],[-12,17.6,1,2.5],[-2,24.5,0,2.2],[-8,-12,0,2],[-30,6,1,2],[-20,17.6,0,2],[-5,-23.6,1,2],[-33.5,-14,1,1.5],[-15,-4,0,1.6],[-36,20,1,1.6]]){B('conc',x-(X?l:.25),0,z-(X?.25:l),x+(X?l:.25),2.6,z+(X?.25:l),WALL);B('plain',x-(X?l+.04:.29),2.6,z-(X?.29:l+.04),x+(X?l+.04:.29),2.72,z+(X?.29:l+.04),YEL)}
+cont(-12,0,-29.5,0,'#7fb0a8');cont(-23.6,0,-4.5,1,'#dfa33a');cont(-40,0,-27,1,'#c98a8d');
+for(const [x,y,z,s0,c]of[[-18,0,-6.5,1.4,ROSE],[-29,0,-10.5,1.4,YEL],[-28,0,15.5,1.4,TEAL],[-9.5,0,9.5,1.3,ROSE],[-1.5,0,-16,1.4,YEL],[-1.3,1.4,-16,1.1,TEAL],[-35,0,-22,1.4,TEAL],[-16,0,28,1.4,ROSE],[-27.5,0,24.5,1.3,YEL],[-7,0,-8.6,1.3,TEAL]])B('metal',x-s0/2,y,z-s0/2,x+s0/2,y+s0,z+s0/2,c);
 // 塩の山（登れる段）
 for(const [x,z,r]of[[-29,28,1]]){B(null,x-2,0,z-2,x+2,.5,z+2);B(null,x-1.4,.5,z-1.4,x+1.4,1.1,z+1.4);B(null,x-.8,1.1,z-.8,x+.8,1.7,z+.8);deco('salt',new T.ConeGeometry(2.9,2.2,14,3),x,1.05,z,'#ffffff')}
 // 遠景
@@ -286,8 +296,8 @@ for(const [a,b]of ZIPS){const d=b.clone().sub(a),m=new T.Mesh(cyl(.035,d.length(
 function rayBox(o,d,b,max){let t0=0,t1=max,ax=0,s=0;
  for(let i=0;i<3;i++){const O=i?i>1?o.z:o.y:o.x,Dd=i?i>1?d.z:d.y:d.x,lo=i?i>1?b.z0:b.y0:b.x0,hi=i?i>1?b.z1:b.y1:b.x1;if(Math.abs(Dd)<1e-9){if(O<lo||O>hi)return null;continue}let a=(lo-O)/Dd,c=(hi-O)/Dd,q=-1;if(a>c){const z=a;a=c;c=z;q=1}if(a>t0){t0=a;ax=i;s=q}if(c<t1)t1=c;if(t0>t1)return null}
  return t0>0?[t0,ax,s]:null}
-function rayWorld(o,d,max){let t=max,n=null;if(d.y<0){const g=-o.y/d.y;if(g<t){t=g;n=V(0,1,0)}}for(const b of boxes){const h=rayBox(o,d,b,t);if(h){t=h[0];n=V(0,0,0);n.setComponent(h[1],h[2])}}return{t,n}}
-const _d=V();function los(a,b){_d.subVectors(b,a);const L=_d.length();_d.divideScalar(L);for(const k of boxes)if(rayBox(a,_d,k,L))return false;for(const s of domes)if(raySphere(a,_d,s.pos,DOME)<L)return false;return true}
+function rayWorld(o,d,max){let t=max,n=null;if(d.y<0){const g=-o.y/d.y;if(g<t){t=g;n=V(0,1,0)}}for(const L of[boxes,bars])for(const b of L){if(b.soft)continue;const h=rayBox(o,d,b,t);if(h){t=h[0];n=V(0,0,0);n.setComponent(h[1],h[2])}}return{t,n}}
+const _d=V();function los(a,b){_d.subVectors(b,a);const L=_d.length();_d.divideScalar(L);for(const k of boxes)if(!k.soft&&rayBox(a,_d,k,L))return false;for(const k of bars)if(rayBox(a,_d,k,L))return false;for(const s of domes)if(raySphere(a,_d,s.pos,DOME)<L)return false;return true}
 function raySphere(o,d,c,r){const x=o.x-c.x,y=o.y-c.y,z=o.z-c.z,b=x*d.x+y*d.y+z*d.z,q=x*x+y*y+z*z-r*r,D=b*b-q;if(D<0)return 1e9;const s=Math.sqrt(D);return -b-s>0?-b-s:-b+s>0?-b+s:1e9}
 const DOME=4.2,domes=[];
 const R=.38,STEP=.55;
@@ -635,7 +645,7 @@ const eyeH=a=>a.h-.18,eye=a=>V(a.pos.x,a.pos.y+eyeH(a)+a.eyeOff,a.pos.z),aimDir=
 function mkActor(name,team,cls,w,isMe){const a={name,team,cls,me:isMe,w:w.map(id=>({id,d:WEAPONS[id],ammo:WEAPONS[id].mag})),cur:0,pos:V(),vel:V(),yaw:0,pitch:0,h:1.8,eyeOff:0,hp:100,sh:100,alive:false,rt:0,k:0,d:0,as:0,dmg:0,z:0,hs:0,best:0,shots:0,hitn:0,ulT:0,scanT:0,streak:0,phase:rnd(6),by:new Map(),hurtT:-9,fireT:-9,anim:0};a.m=makeChar(a);if(isMe){a.m.root.visible=false}return a}
 const enemies=a=>actors.filter(b=>b.team!=a.team&&b.alive);
 function spawn(a){let B=null,Q=-1e9;const E=enemies(a);for(let i=0;i<14;i++){const n=pick(SP[a.team]);let q=rnd(6);for(const e of E){const d=Math.hypot(e.pos.x-n.x,e.pos.z-n.z);if(d<26)q-=(26-d)*2}for(const f of actors)if(f!=a&&f.alive&&Math.hypot(f.pos.x-n.x,f.pos.z-n.z)<1.4)q-=30;if(q>Q){Q=q;B=n}}
- a.pos.set(B.x,B.y+.02,B.z);a.vel.set(0,0,0);a.yaw=a.team?Math.PI/2:-Math.PI/2;a.pitch=0;Object.assign(a,{hp:100,sh:100,alive:true,ground:true,foot:B.y,gT:-9,jT:-9,jb:-9,wT:-9,lT:-9,landV:0,lastY:B.y,h:1.8,slide:0,crouch:false,hol:false,eyeOff:0,rel:0,cool:0,sw:0,cells:3,nades:2,climb:.75,zip:null,hook:null,ads:0,healT:0,prot:now+1.6,by:new Map(),anim:0,recY:0,bloom:0,spT:now});for(const w of a.w)w.ammo=w.d.mag;a.cur=0;setGun(a);a.m.root.rotation.set(0,0,0);a.m.lq=null;
+ a.pos.set(B.x,B.y+.02,B.z);a.vel.set(0,0,0);a.yaw=a.team?Math.PI/2:-Math.PI/2;a.pitch=0;Object.assign(a,{hp:100,sh:100,alive:true,ground:true,foot:B.y,gT:-9,jT:-9,jb:-9,wT:-9,lT:-9,landV:0,lastY:B.y,h:1.8,slide:0,crouch:false,hol:false,eyeOff:0,rel:0,cool:0,sw:0,cells:3,nades:2,gr:0,climb:.75,zip:null,hook:null,ads:0,healT:0,prot:now+1.6,by:new Map(),anim:0,recY:0,bloom:0,spT:now});for(const w of a.w)w.ammo=w.d.mag;a.cur=0;setGun(a);a.m.root.rotation.set(0,0,0);a.m.lq=null;
  if(a.me){a.m.root.visible=false;$('dead').hidden=true;V0.k=0}else a.m.root.visible=true;a.ai={T:null,sense:rnd(.2),react:0,track:0,ex:0,ey:0,tx:0,ty:0,et:0,path:null,pi:0,re:0,str:pick([-1,1]),st:0,stuck:0,lp:a.pos.clone(),goal:null,burst:0,pause:0,nt:rnd(5,14)}}
 const SP=[[],[]];for(const n of nodes)if(n.y<.1&&n.x<-38&&n.x>-45&&Math.abs(n.z)<27)SP[0].push(n);else if(n.y<.1&&n.x>38&&n.x<45&&Math.abs(n.z)<27)SP[1].push(n);
 const W_=a=>a.w[a.cur];function setGun(a){a.m.gun.visible=!a.hol;a.m.gun.geometry=GUNS[W_(a).id].geo;a.m.gun.children[0].geometry=GUNS[W_(a).id].geo}
@@ -683,7 +693,7 @@ function rayActor(o,d,a,max){const top=a.pos.y+a.h+a.eyeOff,hd=a.slide?.1:0;let 
  const x=o.x-a.pos.x,z=o.z-a.pos.z,A=d.x*d.x+d.z*d.z,b=x*d.x+z*d.z,D=b*b-A*(x*x+z*z-.34*.34);if(D>0&&A>1e-6){const u=(-b-Math.sqrt(D))/A,y=o.y+d.y*u;if(u>0&&u<max&&(!best||u<best.t)&&y>a.pos.y&&y<top-.36)best={t:u,head:false,leg:y<a.pos.y+a.h*.4}}return best}
 function shootRay(a,o,d,max=160){const w=rayWorld(o,d,max);let r={t:w.t,n:w.n};for(const s of domes){const t=raySphere(o,d,s.pos,DOME);if(t<r.t)r={t,dome:s,n:o.clone().addScaledVector(d,t).sub(s.pos).normalize()}}for(const e of actors)if(e.alive&&e.team!=a.team){const h=rayActor(o,d,e,r.t);if(h)r={...h,a:e}}r.p=o.clone().addScaledVector(d,r.t);return r}
 const muzzle=a=>{if(a.me){const g=GUNS[W_(a).id],p=V(lerp(.16,0,a.ads),-lerp(.13,g.sy,a.ads),g.mz-.25);return p.applyQuaternion(cam.quaternion).add(cam.position)}const g=a.m.gun;g.updateWorldMatrix(true,false);return V(0,0,GUNS[W_(a).id].mz).applyMatrix4(g.matrixWorld)};
-function fire(a){const w=W_(a),d=w.d;if(a.hol||a.cool>0||a.rel>0||a.sw>0||!w.ammo)return false;w.ammo--;a.cool=60/d.rpm;a.prot=0;a.fireT=now;a.healT=0;const o=eye(a),mv=Math.min(1.4,Math.hypot(a.vel.x,a.vel.z)/7),sp=(lerp(d.spread*(1+mv*.6+(a.ground?0:.6)+a.bloom),d.ads*(1+mv*.4+(a.ground?0:.8)),a.me?a.ads:.75))*Math.PI/180;a.bloom=Math.min(1,a.bloom+.13);
+function fire(a){const w=W_(a),d=w.d;if(a.gr||a.hol||a.cool>0||a.rel>0||a.sw>0||!w.ammo)return false;w.ammo--;a.cool=60/d.rpm;a.prot=0;a.fireT=now;a.healT=0;const o=eye(a),mv=Math.min(1.4,Math.hypot(a.vel.x,a.vel.z)/7),sp=(lerp(d.spread*(1+mv*.6+(a.ground?0:.6)+a.bloom),d.ads*(1+mv*.4+(a.ground?0:.8)),a.me?a.ads:.75))*Math.PI/180;a.bloom=Math.min(1,a.bloom+.13);
  const m=muzzle(a),hits=new Map();for(let i=0;i<(d.pel||1);i++){const an=rnd(6.283),q=Math.sqrt(Math.random())*sp,D=aimDir(a.yaw+Math.cos(an)*q/Math.max(.3,Math.cos(a.pitch)),a.pitch+Math.sin(an)*q),r=shootRay(a,o,D);tracer(m,r.p,a.me?0xfff4d8:a.team==me.team?0xaef6fb:0xffb39c);
   if(r.a){let k=d.dmg*(r.head?d.head:r.leg?.85:1);if(r.t>d.far[0])k*=lerp(1,d.far[2],clamp((r.t-d.far[0])/(d.far[1]-d.far[0]),0,1));const h=hits.get(r.a)||{n:0,head:false,p:r.p};h.n+=k;h.head=h.head||r.head;hits.set(r.a,h);burst(r.p,d.pel?2:4,r.a.sh>0?0x9ff0ff:0xff6a4a,3,.05,.35)}
   else if(r.dome){burst(r.p,3,0xd9c4ff,3,.05,.3,r.n);r.dome.hit=1}else if(r.n&&r.t<159)burst(r.p,d.pel?2:5,0xfdeee4,2.6,.05,.45,r.n)}
@@ -701,8 +711,16 @@ function kill(e,a,how,head){e.alive=false;e.d++;e.rt=e.me?3.6:rnd(3,4.5);e.strea
  if(G.sc[a.team]>=G.goal)finish()}
 function explode(p,r,n,a,how){SND.boom(p);puff(p,r*1.7,.28,0xffd9a8);puff(p,r*.9,.45,0xff8a4a);burst(p,34,0xffe9dc,11,.16,1);burst(p,16,0xff8a3a,8,.12,.6);ring(p,r,.35,0xfff0dc);flashL.position.copy(p).y+=1;flashL.intensity=70;const D=p.distanceTo(cam.position);if(D<20)shake=Math.min(1,shake+(1-D/20)*.8);
  for(const e of actors)if(e.alive&&(e.team!=a.team||e==a)){const c=e.pos.clone();c.y+=.9;const d=c.distanceTo(p);if(d<r&&los(p.clone().add(V(0,.15,0)),c)){damage(e,Math.round(n*(1-d/r*.7)*(e==a?.5:1)),a,how,false,c);const k=c.sub(p).normalize();e.vel.addScaledVector(k,7*(1-d/r));e.vel.y+=2.5}}}
-const nadeG=new T.SphereGeometry(.1,10,8);
-function throwNade(a,dir,pow=17){if(!a.nades)return;a.nades--;const m=new T.Mesh(nadeG,new T.MeshStandardMaterial({color:a.team?0xe23b1f:0x11a3b2,emissive:a.team?0x801808:0x065058}));scene.add(m);const p=eye(a).addScaledVector(dir,.5);nades.push({m,p,v:dir.clone().multiplyScalar(pow).add(V(0,2.5,0)).addScaledVector(a.vel,.4),t:2.1,a});SND.jump(a.me?0:a.pos)}
+// グレネードの形：卵形の胴に溝、上に信管と安全レバー、輪のついたピン。色は鉄と骨色に、チームの色の帯
+const nadeGeo=(()=>{const o=newAcc(),body=new T.SphereGeometry(.048,18,14).scale(1,1.22,1);vgeo(o,body,'#3b4038');for(const y of[-.03,-.01,.01,.03])vgeo(o,new T.TorusGeometry(Math.sqrt(Math.max(.0004,.048*.048-(y/1.22)**2))+.0015,.003,6,20),'#25281f',mx(0,y,0,Math.PI/2));
+ for(let i=0;i<6;i++)vgeo(o,rbox(.004,.1,.006,.001),'#25281f',mx(Math.cos(i/6*6.283)*.0475,0,Math.sin(i/6*6.283)*.0475,0,-i/6*6.283));
+ vgeo(o,cyl(.02,.03,12),'#9a959c',mx(0,.068,0));vgeo(o,cyl(.012,.016,10),'#d9d2c7',mx(0,.09,0));vgeo(o,rbox(.016,.004,.05,.001),'#d9d2c7',mx(0,.1,.018));vgeo(o,rbox(.016,.1,.004,.001),'#d9d2c7',mx(0,.052,.05,.16));
+ vgeo(o,new T.TorusGeometry(.016,.003,6,16),'#e9ae3a',mx(-.03,.088,0,0,Math.PI/2));return bake(o)})();
+const nadeM=new T.MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:.35}),nadeBand=[0,1].map(t=>new T.MeshBasicMaterial({color:t?0xff5a3a:0x3fd6e2,toneMapped:false})),nadeBandG=new T.TorusGeometry(.05,.006,6,20).rotateX(Math.PI/2);
+const nadeMesh=team=>{const m=new T.Mesh(nadeGeo,nadeM);m.castShadow=true;m.add(new T.Mesh(nadeBandG,nadeBand[team?1:0]));return m};
+// 投げ出す速さ（狙った向きに pow、少し上向きを足し、自分の動きも少し乗る）。軌道の予告も同じ式を使う
+const nadeVel=(a,dir,pow=17)=>dir.clone().multiplyScalar(pow).add(V(0,2.5,0)).addScaledVector(a.vel,.4),nadeFrom=(a,dir)=>eye(a).addScaledVector(dir,.5);
+function throwNade(a,dir,pow=17){if(!a.nades)return;a.nades--;const m=nadeMesh(a.team);m.scale.setScalar(1.5);scene.add(m);const p=nadeFrom(a,dir);nades.push({m,p,v:nadeVel(a,dir,pow),t:2.1,a});SND.jump(a.me?0:a.pos)}
 function dome(a){const f=a.pos.clone();f.y+=.2;const m=new T.Mesh(new T.SphereGeometry(DOME,40,24),new T.MeshBasicMaterial({color:a.team?0xff9a80:0x9be8f2,transparent:true,opacity:.22,side:T.DoubleSide,depthWrite:false}));const w=new T.Mesh(new T.IcosahedronGeometry(DOME*1.002,3),new T.MeshBasicMaterial({color:0xffffff,wireframe:true,transparent:true,opacity:.16}));m.add(w);m.position.copy(f);scene.add(m);domes.push({m,pos:f,t:9,hit:0});SND.dome(a.pos)}
 function tactical(a){if(a.qT>now||!a.alive)return false;const c=CLASSES[a.cls];
  if(a.cls=='hayate'){const o=eye(a),d=aimDir(a.yaw,a.pitch),r=rayWorld(o,d,34);if(!r.n){if(a.me)banner('','フックが届かない');return false}a.hook={p:o.addScaledVector(d,r.t),t:0};a.zip=null;SND.zap(a.me?0:a.pos)}
@@ -711,7 +729,7 @@ function tactical(a){if(a.qT>now||!a.alive)return false;const c=CLASSES[a.cls];
 function ultimate(a){const c=CLASSES[a.cls];if(a.z<c.zneed||a.ulT>0)return;
  if(a.cls=='iwato'){const o=eye(a),d=aimDir(a.yaw,a.pitch),r=rayWorld(o,d,90);const p=o.addScaledVector(d,r.n?r.t:40);p.y=0;strikes.push({p,t:2.2,n:14,a});for(let i=0;i<3;i++)ring(p.clone().add(V(0,.1*i,0)),8,2.2,0xff4b2e);a.ulT=.1}else a.ulT=a.cls=='mihari'?12:9;a.z=0;SND.ult();if(a.me)banner(c.ztext.split('　')[0],c.ztext.split('　')[1])}
 const floorAt=p=>{const r=rayWorld(V(p.x,24,p.z),V(0,-1,0),40);return 24-r.t};
-function worldStep(dt){for(let i=nades.length;i--;){const n=nades[i];n.t-=dt;n.v.y-=17*dt;const L=n.v.length()*dt,d=n.v.clone().normalize(),r=L>1e-5?rayWorld(n.p,d,L+.1):{};if(r.n){n.p.addScaledVector(d,Math.max(0,r.t-.1));n.v.addScaledVector(r.n,-1.5*n.v.dot(r.n)).multiplyScalar(.62)}else n.p.addScaledVector(n.v,dt);if(n.p.y<.1)n.p.y=.1;n.m.position.copy(n.p);if(n.t<=0){scene.remove(n.m);nades.splice(i,1);explode(n.p,6.2,120,n.a,'グレネード')}}
+function worldStep(dt){for(let i=nades.length;i--;){const n=nades[i];n.t-=dt;n.v.y-=17*dt;const L=n.v.length()*dt,d=n.v.clone().normalize(),r=L>1e-5?rayWorld(n.p,d,L+.1):{};if(r.n){n.p.addScaledVector(d,Math.max(0,r.t-.1));n.v.addScaledVector(r.n,-1.5*n.v.dot(r.n)).multiplyScalar(.62)}else n.p.addScaledVector(n.v,dt);if(n.p.y<.1)n.p.y=.1;n.m.position.copy(n.p);n.m.rotation.x+=dt*n.v.length()*1.4;n.m.rotation.z+=dt*3;n.m.children[0].visible=(n.t*(n.t<.7?12:5)|0)%2==0;if(n.t<=0){scene.remove(n.m);nades.splice(i,1);explode(n.p,6.2,120,n.a,'グレネード')}}
  for(let i=domes.length;i--;){const s=domes[i];s.t-=dt;s.hit=Math.max(0,s.hit-dt*5);s.m.material.opacity=.2+s.hit*.25;s.m.rotation.y+=dt*.2;s.m.scale.setScalar(Math.min(1,(9-s.t)*5));if(s.t<=0){scene.remove(s.m);domes.splice(i,1)}}
  for(let i=strikes.length;i--;){const s=strikes[i];s.t-=dt;if(s.t<=0){const a=rnd(6.283),r=Math.sqrt(Math.random())*7.5,p=V(s.p.x+Math.cos(a)*r,0,s.p.z+Math.sin(a)*r);p.y=floorAt(p)+.2;tracer(p.clone().add(V(4,45,3)),p,0xfff0dc);explode(p,4.6,75,s.a,'塩の雨');s.t=.16;if(--s.n<=0)strikes.splice(i,1)}}
  for(const p of PADS)p.r.position.y=.22+Math.sin(now*4)*.06}
@@ -719,10 +737,10 @@ function common(a,dt){a.cool-=dt;a.sw-=dt;a.bloom=Math.max(0,a.bloom-dt*1.6);a.z
  if(a.cls=='mihari'&&a.ulT>0)for(const e of enemies(a))e.scanT=Math.max(e.scanT,now+.3);
  if(a.healT>0){a.healT-=dt;if(a.healT<=0){a.sh=Math.min(100,a.sh+50);a.cells--;if(a.me){SND.heal();V0.hfx=1}}}
  if(now-a.hurtT>6.5){if(a.hp<100)a.hp=Math.min(100,a.hp+22*dt);else if(a.sh<100)a.sh=Math.min(100,a.sh+16*dt)}}
-const reload=a=>{const w=W_(a);if(a.hol||a.rel>0||w.ammo>=w.d.mag||a.sw>0||a.me&&a.healT>0)return;a.rel=w.d.rel;a.healT=0;if(a.me)SND.click()};
+const reload=a=>{const w=W_(a);if(a.gr||a.hol||a.rel>0||w.ammo>=w.d.mag||a.sw>0||a.me&&a.healT>0)return;a.rel=w.d.rel;a.healT=0;if(a.me)SND.click()};
 // 武器をしまう：しまい終わると移動が速くなる。撃つか武器を選ぶと取り出す
-function holster(a){if(a.me&&a.healT>0)return;if(a.hol){swap(a,a.cur);return}a.hol=true;a.rel=0;a.sw=.25;setGun(a);if(a.me)SND.holster()}
-function swap(a,i){if(i==a.cur&&!a.hol||!a.w[i]||a.me&&a.healT>0)return;a.cur=i;a.hol=false;a.rel=0;a.sw=.38;a.healT=0;setGun(a);if(a.me){SND.click(2);vmGun()}}
+function holster(a){if(a.me&&a.healT>0||a.gr)return;if(a.hol){swap(a,a.cur);return}a.hol=true;a.rel=0;a.sw=.25;setGun(a);if(a.me)SND.holster()}
+function swap(a,i){if(a.gr&&a.gr<3){a.gr=0;a.hol=true}if(i==a.cur&&!a.hol||!a.w[i]||a.me&&a.healT>0)return;a.cur=i;a.hol=false;a.rel=0;a.sw=.38;a.healT=0;setGun(a);if(a.me){SND.click(2);vmGun()}}
 
 /* ===== ボット ===== */
 function think(b,dt){const A=b.ai,D=DIFF[b.team==0?'normal':S.diff],w=W_(b),o={},e0=eye(b);
@@ -797,6 +815,12 @@ const vmF=new T.Sprite(new T.SpriteMaterial({map:radial,transparent:true,blendin
 const vmCell=new T.Group();vmScene.add(vmCell);vmCell.visible=false;let vmCellH=null;
 {const o=newAcc();vgeo(o,cyl(.03,.11,20),'#25222a',mx(0,0,0));for(const y of[-.058,.058])vgeo(o,cyl(.033,.012,20),'#d9d2c7',mx(0,y,0));vgeo(o,cyl(.012,.02,12),'#9a959c',mx(0,.074,0));vgeo(o,rbox(.012,.07,.006,.002),'#d9d2c7',mx(0,0,-.03));
  vmCell.add(new T.Mesh(bake(o),charM));const gl=new T.Mesh(cyl(.0318,.05,20,.0318).translate(0,.025,0),new T.MeshBasicMaterial({color:0x63e4f0,toneMapped:false}));gl.position.y=0;vmCell.add(gl);vmCell.gl=gl}
+// 一人称のグレネード：持つ、後ろへ引いて構える、前へ振って投げる。軌道の予告（点線と着地点の輪）も出す
+const vmNade=new T.Group();vmScene.add(vmNade);vmNade.visible=false;let vmNadeH=null;{const m=nadeMesh(0);m.scale.setScalar(1.15);m.position.set(0,.03,0);vmNade.add(m);vmNade.nm=m}
+const arcG=new T.BufferGeometry();arcG.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(90*3),3));const arcL=new T.Line(arcG,new T.LineDashedMaterial({color:0xfff3c9,dashSize:.35,gapSize:.25,transparent:true,opacity:.9,fog:false,toneMapped:false}));arcL.frustumCulled=false;arcL.visible=false;scene.add(arcL);
+const arcR=new T.Mesh(new T.TorusGeometry(.45,.04,6,28).rotateX(Math.PI/2),new T.MeshBasicMaterial({color:0xff5a2e,transparent:true,opacity:.9,fog:false,toneMapped:false}));arcR.visible=false;scene.add(arcR);
+function nadeArc(a){const dir=aimDir(a.yaw,a.pitch),p=nadeFrom(a,dir),v=nadeVel(a,dir),P=arcG.attributes.position,dt=.035;let n=0,hit=null;for(;n<90;n++){P.setXYZ(n,p.x,p.y,p.z);v.y-=17*dt;const L=v.length()*dt,d=v.clone().normalize(),r=rayWorld(p,d,L+.1);if(r.n){hit=p.clone().addScaledVector(d,Math.max(0,r.t-.1));n++;P.setXYZ(Math.min(n,89),hit.x,hit.y,hit.z);n++;break}p.addScaledVector(v,dt);if(p.y<.1){p.y=.1;hit=p.clone();break}}
+ P.needsUpdate=true;arcG.setDrawRange(0,Math.min(n,90));arcL.computeLineDistances();arcL.visible=true;arcR.visible=!!hit;if(hit)arcR.position.copy(hit).add(V(0,.06,0))}
 // 一人称の腕。色は三人称の体に合わせる：[腕, 袖口, 手]。ハヤテとミハリは素肌の腕、イワトは長袖に手袋
 const VARM={hayate:['#ba9c79','#ba9c79','#2b2926'],mihari:['#cead86','#cead86','#cead86'],iwato:['#4f535a','#3a3d44','#312e2b']};
 function vmArms(cls){if(vmA)vm.remove(vmA);const o=newAcc(),ac=CLASSES[cls].col,[ca,cc,ch]=VARM[cls],cap=(r,l)=>new T.CapsuleGeometry(r,l,4,12);
@@ -805,7 +829,8 @@ function vmArms(cls){if(vmA)vm.remove(vmA);const o=newAcc(),ac=CLASSES[cls].col,
   at(cap(.042,L*.74),ca,.62);at(cyl(.046,.11,14,.043),cc,.3);at(cyl(.048,.02,14),'#25222a',.2);at(cyl(.049,.006,14),ac,.2);at(cyl(.043,.05,14,.038),ch,.12);
   vgeo(o,rbox(.074,.05,.09,.02),ch,mx(h.x,h.y+(hx<0?.0:.01),h.z+(hx<0?0:.01),hx<0?0:.35,0,hx<0?.2:0));vgeo(o,rbox(.03,.03,.06,.012),ch,mx(h.x+(hx<0?.04:-.042),h.y+.015,h.z-.01));
   for(let i=0;i<4;i++)vgeo(o,new T.CapsuleGeometry(.0115,.036,3,6),ch,mx(h.x+(hx<0?.03:-.032),h.y+(hx<0?.022:0)+(hx<0?0:i*-.02+.032),h.z-.02+(hx<0?i*.024-.03:0),0,0,hx<0?.3:0))}vmA=new T.Mesh(bake(o),charM);vm.add(vmA);
- if(vmCellH)vmCell.remove(vmCellH);const oh=newAcc();vgeo(oh,rbox(.085,.06,.05,.02),ch,mx(0,-.04,.035));for(let i=0;i<3;i++)vgeo(oh,new T.CapsuleGeometry(.012,.05,3,6),ch,mx(.012,-.015-i*.021,-.012,0,0,Math.PI/2));vgeo(oh,new T.CapsuleGeometry(.05,.3,4,12),ca,mx(-.02,-.24,.1,.5,0,-.1));vmCellH=new T.Mesh(bake(oh),charM);vmCell.add(vmCellH)}
+ if(vmCellH)vmCell.remove(vmCellH);const oh=newAcc();vgeo(oh,rbox(.085,.06,.05,.02),ch,mx(0,-.04,.035));for(let i=0;i<3;i++)vgeo(oh,new T.CapsuleGeometry(.012,.05,3,6),ch,mx(.012,-.015-i*.021,-.012,0,0,Math.PI/2));vgeo(oh,new T.CapsuleGeometry(.05,.3,4,12),ca,mx(-.02,-.24,.1,.5,0,-.1));vmCellH=new T.Mesh(bake(oh),charM);vmCell.add(vmCellH);
+ if(vmNadeH)vmNade.remove(vmNadeH);const on=newAcc();vgeo(on,rbox(.08,.085,.06,.022),ch,mx(.0,-.005,.03));for(let i=0;i<4;i++)vgeo(on,new T.CapsuleGeometry(.0115,.05,3,6),ch,mx(-.008,.03-i*.021,-.022,0,0,Math.PI/2));vgeo(on,new T.CapsuleGeometry(.012,.04,3,6),ch,mx(-.04,.02,.01,.5,0,.3));vgeo(on,new T.CapsuleGeometry(.047,.34,4,12),ca,mx(.03,-.2,.16,.75,0,.12));vmNadeH=new T.Mesh(bake(on),charM);vmNade.add(vmNadeH)}
 function vmGun(){const g=GUNS[W_(me).id];vmG.geometry=g.geo;vmF.position.set(0,.01,g.mz-.05);dot.position.set(0,g.sy,-.1);dot.visible=W_(me).id!='sr'}
 const hookL=new T.Mesh(cyl(.02,1,6),new T.MeshBasicMaterial({color:0xf2b632}));hookL.visible=false;scene.add(hookL);
 
@@ -838,19 +863,23 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 const kbText=()=>kb=='ok'?'いま有効です。Ctrl+Wでタブは閉じず、Escはメニューの開閉だけに使います。':framed?'Claudeの中の表示ではブラウザがCtrl+Wを譲りません。ファイル版をChromeかEdgeで開くと無効にできます。':!navigator.keyboard?.lock?'このブラウザはCtrl+Wの無効化に対応していません。ChromeかEdgeで開いてください。':'出撃すると全画面になり、Ctrl+Wでタブが閉じなくなります。Escはメニューの開閉だけに使います。';
 // 感度：Apexと同じく 1カウント＝0.022度×感度。覗き込み中は画面中央基準の倍率×ADS倍率
 const YAW=.022,turnCm=(s=S.asens)=>180/(YAW*s*S.dpi)*2.54,sensOf=cm=>180*2.54/(YAW*cm*S.dpi);
-const adsKey=()=>({sr:'adsSr',dmr:'adsDmr'})[W_(me).id]||'adsMul',sensNow=()=>S.asens,adsNow=()=>S[adsKey()];
-let edge=0,meas=null;document.addEventListener('mousemove',e=>{if(meas){if(document.pointerLockElement&&meas.on&&performance.now()-meas.t>150){meas.x+=e.movementX;measDraw()}return}if(!playing()||!me||!(document.pointerLockElement||freeLook))return;const x=clamp(e.movementX,-4000,4000),y=clamp(e.movementY,-4000,4000);if(TR){if(!TR.turn)TR.cx+=x;return}const z=me.ads*me.ads*(3-2*me.ads),k=YAW*Math.PI/180*sensNow()*lerp(1,W_(me).d.fov*adsNow(),z);if(me.alive){me.yaw=wrap(me.yaw-x*k);me.pitch=clamp(me.pitch-y*k*(S.inv?-1:1),-1.52,1.52);V0.sx=clamp(V0.sx+x,-300,300);V0.sy=clamp(V0.sy+y,-300,300)}if(freeLook){const u=e.clientX/innerWidth;edge=u<.06?1:u>.94?-1:0}});
+const adsKey=()=>({sr:'adsSr',dmr:'adsDmr'})[W_(me).id]||'adsMul',sensNow=()=>TR&&TR.mode=='hip'?TR.val:S.asens,adsNow=()=>TR&&TR.mode!='hip'?TR.val:S[adsKey()];
+let edge=0,meas=null;document.addEventListener('mousemove',e=>{if(meas){if(document.pointerLockElement&&meas.on&&performance.now()-meas.t>150){meas.x+=e.movementX;measDraw()}return}if(!playing()||!me||!(document.pointerLockElement||freeLook))return;const x=clamp(e.movementX,-4000,4000),y=clamp(e.movementY,-4000,4000);if(TR){if(performance.now()-TR.t0<400)return;if(TR.meth=='feel'){if(!TR.turn)TR.cx+=x;return}}const z=me.ads*me.ads*(3-2*me.ads),k=YAW*Math.PI/180*sensNow()*lerp(1,W_(me).d.fov*adsNow(),z);if(me.alive){me.yaw=wrap(me.yaw-x*k);me.pitch=clamp(me.pitch-y*k*(S.inv?-1:1),-1.52,1.52);V0.sx=clamp(V0.sx+x,-300,300);V0.sy=clamp(V0.sy+y,-300,300)}if(freeLook){const u=e.clientX/innerWidth;edge=u<.06?1:u>.94?-1:0}});
 let rawNG=false;
 // カーソルの固定。加速なしの指定で断られたら、理由が何であれ、ふつうの固定をもう一度試す
 async function grab(){if(S.raw&&!rawNG){try{await view.requestPointerLock({unadjustedMovement:true});return}catch(e){if(e.name=='NotSupportedError')rawNG=true}}await view.requestPointerLock()}
 function lock(){grab().catch(e=>{window.__le=String(e);if(!playing())return;if(!ever){freeLook=true;banner('','この画面ではカーソルを固定できません。画面の端で回り続けます')}else pause()})}
-document.addEventListener('pointerlockchange',()=>{const l=!!document.pointerLockElement;if(meas){if(l){meas.on=true;meas.t=performance.now()}else if(meas.on)endMeas(false);return}if(l){ever=true;freeLook=false}else if(locked&&playing()){if(performance.now()-fsT<900)setTimeout(()=>{if(playing()&&!document.pointerLockElement)lock()},350);else pause()}locked=l});
+document.addEventListener('pointerlockchange',()=>{const l=!!document.pointerLockElement;if(meas){if(l){meas.on=true;meas.t=performance.now()}else if(meas.on)endMeas(false);return}if(l){ever=true;freeLook=false;if(TR)TR.t0=performance.now()}else if(locked&&playing()){if(performance.now()-fsT<900)setTimeout(()=>{if(playing()&&!document.pointerLockElement)lock()},350);else pause()}locked=l});
 // 視野角もApexと同じ4:3基準の数値
 const baseFov=()=>2*Math.atan(Math.tan(S.afov*Math.PI/360)*.75)*180/Math.PI;
 
 function playerStep(dt){const a=me;if(TR)trainStep(dt);common(a,dt);if(freeLook&&edge)a.yaw+=edge*2.2*dt;const d=W_(a).d,f=(K.fwd||J.fwd?1:0)-(K.back||J.back?1:0),r=(K.right||J.right?1:0)-(K.left||J.left?1:0),s=Math.sin(a.yaw),c=Math.cos(a.yaw);
- if(J.crouchT)tg.c=!tg.c;if(J.jump||J.sprint)tg.c=false;if(J.adsT)tg.a=!tg.a;fireD=!!K.fire;if(J.fire)fireP=true;adsD=!!K.ads||tg.a;const ads=adsD&&!a.zip&&!a.hol&&!(a.rel>0);const sprint=K.sprint&&f>0&&!ads&&!fireD&&now-a.fireT>.2;a.ads=clamp(a.ads+(ads?1:-1)*dt/(d.scope?.3:.19),0,1);a.spr=damp(a.spr||0,sprint&&a.ground&&!a.slide?1:0,10,dt);
- if(J.w1)swap(a,0);if(J.w2)swap(a,1);if(J.next)swap(a,a.hol?a.cur:1-a.cur);if(J.holster)holster(a);if(J.reload)reload(a);if(J.q)tactical(a);if(J.z)ultimate(a);if(J.nade)throwNade(a,aimDir(a.yaw,a.pitch));
+ if(J.crouchT)tg.c=!tg.c;if(J.jump||J.sprint)tg.c=false;if(J.adsT)tg.a=!tg.a;fireD=!!K.fire;if(J.fire)fireP=true;adsD=!!K.ads||tg.a;const ads=adsD&&!a.zip&&!a.hol&&!a.gr&&!(a.rel>0);const sprint=K.sprint&&f>0&&!ads&&!fireD&&now-a.fireT>.2;a.ads=clamp(a.ads+(ads?1:-1)*dt/(d.scope?.3:.19),0,1);a.spr=damp(a.spr||0,sprint&&a.ground&&!a.slide?1:0,10,dt);
+ if(J.w1)swap(a,0);if(J.w2)swap(a,1);if(J.next)swap(a,a.hol?a.cur:1-a.cur);if(J.holster)holster(a);if(J.reload)reload(a);if(J.q)tactical(a);if(J.z)ultimate(a);
+ // グレネード：Gで手に持つ → 左クリックを押している間は構える（軌道が出る） → 離すと投げる → 銃に戻る。もう一度Gか武器のキーでやめる
+ if(J.nade){if(a.gr==1||a.gr==2){a.gr=0;a.sw=.3;SND.click(2)}else if(!a.gr&&a.nades&&a.healT<=0&&!a.zip){a.gr=1;a.grT=now;a.rel=0;a.hol=false;SND.holster()}}
+ if(a.gr==1&&K.fire&&now-a.grT>.2){a.gr=2;a.grT=now;SND.click()}else if(a.gr==2&&!K.fire&&now-a.grT>.12){throwNade(a,aimDir(a.yaw,a.pitch));a.gr=3;a.grT=now;V0.thr=1;SND.swing()}else if(a.gr==3&&now-a.grT>.4){a.gr=0;a.sw=.3;setGun(a)}
+ if(a.gr&&a.healT>0)a.gr=0;
  // 回復：もう一度押しても中断しない。中断するのは射撃（fire() の中）か、ダッシュを押し直したときだけ
  if(J.heal&&a.cells&&a.sh<100&&a.healT<=0){a.healT=HEAL;a.rel=0;a.healK=0;SND.healStart()}
  else if(a.healT>0){if(J.sprint){a.healT=0;SND.holster();banner('','回復を中断')}else{const k=1-a.healT/HEAL;if(k>a.healK){a.healK=k+.14;SND.healTick(k)}}}
@@ -863,17 +892,19 @@ function playerStep(dt){const a=me;if(TR)trainStep(dt);common(a,dt);if(freeLook&
 function viewStep(dt){const a=me,d=W_(a).d,z=a.ads*a.ads*(3-2*a.ads);
  if(a.alive){const sp=Math.hypot(a.vel.x,a.vel.z);V0.bob+=dt*sp*1.55*(a.ground&&!a.slide?1:0);V0.land=damp(V0.land,0,9,dt);V0.roll=damp(V0.roll||0,a.slide?.045:a.climbing?-.02:0,9,dt);V0.wall=damp(V0.wall||0,0,7,dt);cam.position.copy(eye(a));cam.position.y-=V0.land*.18;cam.rotation.set(a.pitch+rnd(-1,1)*shake*.012,a.yaw+rnd(-1,1)*shake*.012,V0.roll+V0.wall);
   // スピード感：速いほど視野を広げ、横移動で少し傾け、走ると視点を揺らし、風の音を大きくする
-  const fast=clamp((sp-4.4)/6.5,0,1),tf=2*Math.atan(Math.tan(baseFov()*Math.PI/360)*lerp(1+fast*.17,d.fov,z))*180/Math.PI;cam.fov=damp(cam.fov,tf,10,dt);
+  const fast=clamp((sp-4.4)/6.5,0,1),tf=2*Math.atan(Math.tan(baseFov()*Math.PI/360)*lerp(1+fast*.17,d.fov,z))*180/Math.PI;cam.fov=damp(cam.fov,tf,a.ads>0&&a.ads<1?24:10,dt);
   const side=(a.vel.x*Math.cos(a.yaw)-a.vel.z*Math.sin(a.yaw))/7;V0.lean=damp(V0.lean||0,clamp(-side,-1,1)*.022*(1-z),8,dt);cam.rotation.z+=V0.lean;
   if(a.ground&&!a.slide){const bk=clamp(sp/6.6,0,1)*(1-z*.9);cam.position.y+=Math.sin(V0.bob*2)*.016*bk*bk;cam.rotation.z+=Math.sin(V0.bob)*.004*bk}
   if(wind){const k=clamp((sp-4.5)/7,0,1);wind.g.gain.setTargetAtTime(k*k*.2+k*.03,AC.currentTime,.12);wind.f.frequency.setTargetAtTime(500+sp*110,AC.currentTime,.15)}
   V0.sx=damp(V0.sx,0,12,dt);V0.sy=damp(V0.sy,0,12,dt);V0.kick=damp(V0.kick,0,15,dt);V0.mel=damp(V0.mel||0,0,9,dt);V0.flash-=dt;
-  const g=GUNS[W_(a).id],b=(1-z*.92)*clamp(sp/7,0,1),rl=a.rel>0?Math.sin(clamp(1-a.rel/d.rel,0,1)*Math.PI):0,sw=Math.max(0,a.sw)/.38,hl=a.healT>0?1:0;V0.hl=damp(V0.hl||0,hl,10,dt);V0.hol=damp(V0.hol||0,a.hol?1:0,14,dt);
-  vm.position.set(lerp(.165,0,z)+Math.sin(V0.bob)*.014*b-V0.sx*.00012,lerp(-.175,-g.sy,z)-Math.abs(Math.cos(V0.bob))*.016*b+V0.sy*.0001-sw*.3-rl*.07-V0.hl*.3-V0.hol*.6-V0.land*.05,lerp(-.47,-.44,z)+V0.kick*(.035+d.kick*.012)*(1-z*.5)-V0.mel*.35);
+  const g=GUNS[W_(a).id],b=(1-z*.92)*clamp(sp/7,0,1),rl=a.rel>0?Math.sin(clamp(1-a.rel/d.rel,0,1)*Math.PI):0,sw=Math.max(0,a.sw)/.38,hl=a.healT>0?1:0;V0.hl=damp(V0.hl||0,hl,10,dt);V0.hol=damp(V0.hol||0,a.hol?1:0,14,dt);V0.gr=damp(V0.gr||0,a.gr?1:0,14,dt);V0.grc=damp(V0.grc||0,a.gr==2?1:0,a.gr==2?9:30,dt);V0.thr=damp(V0.thr||0,0,7,dt);
+  vm.position.set(lerp(.165,0,z)+Math.sin(V0.bob)*.014*b-V0.sx*.00012,lerp(-.175,-g.sy,z)-Math.abs(Math.cos(V0.bob))*.016*b+V0.sy*.0001-sw*.3-rl*.07-V0.hl*.3-V0.hol*.6-V0.gr*.6-V0.land*.05,lerp(-.47,-.44,z)+V0.kick*(.035+d.kick*.012)*(1-z*.5)-V0.mel*.35);
   vm.rotation.set(V0.kick*.03*(1+d.kick*.5)*(1-z*.8)-rl*.35-a.spr*.25,lerp(.03,0,z)+a.spr*.65-V0.sx*.0004+V0.mel*.6,rl*.55-a.spr*.1+(a.slide?-.18*(1-z):0));vmF.visible=V0.flash>0;if(vmF.visible){vmF.scale.setScalar(rnd(.16,.28)*(d.pel?1.5:1));vmF.material.rotation=rnd(6);flashL.position.copy(muzzle(a));flashL.intensity=14}
   {const k=a.healT>0?1-a.healT/HEAL:0,on=V0.hl>.03;vmCell.visible=on;if(on){const u=V0.hl*V0.hl*(3-2*V0.hl);vmCell.position.set(-.1+Math.sin(now*37)*.0015*k,-.42+u*.3+Math.sin(now*3)*.004,-.46);vmCell.rotation.set(.12,.5,.3-u*.22+Math.sin(now*43)*.012*k);vmCell.gl.scale.y=Math.max(.02,k);vmCell.gl.material.color.setRGB(.5+k*1.2,1.6+k,1.8+k)}}
-  dot.visible=!d.scope&&z>.3;$('scope').hidden=!(d.scope&&a.ads>.92);vm.visible=$('scope').hidden&&V0.hol<.97&&!TR}
- else{vmCell.visible=false;if(wind)wind.g.gain.setTargetAtTime(0,AC.currentTime,.1);tg.c=tg.a=false;V0.k=Math.min(1,V0.k+dt*.7);const k=a.killer&&a.killer!=a?a.killer.pos:a.pos.clone().add(V(0,0,-1)),d=k.clone().sub(a.pos);d.y=0;d.normalize();const p=a.pos.clone().add(V(0,1.2,0)),q=p.clone().addScaledVector(d,-3.4*V0.k-.6).add(V(0,1.1*V0.k,0)),dr=q.clone().sub(p),L=dr.length(),r=rayWorld(p,dr.normalize(),L+.3);cam.position.copy(p).addScaledVector(dr,Math.max(.2,Math.min(L,r.t-.3)));cam.lookAt(k.x,k.y+1.2,k.z);cam.fov=damp(cam.fov,baseFov(),8,dt);vm.visible=false;$('scope').hidden=true}
+  dot.visible=!d.scope&&z>.3;$('scope').hidden=!(d.scope&&a.ads>.92);vm.visible=$('scope').hidden&&V0.hol<.97&&V0.gr<.97&&!TR;
+  {const on=a.gr>0&&(a.gr<3||V0.thr>.25);vmNade.visible=on;if(on){const u=V0.gr,c=V0.grc,th=a.gr==3?1-V0.thr:0;vmNade.position.set(.17+c*.1-th*.08,-.52+u*.3+c*.14+th*.06+Math.sin(V0.bob)*.006,-.5+c*.04-th*.35);vmNade.rotation.set(-.1+c*.3-th*1.2,-.3,-.1-c*.15);vmNade.nm.visible=a.gr<3}
+   if(a.gr==1||a.gr==2){nadeArc(a);arcL.material.opacity=a.gr==2?.95:.4;arcR.material.opacity=a.gr==2?.95:.4}else arcL.visible=arcR.visible=false}}
+ else{vmCell.visible=vmNade.visible=arcL.visible=arcR.visible=false;if(wind)wind.g.gain.setTargetAtTime(0,AC.currentTime,.1);tg.c=tg.a=false;V0.k=Math.min(1,V0.k+dt*.7);const k=a.killer&&a.killer!=a?a.killer.pos:a.pos.clone().add(V(0,0,-1)),d=k.clone().sub(a.pos);d.y=0;d.normalize();const p=a.pos.clone().add(V(0,1.2,0)),q=p.clone().addScaledVector(d,-3.4*V0.k-.6).add(V(0,1.1*V0.k,0)),dr=q.clone().sub(p),L=dr.length(),r=rayWorld(p,dr.normalize(),L+.3);cam.position.copy(p).addScaledVector(dr,Math.max(.2,Math.min(L,r.t-.3)));cam.lookAt(k.x,k.y+1.2,k.z);cam.fov=damp(cam.fov,baseFov(),8,dt);vm.visible=false;$('scope').hidden=true}
  cam.updateProjectionMatrix();cam.updateMatrixWorld();
  hookL.visible=!!(a.hook&&a.alive);if(hookL.visible){const s=V(-.22,-.25,-.4).applyQuaternion(cam.quaternion).add(cam.position),q=a.hook.p.clone().sub(s),L=q.length();hookL.position.copy(s).addScaledVector(q,.5);hookL.scale.set(1,L,1);hookL.quaternion.setFromUnitVectors(V(0,1,0),q.divideScalar(L))}}
 
@@ -894,7 +925,7 @@ const txt=(i,t)=>{const e=$(i);if(e._t!==t){e._t=t;e.textContent=t}};const shc=$
 function hud(dt){const a=me,w=W_(a),d=w.d,W=innerWidth,H=innerHeight;txt('sa',''+G.sc[0]);txt('sf',''+G.sc[1]);const t=Math.max(0,Math.ceil(G.t));txt('time',(t/60|0)+':'+String(t%60).padStart(2,'0'));
  for(let i=0;i<4;i++)shc[i].style.cssText=`--c:#63e4f0;--v:${clamp(a.sh/25-i,0,1)}`;$('hpb').firstChild.style.cssText=`--c:${a.hp<35?'#ff4b2e':'#fff'};--v:${clamp(a.hp/100,0,1)}`;txt('cells',a.healT>0?'シールド回復中':`回復セル（${keyOf('heal')}）　残り${a.cells}`);$('nolock').hidden=!freeLook;{const H=$('healp'),on=a.alive&&a.healT>0;H.hidden=!on;if(on){H.firstElementChild.style.setProperty('--v',(1-a.healT/HEAL).toFixed(3));txt('healt',`シールド回復中　${a.healT.toFixed(1)}秒`)}V0.hfx=Math.max(0,V0.hfx-dt*1.6);$('hfx').style.opacity=(V0.hfx*.8).toFixed(2)}
  const am=$('ammo'),s=a.hol?'収納':a.rel>0?'装填':''+w.ammo;if(am._t!==s){am._t=s;am.innerHTML=a.hol?`<small>収納中（${esc(keyOf('holster'))}で取り出す）</small>`:a.rel>0?'<small>リロード中</small>':`${w.ammo}<small> / ${d.mag}</small>`;am.style.color=w.ammo<=d.mag*.25&&!a.hol&&!(a.rel>0)?'#ffb09e':''}txt('gname',d.name);const o=a.w[1-a.cur];txt('gother',`${2-a.cur}　${o.d.name}　${o.ammo}`);
- const c=CLASSES[a.cls],q=Math.max(0,(a.qT||0)-now);const ab=(id,ok,v,t)=>{const e=$(id);e.classList.toggle('ok',ok);e.style.setProperty('--v',v);const sp=e.lastElementChild;if(sp.textContent!=t)sp.textContent=t};ab('aq',!q,1-q/c.qcd,q?c.q+' '+Math.ceil(q):c.q);const z=clamp(a.z/c.zneed,0,1);ab('az',z>=1&&a.ulT<=0,z,a.ulT>.2?`残り ${Math.ceil(a.ulT)}`:z>=1?c.z:`${c.z} ${z*100|0}%`);ab('ag',a.nades>0,0,'投擲 '+(a.nades||0));
+ const c=CLASSES[a.cls],q=Math.max(0,(a.qT||0)-now);const ab=(id,ok,v,t)=>{const e=$(id);e.classList.toggle('ok',ok);e.style.setProperty('--v',v);const sp=e.lastElementChild;if(sp.textContent!=t)sp.textContent=t};ab('aq',!q,1-q/c.qcd,q?c.q+' '+Math.ceil(q):c.q);const z=clamp(a.z/c.zneed,0,1);ab('az',z>=1&&a.ulT<=0,z,a.ulT>.2?`残り ${Math.ceil(a.ulT)}`:z>=1?c.z:`${c.z} ${z*100|0}%`);ab('ag',a.nades>0,0,a.gr==1?'長押しで構える':a.gr==2?'離すと投げる':'グレネード '+(a.nades||0));
  const sp=lerp(d.spread*(1+Math.hypot(a.vel.x,a.vel.z)/7*.6+(a.ground?0:.6)+a.bloom),d.ads,a.ads)*Math.PI/180,g=Math.max(4,Math.tan(sp)/Math.tan(cam.fov*Math.PI/360)*H/2),gg=S.xdyn?Math.max(S.xg,g):S.xg;xhDraw($('x'),gg,a.hol);$('x').style.opacity=a.alive?(TR&&$('scope').hidden?1:1-a.ads*1.6)*S.xa:0;
  hitT-=dt;$('hit').style.opacity=hitT>0?1:0;banT-=dt;if(banT<=0)$('banner').style.opacity=0;V0.vig=damp(V0.vig,a.alive&&a.hp<35?.35:0,2.6,dt);$('vig').style.opacity=V0.vig;
  for(let i=nums.length;i--;){const n=nums[i];n.t+=dt;if(n.t>.85){n.el.remove();nums.splice(i,1);continue}_p.copy(n.p).project(cam);n.el.style.transform=`translate(${(_p.x+1)*W/2+n.x}px,${(1-_p.y)*H/2-n.t*46}px)`;n.el.style.opacity=_p.z<1?1-Math.max(0,n.t-.5)*2.8:0}
@@ -926,7 +957,7 @@ function step(dt){now+=dt;if(!G.over)G.t-=dt;if(G.t<=0&&!G.over)finish();
  for(const a of actors)if(!a.me||!a.alive)pose(a,dt)}
 let last=0,ft=16,pr=1,prT=0,menuT=rnd(6);
 function size(){const w=innerWidth,h=innerHeight;ren.setPixelRatio(pr*Math.min(devicePixelRatio||1,S.q==2?1.5:1));ren.setSize(w,h,false);const b=ren.getDrawingBufferSize(new T.Vector2());POST.size(b.x,b.y);cam.aspect=vmCam.aspect=w/h;cam.updateProjectionMatrix();vmCam.updateProjectionMatrix()}addEventListener('resize',size);
-function render(){const v=!G.demo&&me.alive&&(vm.visible||vmCell.visible);if(POST.on){POST.draw(v);return}ren.setRenderTarget(null);ren.clear();ren.render(scene,cam);if(v){ren.clearDepth();ren.render(vmScene,vmCam)}}
+function render(){const v=!G.demo&&me.alive&&(vm.visible||vmCell.visible||vmNade.visible);if(POST.on){POST.draw(v);return}ren.setRenderTarget(null);ren.clear();ren.render(scene,cam);if(v){ren.clearDepth();ren.render(vmScene,vmCam)}}
 function quality(){sun.castShadow=S.q>0;const n=S.q==2?4096:2048;if(sun.shadow.mapSize.x!=n){sun.shadow.mapSize.set(n,n);sun.shadow.map?.dispose();sun.shadow.map=null}pr=1;size()}
 let curS='';function frame(t){requestAnimationFrame(frame);const cu=playing()?'none':'';if(cu!=curS)document.documentElement.style.cursor=curS=cu;const raw=Math.min(100,t-last);last=t;if(!G||document.hidden)return;let dt=Math.min(.05,raw/1000);ft=lerp(ft,raw,.04);prT+=raw;if(prT>1500){prT=0;const o=pr;if(ft>24)pr=Math.max(.5,pr-.12);else if(ft<14&&pr<1)pr=Math.min(1,pr+.06);if(o!=pr)size()}
  sky.material.uniforms.t.value+=dt;if(G.demo){step(dt);menuT+=dt*.05;if(titleOn){cam.position.set(Math.cos(menuT)*27,7+Math.sin(menuT*2.3)*1.5,Math.sin(menuT)*21);cam.lookAt(0,3.2,0);cam.fov=50}else{cam.position.set(Math.cos(menuT)*33,13+Math.sin(menuT*2.3)*3,Math.sin(menuT)*25);cam.lookAt(0,2.5,0);cam.fov=58}if(!titleOn&&innerWidth>900){cam.setViewOffset(innerWidth,innerHeight,-innerWidth*.17,0,innerWidth,innerHeight)}cam.updateProjectionMatrix();sky.position.copy(cam.position);render();return}
@@ -937,9 +968,11 @@ function xhDraw(el,g,noLines){const X=el.children,t=S.xt,l=S.xl,h=t/2,f=(e,x,y,w
  f(X[0],-h,-g-l,t,l,on);f(X[1],-h,g,t,l,on);f(X[2],-g-l,-h,l,t,on);f(X[3],g,-h,l,t,on);const d=Math.max(2,t);f(X[4],-d/2,-d/2,d,d,S.xd)}
 
 /* ===== おすすめの感度をはかる =====
- 大きな壁に的を出し、「あの的まで視点を動かすなら、これくらい」という体感でマウスを動かしてもらう。その間、画面は動かさない。
- 的までの角度 ÷ 動かした量 が、その人の体感に合う感度になる。10回はかって真ん中の値をおすすめにする。
- 腰だめは感度そのもの、覗き込みとスコープは倍率を出す（武器の種類ごとに別）。計測中は銃を消す */
+ 大きな壁に的を出してはかる。銃は消す。方法は2つ：
+ ・的を狙う（aim）：画面はいまの感度で動く。的へ視点を振って撃ってもらい、最初のひと振りが的の手前で止まったか行き過ぎたかを見る。
+   10個を3ラウンド、ラウンドごとに値を寄せていき、ひと振りがちょうど的で止まる値を出す。
+ ・体感（feel）：画面は動かさない。「あの的までなら、これくらい」と思う分だけマウスを動かしてもらう。的までの角度 ÷ 動かした量 が感度。10回の中央値。
+ 腰だめは感度そのもの、覗き込みとスコープは倍率を出す（武器の種類ごとに別）。DPIの設定には触らない */
 const TRM={hip:{t:'腰だめ',w:null,key:'asens'},ads:{t:'覗き込み（アサルト・SMG・散弾銃）',w:'ar',key:'adsMul'},dmr:{t:'覗き込み（単発銃）',w:'dmr',key:'adsDmr'},sr:{t:'スコープ（狙撃銃）',w:'sr',key:'adsSr'}},TRN=10;
 let TR=null;const trM=new T.Mesh(new T.SphereGeometry(1,24,16),new T.MeshBasicMaterial({color:0xff5a2e,depthTest:false,transparent:true,toneMapped:false}));trM.renderOrder=20;trM.visible=false;scene.add(trM);
 {const c=new T.Mesh(new T.SphereGeometry(.36,16,12),new T.MeshBasicMaterial({color:0xfff4d8,depthTest:false,transparent:true,toneMapped:false}));c.renderOrder=21;trM.add(c)}
@@ -947,24 +980,42 @@ let TR=null;const trM=new T.Mesh(new T.SphereGeometry(1,24,16),new T.MeshBasicMa
 const TRD=18,trRoom=new T.Group();trRoom.visible=false;scene.add(trRoom);
 {const grid=(c0,c1,c2)=>tex(256,(g,n)=>{g.fillStyle=c0;g.fillRect(0,0,n,n);g.strokeStyle=c1;g.lineWidth=2;for(let i=0;i<=4;i++){g.beginPath();g.moveTo(i*64,0);g.lineTo(i*64,n);g.moveTo(0,i*64);g.lineTo(n,i*64);g.stroke()}g.strokeStyle=c2;g.lineWidth=5;g.strokeRect(0,0,n,n)}),mk=(w,h,t,o)=>{t.repeat.set(w/8,h/8);const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t,depthTest:false,depthWrite:false,transparent:true,fog:false}));m.renderOrder=o;return m};
  const fl=mk(160,TRD+40,grid('#7a7480','#8d8794','#a39cab'),17);fl.rotation.x=-Math.PI/2;fl.position.set(0,0,-(TRD+40)/2+40);trRoom.add(fl);const wl=mk(160,60,grid('#566074','#6f7a92','#93a0bd'),18);wl.position.set(0,30,-TRD);trRoom.add(wl)}
-function train(mode){const M=TRM[mode],w1=S.w1;if(M.w)S.w1=M.w;start();S.w1=w1;for(const a of actors)if(!a.me)scene.remove(a.m.root);actors=[me];G.t=G.goal=1e9;G.train=true;$('score').hidden=true;
- $('trh').hidden=false;TR={mode,M,org:S[M.key],i:0,vs:[],anchor:me.pos.clone(),side:1,yaw0:me.yaw,cx:0,turn:null};me.pitch=.1;trRoom.position.copy(me.pos);trRoom.rotation.y=me.yaw;trRoom.visible=true;$('banner').style.opacity=0;trainNext()}
-function trainNext(){const t=TR,zf=t.mode=='hip'?1:W_(me).d.fov,R=Math.PI/180;t.side=Math.random()<.75?-t.side:t.side;const off=wrap(me.yaw-t.yaw0);if(Math.abs(off)>.6)t.side=-Math.sign(off);
- t.deg=rnd(12,36)*zf;t.ty=me.yaw+t.side*t.deg*R;t.tp=me.pitch;t.ar=1.5*zf*R;t.cx=0;t.warn='';trM.visible=true}
-// 画面は動かさず、マウスを動かした量だけを数える。「この距離ならこれくらい動かす」という体感が、そのまま感度になる
-function trainStep(dt){const t=TR,a=me;a.pos.x=t.anchor.x;a.pos.z=t.anchor.z;a.vel.x=a.vel.z=0;a.sh=100;a.hp=100;tg.a=t.mode!='hip';K.fire=false;const shot=J.fire;J.fire=false;
- if(t.turn){t.turn.k=Math.min(1,t.turn.k+dt/.28);const u=t.turn.k*t.turn.k*(3-2*t.turn.k);a.yaw=t.turn.a+wrap(t.turn.b-t.turn.a)*u;if(t.turn.k>=1){t.turn=null;if(t.i>=TRN){trainEnd();return}trainNext()}}
+let trMeth='aim';
+function train(mode,meth=trMeth){const M=TRM[mode],w1=S.w1;if(M.w)S.w1=M.w;start();S.w1=w1;for(const a of actors)if(!a.me)scene.remove(a.m.root);actors=[me];G.t=G.goal=1e9;G.train=true;$('score').hidden=true;$('trh').hidden=false;
+ TR={mode,meth,M,org:S[M.key],val:S[M.key],round:0,i:0,vs:[],sm:[],all:[],est:[],miss:0,anchor:me.pos.clone(),side:1,yaw0:me.yaw,cx:0,turn:null,t0:performance.now(),last:''};me.pitch=.1;trRoom.position.copy(me.pos);trRoom.rotation.y=me.yaw;trRoom.visible=true;$('banner').style.opacity=0;trainNext()}
+function trainNext(){const t=TR,zf=t.mode=='hip'?1:W_(me).d.fov,R=Math.PI/180,feel=t.meth=='feel';t.side=Math.random()<.75?-t.side:t.side;const off=wrap(me.yaw-t.yaw0);if(Math.abs(off)>.6)t.side=-Math.sign(off);
+ t.deg=rnd(feel?12:9,feel?36:34)*zf;t.ty=me.yaw+t.side*t.deg*R;t.tp=feel?me.pitch:clamp(me.pitch*.6+rnd(-5,7)*zf*R,0,.45);t.ar=1.5*zf*R;t.cx=0;t.warn='';
+ t.y0=me.yaw;t.p0=me.pitch;const c=Math.cos((t.p0+t.tp)/2),nx=wrap(t.ty-t.y0)*c,ny=t.tp-t.p0;t.th=Math.hypot(nx,ny)||1e-3;t.ux=nx/t.th*c;t.uy=ny/t.th;t.prog=0;t.peak=0;t.stop=null;t.maxp=0;t.corr=0;t.mv=false;t.tt=now;trM.visible=true}
+function trainStep(dt){const t=TR,a=me,feel=t.meth=='feel';a.pos.x=t.anchor.x;a.pos.z=t.anchor.z;a.vel.x=a.vel.z=0;a.sh=100;a.hp=100;tg.a=t.mode!='hip';K.fire=false;const shot=J.fire;J.fire=false;
+ if(t.turn){t.turn.k=Math.min(1,t.turn.k+dt/.28);const u=t.turn.k*t.turn.k*(3-2*t.turn.k);a.yaw=t.turn.a+wrap(t.turn.b-t.turn.a)*u;if(t.turn.k>=1){t.turn=null;if(t.i>=TRN){trainFeelEnd();return}trainNext()}}
  const e=eye(a),d=aimDir(t.ty,t.tp),D=TRD/Math.max(.3,d.dot(aimDir(t.yaw0,0)));trM.position.copy(e).addScaledVector(d,D-.3);trM.scale.setScalar(D*Math.tan(t.ar));
- const dir=t.side>0?'左':'右',n=t.vs.length?`　いまの体感：${fmt(trainMed(),2)}`:'';txt('goal',`感度をはかる（${t.M.t}）　${Math.min(t.i+1,TRN)} / ${TRN} 回${n}`);
- txt('trh1',t.warn||`${dir}の的まで視点を動かすつもりで、マウスを動かしてください`);txt('trh2','画面は動きません。「これくらい」と思う分だけ動かしたら、左クリック');
- const q=trM.position.clone().project(cam),B=$('trB');B.style.left=((q.x+1)/2*innerWidth).toFixed(0)+'px';B.style.top=((1-q.y)/2*innerHeight).toFixed(0)+'px';B.hidden=$('trA').hidden=!!t.turn||q.z>1;
- if(shot&&!t.turn){const c=-t.cx*t.side;if(Math.abs(t.cx)<25)t.warn='マウスを動かしてから、左クリックしてください';else if(c<0){t.warn=`向きが逆でした。${dir}へ動かしてください`;t.cx=0}
-  else{const v=t.deg/(c*YAW)/(t.mode=='hip'?1:S.asens);t.vs.push(v);t.i++;SND.hit(0);trM.visible=false;t.turn={a:a.yaw,b:t.ty,k:0}}}}
-const trainMed=()=>{const s=TR.vs.slice().sort((x,y)=>x-y);return s.length%2?s[s.length>>1]:(s[s.length/2-1]+s[s.length/2])/2};
-function trainEnd(){const t=TR,hip=t.mode=='hip',lim=hip?[.2,30]:[.1,5],rec=+clamp(trainMed(),lim[0],lim[1]).toFixed(2),s=t.vs.slice().sort((x,y)=>x-y),sp=(s[Math.floor(s.length*.75)]-s[Math.floor(s.length*.25)])/trainMed(),o=$('over');
+ const dir=wrap(t.ty-a.yaw)>0?'左':'右',q=trM.position.clone().project(cam),B=$('trB');B.style.left=((q.x+1)/2*innerWidth).toFixed(0)+'px';B.style.top=((1-q.y)/2*innerHeight).toFixed(0)+'px';B.hidden=!!t.turn||q.z>1||!trM.visible;$('trA').hidden=!feel||B.hidden;
+ if(feel){ // 体感：画面は動かさず、マウスを動かした量だけを数える。「この距離ならこれくらい」という手の感覚が、そのまま感度になる
+  txt('goal',`感度をはかる・体感（${t.M.t}）　${Math.min(t.i+1,TRN)} / ${TRN} 回${t.vs.length?`　いまの体感：${fmt(trainMed(t.vs),2)}`:''}`);
+  txt('trh1',t.warn||`${dir}の的まで視点を動かすつもりで、マウスを動かしてください`);txt('trh2',`画面は動きません。「これくらい」と思う分だけ動かしたら、左クリック　｜　動かした量 ${Math.abs(t.cx)|0}${t.last?'　｜　'+t.last:''}`);
+  if(shot&&!t.turn){const c=-t.cx*t.side;if(Math.abs(t.cx)<25)t.warn='マウスを動かしてから、左クリックしてください';else if(c<0){t.warn=`向きが逆でした。${dir}へ動かしてください`;t.cx=0}
+   else{const v=t.deg/(c*YAW)/(t.mode=='hip'?1:S.asens*W_(a).d.fov);t.vs.push(v);t.last=`前の回は ${fmt(v,2)} 相当`;t.i++;SND.hit(0);trM.visible=false;t.turn={a:a.yaw,b:t.ty,k:0}}}return}
+ // 的を狙う：画面はいまの感度で動く。最初のひと振りが止まった所、行き過ぎ、合わせ直しの回数、かかった時間を的ごとに記録する
+ txt('goal',`感度をはかる・的を狙う（${t.M.t}）　ラウンド ${t.round+1}/3　的 ${t.i+1}/${TRN}　いまの値：${fmt(t.val,2)}`);txt('trh1',t.warn||'的へすばやく視点を振って、左クリックで撃ってください');txt('trh2','いつもの速さで。合わせ直してもかまいません');
+ const pr=wrap(a.yaw-t.y0)*t.ux+(a.pitch-t.p0)*t.uy,sp=(pr-t.prog)/Math.max(dt,1e-3);t.prog=pr;t.peak=Math.max(t.peak,sp);t.maxp=Math.max(t.maxp,pr/t.th);
+ if(t.stop==null){if(pr>.35*t.th&&sp<t.peak*.12){t.stop=pr/t.th;t.mv=false}}else{const mv=Math.abs(sp)>.08;if(mv&&!t.mv)t.corr++;t.mv=mv}
+ const next=()=>{t.i++;if(t.i>=TRN)trainRound();else trainNext()};
+ if(shot){if(aimDir(a.yaw,a.pitch).angleTo(d)<t.ar*1.25){const edge=t.ar/t.th,r=t.stop??pr/t.th;t.sm.push({r,ok:t.stop!=null&&t.peak>t.th/.6,over:t.maxp>1+edge,under:r<1-edge,corr:t.corr,time:now-t.tt});SND.hit(1);next()}else{t.miss++;t.warn='外れました。的に合わせてから撃ってください'}}
+ else if(now-t.tt>6)next()}
+const trainMed=v=>{const s=v.slice().sort((x,y)=>x-y);return s.length?s.length%2?s[s.length>>1]:(s[s.length/2-1]+s[s.length/2])/2:1};
+// ラウンドの終わり：ひと振りの止まった位置（必要な角度に対する割合）の中央値から、ちょうど的で止まる値を出す
+// 勢いのあるひと振りを優先し、行き過ぎの多さと合わせ直しの多さでも少し寄せる
+function trainRound(){const t=TR,good=t.sm.filter(x=>x.ok&&x.r>.5&&x.r<1.8),use=good.length>=4?good:t.sm.filter(x=>x.r>.5&&x.r<1.8),med=trainMed(use.map(x=>x.r)),n=t.sm.length||1,over=t.sm.filter(x=>x.over).length/n,corr=t.sm.reduce((s,x)=>s+x.corr,0)/n,lim=t.mode=='hip'?[.2,30]:[.1,5];
+ let est=t.val/Math.pow(med,.85);if(over>.6&&med<1.03)est*=.97;else if(over<.15&&corr>1.2&&med>.97)est*=1.03;est=clamp(est,lim[0],lim[1]);t.est.push(est);t.all.push(...t.sm);t.sm=[];t.round++;t.i=0;
+ if(t.round<3){t.val=est;banner(`ラウンド ${t.round+1}/3`,med>1.03?'行き過ぎていたので、感度を下げました':med<.97?'届いていなかったので、感度を上げました':'ちょうどよく止まっています');trainNext();return}
+ const A=t.all,m=A.length||1,avg=f=>A.reduce((s,x)=>s+f(x),0)/m;
+ trainEnd((t.est[1]+t.est[2])/2,`最初のひと振りが、的の上でちょうど止まる値です。3ラウンド${A.length}回のうち、行き過ぎたのが${A.filter(x=>x.over).length}回、手前で止まったのが${A.filter(x=>x.under).length}回。合わせ直しは平均${fmt(avg(x=>x.corr),1)}回、撃つまで平均${fmt(avg(x=>x.time),2)}秒でした。${t.miss>TRN?'外した回数が多めでした。落ち着いてもう一度はかると、より確かな値になります。':''}`)}
+function trainFeelEnd(){const t=TR,s=t.vs.slice().sort((x,y)=>x-y),med=trainMed(s),sp=(s[Math.floor(s.length*.75)]-s[Math.floor(s.length*.25)])/med;
+ trainEnd(med,`${TRN}回ぶんの「これくらい」という手の動きの、真ん中の値です。${sp>.3?'回ごとの差が大きめでした。もう一度はかるか、「的を狙ってはかる」も試してください。':'回ごとの差は小さく、安定していました。'}`)}
+function trainEnd(v,note){const t=TR,hip=t.mode=='hip',lim=hip?[.2,30]:[.1,5],rec=+clamp(v,lim[0],lim[1]).toFixed(2),o=$('over'),w=hip?'感度':'倍率';
  trM.visible=false;trRoom.visible=false;$('trh').hidden=$('trA').hidden=$('trB').hidden=true;paused=true;letGo();document.exitPointerLock?.();duck(.4);$('hud').hidden=true;
- o.innerHTML=`<h2>おすすめの感度</h2><p><b>${t.M.t}</b></p><div class="my n" style="grid-template-columns:repeat(${hip?4:2},minmax(0,1fr));width:min(640px,92vw)"><div><b>${fmt(t.org,2)}</b><span>いまの${hip?'感度':'倍率'}</span></div><div><b>${fmt(rec,2)}</b><span>おすすめの${hip?'感度':'倍率'}</span></div>${hip?`<div><b>${fmt(turnCm(t.org),1)}</b><span>いまの振り向き cm</span></div><div><b>${fmt(turnCm(rec),1)}</b><span>おすすめの振り向き cm</span></div>`:''}</div><p style="max-width:560px">${TRN}回ぶんの「これくらい」という手の動きの、真ん中の値です。この${hip?'感度':'倍率'}にすると、思ったとおりの所で視点が止まりやすくなります。${sp>.3?'回ごとの差が大きめでした。もう一度はかると、より確かな値になります。':'回ごとの差は小さく、安定していました。'}</p><div class="btns"><button class="p" id="tuse">この${hip?'感度':'倍率'}にする</button><button id="tkeep">いまのままにする</button><button id="tagain">もう一度はかる</button></div>`;o.hidden=false;
- const key=t.M.key,mode=t.mode;$('tuse').onclick=()=>{S[key]=rec;save();menu()};$('tkeep').onclick=menu;$('tagain').onclick=()=>train(mode)}
+ o.innerHTML=`<h2>おすすめの感度</h2><p><b>${t.M.t}</b>（${t.meth=='feel'?'体感ではかる':'的を狙ってはかる'}）</p><div class="my n" style="grid-template-columns:repeat(${hip?4:2},minmax(0,1fr));width:min(640px,92vw)"><div><b>${fmt(t.org,2)}</b><span>いまの${w}</span></div><div><b>${fmt(rec,2)}</b><span>おすすめの${w}</span></div>${hip?`<div><b>${fmt(turnCm(t.org),1)}</b><span>いまの振り向き cm</span></div><div><b>${fmt(turnCm(rec),1)}</b><span>おすすめの振り向き cm</span></div>`:''}</div><p style="max-width:600px">${note}</p><p class="note">変わるのは${w}だけです。マウスのDPIの設定は変わりません。</p><div class="btns"><button class="p" id="tuse">この${w}にする</button><button id="tkeep">いまのままにする</button><button id="tagain">もう一度はかる</button></div>`;o.hidden=false;
+ const key=t.M.key,mode=t.mode,meth=t.meth;$('tuse').onclick=()=>{S[key]=rec;save();menu()};$('tkeep').onclick=menu;$('tagain').onclick=()=>train(mode,meth)}
 
 /* ===== メニュー ===== */
 function group(id,items,key,cb){const el=$(id);el.innerHTML=items.map(([v,h])=>`<button type="button" data-v="${v}" aria-pressed="${String(S[key])==v}">${h}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset.v;save();for(const x of el.children)x.setAttribute('aria-pressed',x==b);cb&&cb(b.dataset.v)}}
@@ -976,13 +1027,13 @@ const labels=()=>{for(const [e,k]of[['aq','q'],['az','z'],['ag','nade']])$(e).fi
 const fmt=(v,n)=>String(+v.toFixed(n));
 const XCOL=[['白','#ffffff'],['緑','#3dff6a'],['水色','#4fe8ff'],['黄','#ffe14a'],['赤','#ff4040'],['桃','#ff6ad5']];
 function sets(el){const p=el.id+'-',num=(k,t,v,s,u='')=>`<label class="s f">${t}<span><input type="number" id="${p+k}" inputmode="decimal" step="${s}" min="0" value="${v}">${u}</span></label>`,chk=(k,t)=>`<label class="s f">${t}<input type="checkbox" id="${p+k}" ${S[k]?'checked':''}></label>`;
- el.innerHTML=`<b>マウス感度</b>`+num('asens','感度（Apexと同じ数値）',fmt(S.asens,3),.1)+num('dpi','マウスのDPI',S.dpi,50)+num('turn','振り向き（180度）',fmt(turnCm(),2),.5,' cm')+`<p class="note" id="${p}full"></p>`+num('adsMul','覗き込みの感度倍率（アサルト・SMG・散弾銃）',S.adsMul,.05)+num('adsDmr','覗き込みの感度倍率（単発銃）',S.adsDmr,.05)+num('adsSr','スコープの感度倍率（狙撃銃）',S.adsSr,.05)+(el.id=='sets'?`<b>おすすめの感度をはかる</b><p class="note">大きな壁に「ここから」と「ここまで」の印が出ます。そこまで視点を動かすつもりで、体感でマウスを動かしてください。画面は動きません。10回はかって、あなたの手の感覚に合う感度を出します。終わったら、その値にするかどうかを選べます。</p><div class="row" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:10px">${Object.entries(TRM).map(([k,m])=>`<button type="button" data-tr="${k}">${m.t}</button>`).join('')}</div>`:'')+chk('raw','マウス加速を使わない')+chk('inv','上下を反転')+chk('fs','全画面で遊ぶ（Ctrl+W対策）')+`<p class="note">${kbText()}</p>`
+ el.innerHTML=`<b>マウス感度</b>`+num('asens','感度（Apexと同じ数値）',fmt(S.asens,3),.1)+num('dpi','マウスのDPI',S.dpi,50)+num('turn','振り向き（180度）',fmt(turnCm(),2),.5,' cm')+`<p class="note" id="${p}full"></p>`+num('adsMul','覗き込みの感度倍率（アサルト・SMG・散弾銃）',S.adsMul,.05)+num('adsDmr','覗き込みの感度倍率（単発銃）',S.adsDmr,.05)+num('adsSr','スコープの感度倍率（狙撃銃）',S.adsSr,.05)+`<p class="note">倍率が1のとき、覗いていても、マウスを動かしたときの画面上の動く量が腰だめと同じになります（ズームした分だけ視点の回る角度を小さくしています）。</p><button type="button" class="sub" id="${p}same">覗き込みとスコープを、腰だめと同じ感覚にそろえる</button>`+(el.id=='sets'?`<b>おすすめの感度をはかる</b><p class="note">大きな壁に的が出ます。はかり方を選んでから、はかりたい種類を押してください。終わったら、その値にするかどうかを選べます。DPIの設定は変わりません。</p><div class="row" id="${p}trm" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:6px"><button type="button" data-m="aim" aria-pressed="${trMeth=='aim'}">的を狙ってはかる</button><button type="button" data-m="feel" aria-pressed="${trMeth=='feel'}">体感ではかる</button></div><p class="note" id="${p}trn"></p><div class="row" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:10px">${Object.entries(TRM).map(([k,m])=>`<button type="button" data-tr="${k}">${m.t}</button>`).join('')}</div>`:'')+chk('raw','マウス加速を使わない')+chk('inv','上下を反転')+chk('fs','全画面で遊ぶ（Ctrl+W対策）')+`<p class="note">${kbText()}</p>`
  +`<b>マウスのDPIをはかる</b><p class="note">DPIがわからないときに使います。身近な物をマウスの横に置き、その端から端までマウスを右へ動かします。DPIは振り向きのcmを正しく出すためのもので、わからなくても遊べます。</p><div class="row" style="grid-template-columns:repeat(2,minmax(0,1fr))">${MEASL.map(([t,cm],i)=>`<button type="button" data-cal="${i}"${i==3?` id="${p}cal"`:''}>${t}（${cm}cm）</button>`).join('')}</div><p class="note" id="${p}msg" role="status">振り向きの数値を変えると、感度が自動で決まります。</p><b>照準（レティクル）</b><div class="xhp"><div id="${p}xh"><i></i><i></i><i></i><i></i><i></i></div></div><div class="row" id="${p}xc" style="grid-template-columns:repeat(6,minmax(0,1fr))">${XCOL.map(([t,c])=>`<button type="button" data-v="${c}" aria-pressed="${S.xc==c}"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${c};border:1px solid #000;vertical-align:-2px"></span> ${t}</button>`).join('')}</div>`
  +[['xl','線の長さ',0,24,1],['xt','線の太さ',1,8,1],['xg','中心のすき間',0,24,1],['xa','濃さ',.2,1,.05]].map(([k,t,a,b,s])=>`<label class="s">${t}<input type="range" id="${p+k}" min="${a}" max="${b}" step="${s}" value="${S[k]}"><span class="n">${S[k]}</span></label>`).join('')+chk('xd','中心の点')+chk('xo','黒いふちどり')+chk('xdyn','弾の広がりに合わせて開く')+`<b>画面と音</b>`
  +[['afov','視野角（Apexと同じ数値）',70,110,1],['vol','効果音の音量',0,1,.05],['bgm','BGMの音量',0,1,.05]].map(([k,t,a,b,s])=>`<label class="s">${t}<input type="range" id="${p+k}" min="${a}" max="${b}" step="${s}" value="${S[k]}"><span class="n">${S[k]}</span></label>`).join('')+`<div class="row" id="${p}q">${['画質 軽い','画質 標準','画質 高い'].map((t,i)=>`<button type="button" data-v="${i}" aria-pressed="${S.q==i}">${t}</button>`).join('')}</div>`;
  const full=()=>$(p+'full').textContent=`360度で ${fmt(turnCm()*2,2)} cm　eDPI ${fmt(S.asens*S.dpi,0)}`;full();
  const on=(k,f)=>$(p+k).oninput=e=>{const v=parseFloat(e.target.value);if(!(v>0))return;f(v);if(k!='asens')$(p+'asens').value=fmt(S.asens,3);if(k!='turn')$(p+'turn').value=fmt(turnCm(),2);full();save()};
- on('asens',v=>S.asens=clamp(v,.01,100));on('dpi',v=>S.dpi=clamp(v,50,64000));on('turn',v=>S.asens=clamp(sensOf(v),.01,100));on('adsMul',v=>S.adsMul=clamp(v,.05,10));on('adsDmr',v=>S.adsDmr=clamp(v,.05,10));on('adsSr',v=>S.adsSr=clamp(v,.05,10));for(const b of el.querySelectorAll('[data-tr]'))b.onclick=()=>train(b.dataset.tr);
+ on('asens',v=>S.asens=clamp(v,.01,100));on('dpi',v=>S.dpi=clamp(v,50,64000));on('turn',v=>S.asens=clamp(sensOf(v),.01,100));on('adsMul',v=>S.adsMul=clamp(v,.05,10));on('adsDmr',v=>S.adsDmr=clamp(v,.05,10));on('adsSr',v=>S.adsSr=clamp(v,.05,10));$(p+'same').onclick=()=>{S.adsMul=S.adsDmr=S.adsSr=1;save();sets(el)};for(const b of el.querySelectorAll('[data-tr]'))b.onclick=()=>train(b.dataset.tr);if($(p+'trm')){const tn=()=>$(p+'trn').textContent=trMeth=='aim'?'的へ視点を振って撃ちます（10個を3ラウンド、2分ほど）。最初のひと振りが止まった位置、行き過ぎ、合わせ直しの回数から計算します。':'画面は動きません。「ここから」から「ここまで」まで動かすつもりで、体感でマウスを動かします（10回、1分ほど）。';tn();$(p+'trm').onclick=e=>{const b=e.target.closest('button');if(!b)return;trMeth=b.dataset.m;for(const x of $(p+'trm').children)x.setAttribute('aria-pressed',x==b);tn()}}
  for(const k of['asens','dpi','turn','adsMul','adsDmr','adsSr'])$(p+k).onchange=e=>e.target.value=k=='turn'?fmt(turnCm(),2):fmt(S[k],3);
  for(const k of['raw','inv','fs'])$(p+k).onchange=e=>{S[k]=e.target.checked;save()};
  const xp=()=>xhDraw($(p+'xh'),S.xdyn?S.xg+6:S.xg);xp();for(const k of['xd','xo','xdyn'])$(p+k).onchange=e=>{S[k]=e.target.checked;save();xp()};for(const k of['xl','xt','xg','xa'])$(p+k).oninput=e=>{S[k]=+e.target.value;e.target.nextElementSibling.textContent=S[k];$(p+'xh').style.opacity=S.xa;save();xp()};$(p+'xh').style.opacity=S.xa;$(p+'xc').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.xc=b.dataset.v;for(const x of $(p+'xc').children)x.setAttribute('aria-pressed',x==b);save();xp()};
