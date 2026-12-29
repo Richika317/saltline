@@ -26,7 +26,7 @@ function vmGun(){const g=GUNS[W_(me).id];vmG.geometry=g.geo;vmF.position.set(0,.
 const hookL=new T.Mesh(cyl(.02,1,6),new T.MeshBasicMaterial({color:0xf2b632}));hookL.visible=false;scene.add(hookL);
 
 /* ===== 入力 ===== */
-const K={},J={},dn=new Set(),tg={c:false,a:false};let locked=false,freeLook=false,ever=false,paused=true,fireD=false,fireP=false,adsD=false;
+const K={},J={},dn=new Set(),tg={c:false,a:false};let locked=false,freeLook=false,ever=false,paused=true,fireD=false,fireP=false,adsD=false,adsB=false;
 const view=$('view'),playing=()=>!!G&&!G.demo&&!G.over&&!paused;
 const acts=c=>ACT.filter(a=>S.b[a[0]].includes(c)).map(a=>a[0]);
 const press=c=>{const l=acts(c);if(!dn.has(c)){dn.add(c);for(const a of l)K[a]=J[a]=true}return l.length},release=c=>{dn.delete(c);for(const a of acts(c))K[a]=S.b[a].some(x=>dn.has(x))},tap=c=>{for(const a of acts(c))J[a]=true};
@@ -65,9 +65,12 @@ document.addEventListener('pointerlockchange',()=>{const l=!!document.pointerLoc
 const baseFov=()=>2*Math.atan(Math.tan(S.afov*Math.PI/360)*.75)*180/Math.PI;
 
 function playerStep(dt){const a=me;if(TR)trainStep(dt);common(a,dt);if(freeLook&&edge)a.yaw+=edge*2.2*dt;const d=W_(a).d,f=(K.fwd||J.fwd?1:0)-(K.back||J.back?1:0),r=(K.right||J.right?1:0)-(K.left||J.left?1:0),s=Math.sin(a.yaw),c=Math.cos(a.yaw);
- if(J.crouchT)tg.c=!tg.c;if(J.jump||J.sprint)tg.c=false;if(J.adsT)tg.a=!tg.a;fireD=!!K.fire;if(J.fire)fireP=true;adsD=!!K.ads||tg.a;const ads=adsD&&!a.zip&&!a.hol&&!a.gr&&!(a.rel>0);const sprint=K.sprint&&f>0&&!ads&&!fireD&&now-a.fireT>.2;a.ads=clamp(a.ads+(ads?1:-1)*dt/(d.scope?.3:.19),0,1);a.spr=damp(a.spr||0,sprint&&a.ground&&!a.slide?1:0,10,dt);
+ if(J.crouchT)tg.c=!tg.c;if(J.jump||J.sprint)tg.c=false;if(J.adsT)tg.a=!tg.a;fireD=!!K.fire;if(J.fire)fireP=true;
+ // ダッシュかリロードを押すと、覗き込みは解ける。もう一度覗くには、狙うキーを押し直す
+ if(J.sprint||J.reload){tg.a=false;adsB=true}if(J.ads||J.adsT||TR||!K.ads&&!tg.a)adsB=false;adsD=(!!K.ads||tg.a)&&!adsB;const ads=adsD&&!a.zip&&!a.hol&&!a.gr&&!(a.rel>0);const sprint=K.sprint&&f>0&&!ads&&!fireD&&now-a.fireT>.2;a.ads=clamp(a.ads+(ads?1:-1)*dt/(d.scope?.3:.19),0,1);a.spr=damp(a.spr||0,sprint&&a.ground&&!a.slide?1:0,10,dt);
  if(J.w1)swap(a,0);if(J.w2)swap(a,1);if(J.next)swap(a,a.hol?a.cur:1-a.cur);if(J.holster)holster(a);if(J.reload)reload(a);if(J.q)tactical(a);if(J.z)ultimate(a);
  // グレネード：Gで手に持つ → 左クリックを押している間は構える（軌道が出る） → 離すと投げる → 銃に戻る。もう一度Gか武器のキーでやめる
+ if((J.sprint||J.reload)&&(a.gr==1||a.gr==2)){a.gr=0;a.sw=.3;SND.click(2)}
  if(J.nade){if(a.gr==1||a.gr==2){a.gr=0;a.sw=.3;SND.click(2)}else if(!a.gr&&a.nades&&a.healT<=0&&!a.zip){a.gr=1;a.grT=now;a.rel=0;a.hol=false;SND.holster()}}
  if(a.gr==1&&K.fire&&now-a.grT>.2){a.gr=2;a.grT=now;SND.click()}else if(a.gr==2&&!K.fire&&now-a.grT>.12){throwNade(a,aimDir(a.yaw,a.pitch));a.gr=3;a.grT=now;V0.thr=1;SND.swing()}else if(a.gr==3&&now-a.grT>.4){a.gr=0;a.sw=.3;setGun(a)}
  if(a.gr&&a.healT>0)a.gr=0;
