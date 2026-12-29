@@ -22,7 +22,9 @@ const binds=apex=>Object.fromEntries(ACT.map(([k,,x,y])=>[k,[...(apex&&y||x)]]))
 const CODES={Space:'Space',Tab:'Tab',ShiftLeft:'左Shift',ShiftRight:'右Shift',ControlLeft:'左Ctrl',ControlRight:'右Ctrl',AltLeft:'左Alt',AltRight:'右Alt',Enter:'Enter',CapsLock:'CapsLock',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Mouse0:'左クリック',Mouse1:'ホイール押し',Mouse2:'右クリック',Mouse3:'マウス4',Mouse4:'マウス5',WheelUp:'ホイール上',WheelDown:'ホイール下',Backquote:'半角/全角',Minus:'-',Equal:'^',Comma:',',Period:'.',Slash:'/',Semicolon:';',Quote:':',BracketLeft:'@',BracketRight:'['};
 const codeName=c=>!c?'':CODES[c]||c.replace(/^Key|^Digit/,'').replace(/^Numpad/,'テンキー');
 const keyOf=k=>{const v=S.b[k].filter(Boolean);return v.length?codeName(v[0]):'未設定'};
-let S={cls:'hayate',w1:'ar',w2:'sg',size:'6',diff:'normal',asens:5,dpi:800,adsMul:1,adsDmr:1,adsSr:1,xc:'#ffffff',xl:9,xt:2,xg:4,xd:true,xo:true,xdyn:true,xa:1,raw:true,inv:false,fs:true,afov:90,vol:.6,bgm:.35,q:1,b:binds()};
+let S={cls:'hayate',w1:'ar',w2:'sg',size:'6',diff:'normal',asens:5,dpi:800,adsMul:1,adsDmr:1,adsSr:1,xc:'#ffffff',xl:9,xt:2,xg:4,xd:true,xo:true,xdyn:true,xa:1,zAr:0,zDmr:2,zSr:4,sk:'cross',sc:'#150a12',st:2,sd:false,sz:37,sv:1,dk:'dot',dc:'#ff3a1f',ds:1,raw:true,inv:false,fs:true,afov:90,vol:.6,bgm:.35,q:1,b:binds()};
+// 覗いたときのズーム（tan比）。プレイヤーは設定の倍率、0は銃ごとの標準。3倍以上はスコープの画面になる
+const ZF=d=>{const k=d.scope?S.zSr:d===WEAPONS.dmr?S.zDmr:S.zAr;return k>0?1/k:d.fov},SCO=d=>!!d.scope||ZF(d)<=.34;
 try{const o=JSON.parse(localStorage.getItem('saltline')||'{}');for(const k in S)if(k!='b'&&typeof o[k]===typeof S[k])S[k]=o[k];if(o.adsDmr==null&&typeof o.adsMul=='number')S.adsDmr=S.adsSr=o.adsMul;if(o.b)for(const k in S.b)if(Array.isArray(o.b[k]))S.b[k]=[0,1].map(i=>typeof o.b[k][i]=='string'?o.b[k][i]:'');
  // 旧版の設定を引き継ぐ
  if(o.b&&!o.b.holster&&Object.keys(o.b).some(k=>Array.isArray(o.b[k])&&o.b[k].includes('Digit3')))S.b.holster=['','']; // あとから増えた操作が、割り当て済みのキーと重ならないようにする
