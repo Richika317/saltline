@@ -25,6 +25,7 @@ a{color:var(--gr)}
 <div class="q" style="margin-bottom:20px"><button type="button" id="sb">この結果を保存</button><button type="button" id="kr" hidden>測定結果を読み込む</button></div>
 <p class="w" id="w" hidden>Apexの設定画面で選べるのは110までです。それより上は設定ファイルの書き換えが必要で、規約に触れるおそれがあるため、おすすめしません。</p>
 <section id="ls" hidden><h2>保存した結果</h2><p style="color:var(--mu)">このブラウザに残ります。閲覧データを消すと一緒に消えます。</p><table><thead><tr><th>元</th><th>変換先</th><th>感度</th></tr></thead><tbody id="lt"></tbody></table></section>
+<h2 id="sh"></h2><p id="sp" style="color:var(--mu)"></p><table id="stb"><thead><tr><th>スコープ</th><th>照準のすぐ近く</th><th>おすすめ</th></tr></thead><tbody id="sb2"></tbody></table>
 <h2>全タイトルの感度</h2><p style="color:var(--mu)">左で入れた感度を、それぞれのタイトルに直した値です。行の「選ぶ」で視野角を変えられます。</p><table><thead><tr><th>タイトル</th><th>振り向きの距離</th><th>おすすめ</th></tr></thead><tbody id="al"></tbody></table>
 <h2>合わせ方による違い</h2>
 <table><thead><tr><th>そろえるもの</th><th>感度</th></tr></thead><tbody id="tb"></tbody></table>
@@ -47,12 +48,22 @@ $('q').innerHTML=[90,100,104,110,120].map(v=>`<button type="button" data-v="${v}
 // 引き伸ばしの倍率。モニターは16:9。16:9より縦長の解像度を全画面に伸ばすと、横だけ k 倍に広がる（縦の視野角は変わらない）
 const kst=(w,h,st)=>st&&w>0&&h>0?Math.max(1,(16/9)/(w/h)):1;
 function conv(s,a,f1,b,f2,k=1){const A=G[a],B=G[b],t1=Math.tan(A.h(A.fix||f1)/2*D),t2=Math.tan(B.h(B.fix||f2)/2*D)/(b=='apex'?k:1),base=s*A.yaw/B.yaw;return{turn:base,flick:base*Math.atan(t2)/Math.atan(t1),near:base*t2/t1}}
+// スコープ感度。腰撃ちとの比を、angle=おすすめ（133%）と tan=照準のすぐ近く（0%）で出し、タイトルごとの数え方に直す
+function scope(g,f,k){const h=G[g].h(G[g].fix||f),T=a=>Math.tan(a/2*D)/k,q=(n,z,m,d,u='')=>({n,near:(T(z)/T(h)*m).toFixed(d)+u,rec:(Math.atan(T(z))/Math.atan(T(h))*m).toFixed(d)+u});
+ // Apexは値1.00のとき、はじめから tan の比で遅くなっている
+ if(g=='apex'){const c=1+(f-70)*.01375;return{t:'「倍率ごとのADS感度」をオンにして入れます。',r:[['1倍・アイアンサイト',60],['2倍',38.75],['3倍',26.6],['4倍',20.3],['6倍',14.05],['8倍',11],['10倍',9.2]].map(([n,b])=>q(n,b*c,T(h)/T(b*c),2))}}
+ if(g=='ow'){const v=a=>2*Math.atan(4/3*Math.tan(a/2*D))/D;return{t:'ヒーローごとの「ズーム時の相対エイム感度」に入れます。',r:[q('ウィドウメイカー・アナ',v(30),100,2,'%'),q('アッシュ',v(40),100,2,'%')]}}
+ if(g=='val')return{t:'スコープ感度の倍率は全武器共通で1つだけです。よく使う銃の値を入れます。',r:[['オペレーター（2.5倍）',2.5],['マーシャル・アウトロー（3.5倍）',3.5],['オペレーター（5倍）',5]].map(([n,z])=>q(n,wide(103/z),z,3))};
+ if(g=='cs')return{t:'「ズーム感度」（zoom_sensitivity_ratio）に入れます。AWPの1段目の値です。',r:[q('AWP・SSG 08',40,90/40,2)]};
+ if(g=='cod')return{t:'ADS感度の種類を「相対」にして、モニター距離係数を変えます。ADS感度の倍率は全部1.00のままです。',r:[{n:'モニター距離係数',near:'0.00',rec:'1.33'}]};
+ return null}
 function show(init){for(const [g,f]of[['g1','f1'],['g2','f2']]){const x=G[S[g]].fix;$(f).disabled=!!x;if(init||x||$(f)!==document.activeElement)$(f).value=x||S[f]}if(init){$('rw').value=S.rw;$('rh').value=S.rh;$('st').value=S.st;$('s').value=S.s;$('g1').value=S.g1;$('g2').value=S.g2}
  const A=G[S.g1],B=G[S.g2],F1=A.fix||S.f1,F2=B.fix||S.f2;for(const b of $('q').children){b.setAttribute('aria-pressed',+b.dataset.v==F2);b.disabled=!!B.fix}
  const ap=S.g2=='apex',nar=S.rw/S.rh<16/9-.01,k=ap?kst(S.rw,S.rh,S.st):1;$('rb').hidden=!ap;$('sl').hidden=!nar;for(const b of $('rq').children)b.setAttribute('aria-pressed',+b.dataset.w==S.rw&&+b.dataset.h==S.rh);
  const ok=(!ap||(S.rw>=640&&S.rh>=480))&&S.s>0&&F1>=50&&F1<=130&&F2>=50&&F2<=130,r=ok?conv(S.s,S.g1,S.f1,S.g2,S.f2,k):null,n=v=>v.toFixed(B.d);
  $('t1').textContent=`${B.n}（${B.v?'縦の':''}視野角 ${F2}）の感度は`;$('o').textContent=ok?n(r.flick)+(B.u||''):'—';$('t2').textContent=ok?'です':'数字を確かめてください';$('w').hidden=!(S.g2=='apex'&&F2>110);
  $('tb').innerHTML=ok?[['敵へ振る距離（おすすめ）','画面の端寄りの敵へ、同じ手の動きで届く',r.flick],['振り向きの距離','1周するのに動かす距離が同じ。視野角の影響なし',r.turn],['照準のすぐ近く','細かい合わせと追いエイムが同じ。振り向きは大きく変わる',r.near]].map(([a,b,v])=>`<tr><td>${a}<small>${b}</small></td><td>${n(v)}</td></tr>`).join(''):'';
+ {const c=ok?scope(S.g2,F2,k):null;$('sh').textContent=`${B.n}のスコープ感度`;$('stb').hidden=!c;$('sp').textContent=c?c.t:ok?'このタイトルのスコープ感度には、まだ対応していません。':'';$('sb2').innerHTML=c?c.r.map(x=>`<tr><td>${x.n}</td><td style="font-size:15px;font-weight:400">${x.near}</td><td>${x.rec}</td></tr>`).join(''):''}
  $('al').innerHTML=S.s>0&&F1>=50&&F1<=130?Object.entries(G).map(([g,x])=>{const f=g==S.g2&&F2>=50?F2:DEF[g],c=conv(S.s,S.g1,S.f1,g,f,g=='apex'?kst(S.rw,S.rh,S.st):1),z=v=>v.toFixed(x.d)+(x.u||'');return`<tr><td>${x.n}<small>${x.v?'縦の':''}視野角 ${f}${x.fix?'（固定）':''}</small><button type="button" class="x" style="margin:4px 0 0" data-g="${g}">選ぶ</button></td><td style="font-size:15px">${z(c.turn)}</td><td>${z(c.flick)}</td></tr>`}).join(''):'';
  $('sb').disabled=!ok;$('kr').hidden=!KR;$('ls').hidden=!S.list.length;$('lt').innerHTML=S.list.map((x,i)=>{const a=G[x.g1],b=G[x.g2];if(!a||!b)return'';return`<tr><td>${a.n}<small>視野角 ${+x.f1}、感度 ${+x.s}</small></td><td>${b.n}<small>視野角 ${+x.f2}${x.g2=='apex'&&x.rw?`、${+x.rw}×${+x.rh}${kst(+x.rw,+x.rh,+x.st)>1.005?'（引き伸ばし）':''}`:''}</small></td><td>${conv(+x.s,x.g1,+x.f1,x.g2,+x.f2,kst(+x.rw,+x.rh,+x.st)).flick.toFixed(b.d)} <button type="button" class="x" data-i="${i}">消す</button></td></tr>`}).reverse().join('');
  try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
