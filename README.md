@@ -1,6 +1,6 @@
 # ソルトライン
 
-桃色の塩湖に浮かぶ精製基地で、AIの隊と撃ち合うチームデスマッチFPSです。キーボードとマウスで遊びます。
+塩湖に浮かぶ古い精製基地で、AIの隊と撃ち合うチームデスマッチFPSです。キーボードとマウスで遊びます。
 
 ## 遊び方
 
@@ -24,7 +24,10 @@ npm run build
 | `src/shell.html` | 画面のHTMLとCSS |
 | `assets/audio/` | 効果音とBGM。ビルド時にHTMLへ入る |
 | `assets/model/` | 人の体と動き。ビルド時にHTMLへ入る |
-| `tools/make_model.mjs` | 人のモデルを原データから作り直すスクリプト（ふだんは不要） |
+| `assets/tex/`、`assets/props/` | 地面や壁の質感、空、小道具、人の絵。ビルド時にHTMLへ入る |
+| `tools/make_model.mjs` | 動きの骨と動きを原データから作るスクリプト（ふだんは不要） |
+| `tools/make_people.py`、`tools/make_lod.mjs` | 3人の体と絵を作るスクリプト。この順に続けて実行する（ふだんは不要） |
+| `tools/make_tex.py`、`tools/make_props.mjs` | 質感、空、小道具を作るスクリプト（ふだんは不要） |
 | `tools/make_audio.py` | 効果音を、ElevenLabsで生成した原音から作り直すスクリプト（ふだんは不要） |
 | `tools/make_bgm.py` | BGMを原曲から、つなぎ目のない繰り返し用に作り直すスクリプト（ふだんは不要） |
 | `src/1-world.js` | 武器とキャラの数値、キー設定、マップ、当たり判定、経路探索 |
@@ -56,7 +59,8 @@ python3 tests/keys_test.py       # 本物のCtrl+WとEsc（LinuxとXvfb、python
 
 - [three.js](https://threejs.org/) 0.160.0（MITライセンス）
 - 効果音：[elevenlabs.io](https://elevenlabs.io) で生成（無料プランなので非商用のみ、表記が必要）。BGM：CC0の素材。生成に使った文と入手先は [CREDITS.md](assets/audio/CREDITS.md)
-- 人の体と動き：Quaternius の Ultimate Modular Men / Women と Universal Animation Library（CC0）。詳しくは [CREDITS.md](assets/model/CREDITS.md)
+- 人の体：MakeHuman（CC0）。動き：Quaternius の Universal Animation Library（CC0）。詳しくは [CREDITS.md](assets/model/CREDITS.md)
+- 質感、空、小道具、狙撃銃の形：[Poly Haven](https://polyhaven.com)（CC0）。詳しくは [CREDITS.md](assets/tex/CREDITS.md)
 - 移動の数値：[Apex Movement Wiki](https://apexmovement.tech/)、[legendary-movement](https://github.com/sanford/legendary-movement)
 
 Apex LegendsおよびRespawn Entertainmentとは関係のない個人制作です。

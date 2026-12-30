@@ -1,13 +1,10 @@
 /* ===== 一人称の腕と手 ===== */
 // 手首を先に銃（弾倉、セル、グレネード）へ固定し、前腕は手首から逆算してつなぐ。ひじの曲がりを保ち、肩のほうを動かして長さを合わせる。
 // 手の座標：手首が原点、指先が -Z、手のひらが -Y、親指が +X。左手の形で作り、右手は左右を反転する。
-// 色は三人称の体に合わせる：[腕, 袖, 手]。ハヤテは素肌の腕に手袋、ミハリは素手、イワトは長袖に手袋
-const VARM={hayate:['#ba9c79','#1c6f86','#38353c'],mihari:['#cead86','#5b5434','#cead86'],iwato:['#4f535a','#3a3d44','#403b37']};
+// 形は、三人称の体（assets/model）から左腕の部分を切り出したもの。だから手袋も袖も、三人称と同じ絵と色になる
 const _h1=V(),_h2=V(),_h3=V(),_hm=new T.Matrix4(),D2R=Math.PI/180;
 // 指の先の向き F と手のひらの向き N から、手の回転を作る
 function handQ(F,N){const z=V(...F).normalize().negate(),y=V(...N).negate();y.addScaledVector(z,-y.dot(z)).normalize();const x=y.clone().cross(z);return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z))}
-// [付け根x, y, z, 骨3本の長さ, 太さ]：人差し指、中指、薬指、小指
-const FING=[[.029,.001,-.086,[.041,.025,.02],.0096],[.0098,.003,-.091,[.045,.028,.021],.0098],[-.0098,.001,-.087,[.041,.026,.02],.0094],[-.0275,-.003,-.079,[.033,.02,.018],.0084]],THB=[.026,-.009,-.026],THL=[.042,.033,.026],THR=[.0135,.0115,.0098];
 // 指の形。f は指ごとの [開き, 付け根, 中, 先]（度）、t は親指の骨3本の向き
 const HPOSE={
  grip:{f:[[-3,14,34,22],[0,58,82,42],[1,62,84,44],[3,64,84,44]],t:[[.3,-.62,-.72],[-.1,-.42,-.9],[-.15,-.1,-.98]]},
@@ -17,47 +14,44 @@ const HPOSE={
  fist:{f:[[-2,86,100,60],[0,88,102,60],[2,88,102,60],[4,88,100,60]],t:[[.45,-.72,-.53],[-.35,-.72,-.6],[-.72,-.45,-.53]]},
  cell:{f:[[-3,52,62,34],[0,54,64,36],[2,56,64,36],[4,58,64,36]],t:[[.4,-.6,-.7],[.05,-.75,-.66],[-.1,-.7,-.7]]},
  ball:{f:[[-9,42,44,26],[-2,42,46,28],[5,44,46,28],[12,46,46,28]],t:[[.6,-.6,-.52],[.35,-.85,-.38],[.05,-.96,-.25]]}};
-// 先の細い、両端の丸い骨。根元が原点で -Z へ伸びる
-function boneG(r0,r1,L,flat=.9){const p=[];for(let i=0;i<=5;i++){const t=-Math.PI/2+i/5*Math.PI/2;p.push(new T.Vector2(Math.max(.00001,Math.cos(t)*r0),Math.sin(t)*r0))}p.push(new T.Vector2(lerp(r0,r1,.5)*1.02,L*.5));for(let i=0;i<=5;i++){const t=i/5*Math.PI/2;p.push(new T.Vector2(Math.max(.00001,Math.cos(t)*r1),L+Math.sin(t)*r1))}return new T.LatheGeometry(p,14).rotateX(-Math.PI/2).scale(1,flat,1)}
-// 断面を前後につないだ、なめらかな胴。r=[z, 横の半分, 上, 下, xずれ]
-function palmG(r,n=20){const P=[],I=[];for(const [z,w,u,d,x=0]of r)for(let k=0;k<n;k++){const t=k/n*Math.PI*2,c=Math.cos(t),s=Math.sin(t),q=v=>Math.sign(v)*Math.pow(Math.abs(v),.8);P.push(x+q(c)*w,q(s)*(s>0?u:d),z)}
- for(let i=0;i<r.length-1;i++)for(let k=0;k<n;k++){const a=i*n+k,b=i*n+(k+1)%n;I.push(a,b,a+n,b,b+n,a+n)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(P.length/3*2),2));g.setIndex(I);g.computeVertexNormals();return g}
-// 前腕と上腕：手首からひじ、肩までを1本のなめらかな管にして毎コマ曲げる。[区間, 進み, 横の半径, 縦の半径, 色の種類]
-const ARMR={bare:[[0,0,.026,.0185,0],[0,.1,.0265,.021,0],[0,.24,.031,.027,0],[0,.45,.038,.035,0],[0,.68,.0425,.041,0],[0,.88,.041,.041,0],[1,.02,.041,.042,0],[1,.2,.044,.045,0],[1,.34,.047,.048,0],[1,.35,.052,.053,1],[1,.6,.054,.055,1],[1,1,.058,.058,1]],
- glove:[[0,0,.027,.0195,2],[0,.07,.03,.024,2],[0,.12,.033,.028,2],[0,.135,.0355,.0305,3],[0,.18,.0365,.032,3],[0,.195,.034,.03,2],[0,.23,.034,.031,2],[0,.235,.031,.028,0],[0,.45,.038,.035,0],[0,.68,.0425,.041,0],[0,.88,.041,.041,0],[1,.02,.041,.042,0],[1,.2,.044,.045,0],[1,.34,.047,.048,0],[1,.35,.052,.053,1],[1,.6,.054,.055,1],[1,1,.058,.058,1]],
- long:[[0,0,.027,.0195,2],[0,.07,.03,.024,2],[0,.11,.031,.026,2],[0,.115,.037,.033,1],[0,.13,.039,.035,1],[0,.2,.039,.036,1],[0,.21,.0375,.035,3],[0,.235,.0375,.035,3],[0,.245,.041,.038,0],[0,.45,.045,.043,0],[0,.68,.049,.048,0],[0,.88,.048,.048,0],[1,.02,.048,.05,0],[1,.2,.051,.053,0],[1,.6,.058,.058,0],[1,1,.062,.062,0]]};
-const handM=new T.MeshStandardMaterial({vertexColors:true,roughness:.72,metalness:.02,envMapIntensity:.55});
+// 左腕の形：役割ごとに1回だけ作る。両腕を広げた姿勢での骨の置き方（bind）と、三角形、骨の重み。
+// 骨の順：0=手のひら、1〜12=指（人差し指から小指へ、付け根から先へ）、13〜15=親指、16〜20=前腕（手首からひじ）、21〜23=上腕
+const ARMN=5,ARMU=3,ARMG={};
+function armGeo(cls){if(ARMG[cls])return ARMG[cls];const R=RIGS[cls],jp=n=>R.jp(boneI(n)),W=jp('hand_l'),E=jp('lowerarm_l'),U=jp('upperarm_l'),L1=W.distanceTo(E),L2=E.distanceTo(U),FN=['index','middle','ring','pinky'],UP=V(0,1,0);
+ const fr=(o,z,up=UP)=>{z=z.clone().normalize();const y=up.clone().addScaledVector(z,-up.dot(z)).normalize(),x=y.clone().cross(z);return new T.Matrix4().makeBasis(x,y,z).setPosition(o)};
+ const fwd=jp('middle_01_l').add(jp('ring_01_l')).multiplyScalar(.5).sub(W),HF=fr(W,fwd.clone().negate()),HI=HF.clone().invert(),B=[HF],J=[];   // 手の座標：指先が -Z
+ for(const f of FN){const q=[1,2,3].map(i=>jp(f+'_0'+i+'_l'));q.push(jp(f+'_04_leaf_l'));J.push({p:q[0].clone().applyMatrix4(HI),L:[0,1,2].map(i=>q[i].distanceTo(q[i+1]))});for(let i=0;i<3;i++)B.push(fr(q[i],q[i].clone().sub(q[i+1])))}
+ const th=[1,2,3].map(i=>jp('thumb_0'+i+'_l'));th.push(jp('thumb_04_leaf_l'));const tl=[0,1,2].map(i=>th[i].distanceTo(th[i+1])),tp=th[0].clone().applyMatrix4(HI),hq=new T.Quaternion().setFromRotationMatrix(HF);
+ for(let i=0;i<3;i++){const d=th[i+1].clone().sub(th[i]).applyQuaternion(hq.clone().invert()).normalize();B.push(new T.Matrix4().compose(th[i],hq.clone().multiply(new T.Quaternion().setFromUnitVectors(V(0,0,-1),d)),V(1,1,1)))}
+ const T1=[],ax=E.clone().sub(W),ax2=U.clone().sub(E);for(let k=0;k<ARMN;k++){const t=k/(ARMN-1);T1.push([0,t]);B.push(fr(W.clone().addScaledVector(ax,t),ax))}for(let k=1;k<=ARMU;k++){T1.push([1,k/ARMU]);B.push(fr(E.clone().addScaledVector(ax2,k/ARMU),ax2))}
+ // 骨の番号の対応
+ const mp={};mp[boneI('hand_l')]=0;FN.forEach((f,i)=>{for(let k=1;k<4;k++)mp[boneI(f+'_0'+k+'_l')]=1+i*3+k-1;mp[boneI(f+'_04_leaf_l')]=3+i*3});for(let k=1;k<4;k++)mp[boneI('thumb_0'+k+'_l')]=12+k;mp[boneI('thumb_04_leaf_l')]=15;const la=boneI('lowerarm_l'),ua=boneI('upperarm_l'),G=charGeo(0,cls)[0],P=G.attributes.position,N=G.attributes.normal,UV=G.attributes.uv,K=G.attributes.kd,SI=G.attributes.skinIndex,SW=G.attributes.skinWeight,ix=G.index.array;
+ const okV=v=>{let w=0;for(let j=0;j<4;j++){const b=SI.getComponent(v,j);if(b in mp||b==la||b==ua)w+=SW.getComponent(v,j)}return w>.55&&P.getX(v)<U.x+.03&&K.getX(v)!=11},m=new Map(),o={p:[],n:[],u:[],k:[],i:[],w:[],x:[],x2:[]};
+ const vert=v=>{let j=m.get(v);if(j!==undefined)return j;j=m.size;m.set(v,j);const pv=V().fromBufferAttribute(P,v),q={};o.p.push(pv.x,pv.y,pv.z);o.n.push(N.getX(v),N.getY(v),N.getZ(v));o.u.push(UV.getX(v),UV.getY(v));o.k.push(K.getX(v));
+  for(let j=0;j<4;j++){const b=SI.getComponent(v,j),w=SW.getComponent(v,j);if(w<=0)continue;if(b in mp){q[mp[b]]=(q[mp[b]]||0)+w;continue}
+   const s1=clamp(pv.clone().sub(W).dot(ax)/(L1*L1),0,1),s2=clamp(pv.clone().sub(E).dot(ax2)/(L2*L2),0,1),t=s2>0&&s1>.98?(ARMN-1)+s2*ARMU:s1*(ARMN-1),a=Math.min(t|0,ARMN+ARMU-2),f=t-a;q[16+a]=(q[16+a]||0)+w*(1-f);q[17+a]=(q[17+a]||0)+w*f}
+  const e=Object.entries(q).sort((a,b)=>b[1]-a[1]).slice(0,4),S=e.reduce((a,b)=>a+b[1],0)||1;for(let j=0;j<4;j++){o.i.push(e[j]?+e[j][0]:0);o.w.push(e[j]?e[j][1]/S:0)}return j};
+ for(let f=0;f<ix.length;f+=3){const a=ix[f],b=ix[f+1],c=ix[f+2];if(!okV(a)||!okV(b)||!okV(c))continue;const A=vert(a),B_=vert(b),C=vert(c);o.x.push(A,B_,C);if(K.getX(a)<10)o.x2.push(A,C,B_)}  // 右手は左右を反転するので、面の向きも逆にする。射出機は左腕だけ
+ const mk=x=>{const g=new T.BufferGeometry(),F=(a,n)=>new T.Float32BufferAttribute(a,n);g.setAttribute('position',F(o.p,3));g.setAttribute('normal',F(o.n,3));g.setAttribute('uv',F(o.u,2));g.setAttribute('kd',F(o.k,1));g.setAttribute('skinIndex',new T.Uint16BufferAttribute(o.i,4));g.setAttribute('skinWeight',F(o.w,4));g.setIndex(x);return g};
+ return ARMG[cls]={l:mk(o.x),r:mk(o.x2),inv:B.map(q=>q.clone().invert()),J,tl,tp,T1,L1,L2}}
 class FArm{
- constructor(par,side,cls){const [ca,cc,ch]=VARM[cls],glove=ch!=ca,ac='#'+new T.Color(CLASSES[cls].col).getHexString(),dk='#17161a',sk='#'+new T.Color(ch).multiplyScalar(.86).getHexString(),sx=this.sx=side;this.par=par;
-  this.root=new T.Group();this.h=new T.Group();par.add(this.root);this.root.add(this.h);const inn=new T.Group();inn.scale.x=sx;this.h.add(inn);
-  const o=newAcc();vgeo(o,palmG([[.014,.026,.0175,.0175],[0,.027,.0185,.0185],[-.022,.034,.018,.021,.001],[-.05,.0395,.0165,.02,.001],[-.074,.0395,.0145,.0165,.0005],[-.09,.0375,.0105,.012],[-.098,.032,.005,.006],[-.1,.0001,.0001,.0001]]),ch);
-  vgeo(o,new T.SphereGeometry(1,16,12).scale(.0165,.0135,.029),ch,mx(.021,-.011,-.036,0,-.35,0));vgeo(o,new T.SphereGeometry(1,16,12).scale(.013,.011,.031),ch,mx(-.024,-.0105,-.037));
-  if(glove){const pl=rbox(.066,.006,.026,.0028);vgeo(o,pl,dk,mx(.0005,.0155,-.07,-.09));vgeo(o,rbox(.05,.004,.006,.0015),ac,mx(.0005,.0178,-.052,-.05));vgeo(o,rbox(.046,.004,.03,.002),dk,mx(0,.0178,-.026))}
-  for(const [x,y,z,,r]of FING)vgeo(o,new T.SphereGeometry(r*1.12,12,9),glove?dk:ch,mx(x,y+.0015,z+.003));
-  const pm=new T.Mesh(bake(o),handM);inn.add(pm);
-  // 指：関節ごとに入れ子にする
-  this.fj=FING.map(([x,y,z,L,r])=>{let p=inn;return L.map((l,i)=>{const j=new T.Group();j.rotation.order='YXZ';i?j.position.set(0,0,-L[i-1]):j.position.set(x,y,z);p.add(j);const a=newAcc(),r0=r*(1-i*.08),r1=r*(1-(i+1)*.08);vgeo(a,boneG(r0,r1,l),ch);
-    if(glove){if(i<2)vgeo(a,rbox(r*1.35,.004,l*.5,.0018),dk,mx(0,r0*.82,-l*.52));vgeo(a,new T.TorusGeometry(r0*.97,.0007,4,14).scale(1,.92,1),sk,mx(0,0,-.002))}
-    else if(i==2)vgeo(a,rbox(r*1.15,.0024,.0105,.0011),'#e6c3a6',mx(0,r1*.82,-l*.95,-.12));
-    j.add(new T.Mesh(bake(a),handM));p=j;return j})});
-  this.tj=THL.map((l,i)=>{const j=new T.Group(),a=newAcc();vgeo(a,boneG(THR[i],THR[i+1]||THR[i]*.86,l,.95),ch);if(!glove&&i==2)vgeo(a,rbox(.0125,.0024,.012,.0011),'#e6c3a6',mx(0,.0078,-l*.92,-.12));if(glove&&i==1)vgeo(a,rbox(.014,.004,.018,.0018),dk,mx(0,.0092,-l*.5));j.add(new T.Mesh(bake(a),handM));inn.add(j);return j});
-  // 腕の管
-  const R=this.R=ARMR[!glove?'bare':cls=='iwato'?'long':'glove'],n=this.n=16,N=R.length*n,I=[],C=new Float32Array(N*3),k=new T.Color(),cols=[ca,cc,ch,ac];R.forEach((q,i)=>{k.set(cols[q[4]]);for(let v=0;v<n;v++)k.toArray(C,(i*n+v)*3)});
-  for(let i=0;i<R.length-1;i++)for(let v=0;v<n;v++){const a=i*n+v,b=i*n+(v+1)%n;I.push(a,a+n,b,b,a+n,b+n)}
-  const g=this.g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(N*3),3));g.setAttribute('color',new T.BufferAttribute(C,3));g.setIndex(I);this.arm=new T.Mesh(g,handM);this.arm.frustumCulled=false;this.root.add(this.arm);this.cur=null}
+ constructor(par,side,cls){const A=this.A=armGeo(cls),sx=this.sx=side;this.par=par;this.root=new T.Group();this.h=new T.Group();par.add(this.root);this.root.add(this.h);const inn=new T.Group();inn.scale.x=sx;this.h.add(inn);
+  this.fj=A.J.map(({p,L})=>{let q=inn;return L.map((l,i)=>{const j=new T.Group();j.rotation.order='YXZ';i?j.position.set(0,0,-L[i-1]):j.position.copy(p);q.add(j);q=j;return j})});this.tj=A.tl.map(()=>{const j=new T.Group();inn.add(j);return j});
+  this.ab=A.T1.map(()=>{const j=new T.Group();j.matrixAutoUpdate=false;this.root.add(j);return j});
+  const m=this.mesh=new T.SkinnedMesh(sx>0?A.l:A.r,bodyMat(0,cls,'v'));m.frustumCulled=false;m.bind(new T.Skeleton([inn,...this.fj.flat(),...this.tj,...this.ab],A.inv),IDM);this.root.add(m);this.cur=null}
  // 2つの形を k で混ぜる。trig は人差し指の引き
  fingers(A,B,k,trig=0){for(let i=0;i<4;i++){const a=A.f[i],b=B.f[i],m=q=>lerp(a[q],b[q],k)*D2R,j=this.fj[i],t=i?0:trig;j[0].rotation.set(-m(1)-t*.1,-m(0),0);j[1].rotation.x=-m(2)-t*.35;j[2].rotation.x=-m(3)-t*.2}
-  _h1.set(...THB);for(let i=0;i<3;i++){const j=this.tj[i];_h2.set(...A.t[i]).lerp(_h3.set(...B.t[i]),k).normalize();j.position.copy(_h1);j.quaternion.setFromUnitVectors(_h3.set(0,0,-1),_h2);_h1.addScaledVector(_h2,THL[i])}}
+  _h1.copy(this.A.tp);for(let i=0;i<3;i++){const j=this.tj[i];_h2.set(...A.t[i]).lerp(_h3.set(...B.t[i]),k).normalize();j.position.copy(_h1);j.quaternion.setFromUnitVectors(_h3.set(0,0,-1),_h2);_h1.addScaledVector(_h2,this.A.tl[i])}}
  // 手首の位置 W と向き Q（par の座標）、ひじと肩の目安（カメラの座標）
- set(W,Q,elbow,shoulder){this.h.position.copy(W);this.h.quaternion.copy(Q);_hm.compose(this.par.position,_q.setFromEuler(this.par.rotation),V(1,1,1)).invert();
+ set(W,Q,elbow,shoulder){const A=this.A;this.h.position.copy(W);this.h.quaternion.copy(Q);_hm.compose(this.par.position,_q.setFromEuler(this.par.rotation),V(1,1,1)).invert();
   const back=V(0,0,1).applyQuaternion(Q),d=V(...elbow).applyMatrix4(_hm).sub(W).normalize(),lim=.62;if(back.dot(d)<Math.cos(lim)){const an=Math.acos(clamp(back.dot(d),-1,1)),ax=back.clone().cross(d).normalize();d.copy(back).applyAxisAngle(ax,lerp(lim,an,.35))}
-  const E=W.clone().addScaledVector(d,.26),S=V(...shoulder).applyMatrix4(_hm).sub(E).normalize().multiplyScalar(.27).add(E),tg=S.clone().sub(W).normalize(),c1=[W,W.clone().addScaledVector(back,.085),E.clone().addScaledVector(tg,-.08),E],c2=[E,E.clone().addScaledVector(tg,.08),S.clone().lerp(E,.4),S];
-  const bz=(c,t,o)=>{const u=1-t;return o.set(0,0,0).addScaledVector(c[0],u*u*u).addScaledVector(c[1],3*u*u*t).addScaledVector(c[2],3*u*t*t).addScaledVector(c[3],t*t*t)},P=this.g.attributes.position,p=V(),p2=V(),t=V(),up=V(0,1,0).applyQuaternion(Q),x=V();
+  const E=W.clone().addScaledVector(d,A.L1),S=V(...shoulder).applyMatrix4(_hm).sub(E).normalize().multiplyScalar(A.L2).add(E),tg=S.clone().sub(W).normalize(),c1=[W,W.clone().addScaledVector(back,.085),E.clone().addScaledVector(tg,-.08),E],c2=[E,E.clone().addScaledVector(tg,.08),S.clone().lerp(E,.4),S];
+  const bz=(c,t,o)=>{const u=1-t;return o.set(0,0,0).addScaledVector(c[0],u*u*u).addScaledVector(c[1],3*u*u*t).addScaledVector(c[2],3*u*t*t).addScaledVector(c[3],t*t*t)},p=V(),p2=V(),t=V(),up=V(0,1,0).applyQuaternion(Q),x=V();
   // 断面の向きは手から順に引き継ぐ。前腕が手と一緒に回るので、手首だけがねじれることがない
-  this.R.forEach(([s,u,rx,ry],i)=>{const c=s?c2:c1;bz(c,u,p);bz(c,Math.min(1,u+.01),p2);t.copy(p2).sub(p);if(t.lengthSq()<1e-10){bz(c,u-.01,p2);t.copy(p).sub(p2)}t.normalize();up.addScaledVector(t,-up.dot(t)).normalize();x.copy(up).cross(t);for(let v=0;v<this.n;v++){const a=v/this.n*Math.PI*2,co=Math.cos(a)*rx,si=Math.sin(a)*ry;P.setXYZ(i*this.n+v,p.x+x.x*co+up.x*si,p.y+x.y*co+up.y*si,p.z+x.z*co+up.z*si)}});P.needsUpdate=true;this.g.computeVertexNormals()}
- free(){this.par.remove(this.root);this.root.traverse(m=>m.geometry&&m.geometry.dispose())}}
+  A.T1.forEach(([s,u],i)=>{const c=s?c2:c1;bz(c,u,p);bz(c,Math.min(1,u+.01),p2);t.copy(p2).sub(p);if(t.lengthSq()<1e-10){bz(c,u-.01,p2);t.copy(p).sub(p2)}t.normalize();up.addScaledVector(t,-up.dot(t)).normalize();x.copy(up).cross(t).multiplyScalar(this.sx);this.ab[i].matrix.makeBasis(x,up,t).setPosition(p);this.ab[i].matrixWorldNeedsUpdate=true})}
+ free(){this.par.remove(this.root);this.mesh.skeleton.dispose()}}
 // 銃ごとの握る所。g=銃把の前後、sup=[前への距離, 被筒の下の高さ]、mag=[持ち方, 前への距離, 高さ, 弾倉の前後の厚み]
-const HOLD={ar:{bolt:[-.043,.043,.1],g:-.046,sup:[.283,-.031],mag:['mag',.142,-.165,.06]},smg:{bolt:[-.041,.036,.1],g:-.044,sup:[.256,-.012],mag:['mag',.097,-.185,.048]},sg:{g:-.056,sup:[.385,-.082],mag:['under',.1,-.152,0]},dmr:{bolt:[-.042,.043,.13],g:-.046,sup:[.35,-.027],mag:['mag',.121,-.145,.056]},sr:{kind:'bolt',g:-.062,sup:[.45,-.029],mag:['under',.105,-.137,0]},br:{bolt:[-.043,.04,.06],g:-.046,sup:[.35,-.031],mag:['mag',.12,-.15,.06]},lmg:{bolt:[-.056,.044,.17],g:-.066,sup:[.35,-.06],mag:['under',.075,-.21,0]},db:{kind:'break',g:-.066,sup:[.2,-.047],mag:['mag',.1,.026,.05]},rv:{kind:'cyl',g:-.046,sup:[-.02,-.16],mag:['mag',.03,-.022,.055]},rg:{g:-.046,sup:[.33,-.063],mag:['under',.12,-.126,0]}};
+const HOLD={ar:{bolt:[-.043,.043,.1],g:-.046,sup:[.283,-.031],mag:['mag',.142,-.165,.06]},smg:{bolt:[-.041,.036,.1],g:-.044,sup:[.256,-.012],mag:['mag',.097,-.185,.048]},sg:{g:-.056,sup:[.385,-.082],mag:['under',.1,-.152,0]},dmr:{bolt:[-.042,.043,.13],g:-.046,sup:[.35,-.027],mag:['mag',.121,-.145,.056]},sr:{kind:'bolt',kb:[.05,.004,-.02],g:-.062,sup:[.33,-.055],mag:['under',.085,-.152,0]},br:{bolt:[-.043,.04,.06],g:-.046,sup:[.35,-.031],mag:['mag',.12,-.15,.06]},lmg:{bolt:[-.056,.044,.17],g:-.066,sup:[.35,-.06],mag:['under',.075,-.21,0]},db:{kind:'break',g:-.066,sup:[.2,-.047],mag:['mag',.1,.026,.05]},rv:{kind:'cyl',g:-.046,sup:[-.02,-.16],mag:['mag',.03,-.022,.055]},rg:{g:-.046,sup:[.33,-.063],mag:['under',.12,-.126,0]}};
 const QG=handQ([-.3,-.02,-.95],[-.95,0,.3]),QU=handQ([.8,.06,-.6],[-.08,1,0]),QM=handQ([.4,.3,-.87],[.93,-.05,.36]);
 const palmAt=(c,Q,l)=>c.clone().sub(V(...l).applyQuaternion(Q));
 

@@ -1,3 +1,4 @@
+// 注意：いまゲームで使うのは、このスクリプトの出力のうち「動きの骨と動き」だけ。人の体は、このあと make_people.py と make_lod.mjs で作り直して置き換える
 // assets/model/ の人型モデルと動きを、CC0の原データから作り直す（ふだんのビルドでは不要）。
 // 使い方： node tools/make_model.mjs UAL1_Standard.fbx <人のモデルのフォルダ>
 //   フォルダの中身： modular_men/*.glb と modular_women/*.glb

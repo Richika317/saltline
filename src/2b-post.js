@@ -21,13 +21,19 @@ float ao=clamp(1.-s/12.*1.7,0.,1.);gl_FragColor=vec4(mix(ao,1.,smoothstep(45.,90
  const BOX=`uniform sampler2D t;uniform vec2 px;varying vec2 vUv;void main(){gl_FragColor=vec4((texture2D(t,vUv+px*vec2(1.,1.))+texture2D(t,vUv+px*vec2(-1.,1.))+texture2D(t,vUv+px*vec2(1.,-1.))+texture2D(t,vUv+px*vec2(-1.,-1.))).rgb*.25,1.);}`;
  const mDown=mat(BOX,{t:U(null),px:U(v2())}),mUp=mat(BOX,{t:U(null),px:U(v2())},true);
  // 仕上げ：重ねる → 露出 → フィルム調の階調 → 彩度とコントラスト → 周辺を少し暗く
- const mFin=mat(HDR+`uniform sampler2D tA,tB;uniform vec2 pa;uniform float ex,aoK,bK,dbg;varying vec2 vUv;
-vec3 aces(vec3 x){x*=.6;return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);}
-void main(){vec3 c=texture2D(tS,vUv).rgb;float ao=(texture2D(tA,vUv).r*2.+texture2D(tA,vUv+pa*vec2(1.5,.5)).r+texture2D(tA,vUv+pa*vec2(-1.5,-.5)).r+texture2D(tA,vUv+pa*vec2(.5,-1.5)).r+texture2D(tA,vUv+pa*vec2(-.5,1.5)).r)/6.;
-if(dbg>.5){gl_FragColor=vec4(vec3(ao),1.);return;}c*=mix(1.,ao,aoK);vec4 v=texture2D(tV,vUv);c=c*(1.-min(v.a,1.))+v.rgb;c+=texture2D(tB,vUv).rgb*bK;c=aces(c*ex);
-float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.16);c=mix(c,c*c*(3.-2.*c),.3);c*=mix(vec3(.95,1.,1.06),vec3(1.05,1.,.95),smoothstep(0.,1.,l));
-vec2 q=vUv-.5;c*=1.-dot(q,q)*.42;c=clamp(c,0.,1.);c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));
-gl_FragColor=vec4(c+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.,1.);}`,{tS:U(null),tV:U(null),tA:U(null),tB:U(null),pa:U(v2()),ex:U(1),aoK:U(.85),bK:U(.11),dbg:U(0)});
+ const mFin=mat(HDR+`uniform sampler2D tA,tB;uniform vec2 pa;uniform float ex,aoK,bK,dbg,gt;varying vec2 vUv;
+vec3 aces(vec3 x){const mat3 A=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),B=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);x=A*x;x=(x*(x+.0245786)-.000090537)/(x*(.983729*x+.432951)+.238081);return clamp(B*x,0.,1.);}
+void main(){vec2 cc=vUv-.5;vec3 c=texture2D(tS,vUv).rgb;float ao=(texture2D(tA,vUv).r*2.+texture2D(tA,vUv+pa*vec2(1.5,.5)).r+texture2D(tA,vUv+pa*vec2(-1.5,-.5)).r+texture2D(tA,vUv+pa*vec2(.5,-1.5)).r+texture2D(tA,vUv+pa*vec2(-.5,1.5)).r)/6.;
+if(dbg>.5){gl_FragColor=vec4(vec3(ao),1.);return;}
+// 輪郭を少し立てる（まわりとの差を足す）
+vec2 px=pa*.5;vec3 nb=(texture2D(tS,vUv+vec2(px.x,0.)).rgb+texture2D(tS,vUv-vec2(px.x,0.)).rgb+texture2D(tS,vUv+vec2(0.,px.y)).rgb+texture2D(tS,vUv-vec2(0.,px.y)).rgb)*.25;vec3 dl=c-nb;c=max(c+clamp(dl*.55,-.12*(c+.05),.12*(c+.05)),0.);
+c*=mix(1.,ao,aoK);vec4 v=texture2D(tV,vUv);c=c*(1.-min(v.a,1.))+v.rgb;c+=texture2D(tB,vUv).rgb*bK;c=aces(c*ex*1.75);
+float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,.9);
+// 影は少し青緑、明るい所は少し暖かく。真っ黒はわずかに持ち上げる
+c+=mix(vec3(-.004,.006,.012),vec3(.014,.004,-.014),smoothstep(.05,.75,l))*(1.-l);c=mix(c,c*c*(3.-2.*c),.16);c=c*.985+.006;
+c*=1.-dot(cc,cc)*.62;c=clamp(c,0.,1.);c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));
+c+=(fract(sin(dot(gl_FragCoord.xy+gt,vec2(12.9898,78.233)))*43758.5453)-.5)*.018*(1.-l*.7);
+gl_FragColor=vec4(c+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.,1.);}`,{tS:U(null),tV:U(null),tA:U(null),tB:U(null),pa:U(v2()),ex:U(1),aoK:U(.85),bK:U(.11),dbg:U(0),gt:U(0)});
  let R=null;const none=new T.Scene(),kill=()=>{if(R){for(const t of[R.s,R.v,R.a,...R.b])t.dispose();R.s.depthTexture.dispose();R=null}};
  return{get on(){return!!R},kill,fin:mFin,
   size(w,h){kill();if(!S.q||!ren.capabilities.isWebGL2)return;const o={type:T.HalfFloatType,samples:4},rt=(x,y,p)=>new T.WebGLRenderTarget(Math.max(1,x|0),Math.max(1,y|0),p);
@@ -37,4 +43,4 @@ gl_FragColor=vec4(c+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.
    mPre.uniforms.tS.value=R.s.texture;mPre.uniforms.tV.value=R.v.texture;mPre.uniforms.px.value.set(1/R.w,1/R.h);run(mPre,R.b[0]);
    for(let i=1;i<5;i++){mDown.uniforms.t.value=R.b[i-1].texture;mDown.uniforms.px.value.set(1/R.b[i-1].width,1/R.b[i-1].height);run(mDown,R.b[i])}
    for(let i=4;i>0;i--){mUp.uniforms.t.value=R.b[i].texture;mUp.uniforms.px.value.set(.5/R.b[i].width,.5/R.b[i].height);run(mUp,R.b[i-1])}
-   const u=mFin.uniforms;u.tS.value=R.s.texture;u.tV.value=R.v.texture;u.tA.value=R.a.texture;u.tB.value=R.b[0].texture;u.pa.value.set(1/R.a.width,1/R.a.height);u.ex.value=ren.toneMappingExposure;run(mFin,null)}}})();
+   const u=mFin.uniforms;u.tS.value=R.s.texture;u.tV.value=R.v.texture;u.tA.value=R.a.texture;u.tB.value=R.b[0].texture;u.pa.value.set(1/R.a.width,1/R.a.height);u.ex.value=ren.toneMappingExposure;u.gt.value=(u.gt.value+7.13)%97;run(mFin,null)}}})();

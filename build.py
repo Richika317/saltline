@@ -17,7 +17,11 @@ sounds = ','.join(f'{p.stem}:"{b64encode(p.read_bytes()).decode()}"' for p in so
 assert sounds
 # 人のモデルも同じ理由でHTMLの中へ入れる
 model = '{meta:' + read('assets/model/body.json') + ',bin:"' + b64encode((root / 'assets/model/body.bin').read_bytes()).decode() + '"}'
-page = page.replace(CDN, f'<script>window.SALT_AUDIO={{{sounds}}};window.SALT_MODEL={model}</script>\n' + CDN)
+# 質感の絵と小道具のモデルも同じ
+b64 = lambda p: b64encode(p.read_bytes()).decode()
+tex = ','.join(f'"{p.stem}":"{b64(p)}"' for d in ('tex', 'props') for p in sorted((root / 'assets' / d).glob('*.webp')))
+props = '{meta:' + read('assets/props/props.json') + ',bin:"' + b64(root / 'assets/props/props.bin') + '"}'
+page = page.replace(CDN, f'<script>window.SALT_AUDIO={{{sounds}}};window.SALT_MODEL={model};window.SALT_TEX={{{tex}}};window.SALT_PROPS={props}</script>\n' + CDN)
 single = page.replace(CDN, '<script>' + read('node_modules/three/build/three.min.js') + '</script>')
 release = lambda t: '\n'.join(l for l in t.split('\n') if not l.startswith('window.SALT='))
 
