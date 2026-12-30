@@ -174,7 +174,7 @@ float n21(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(
 vec3 bumpN(vec3 N,float h){vec3 P=-vViewPosition,dx=dFdx(P),dy=dFdy(P);float hx=dFdx(h),hy=dFdy(h);vec3 r1=cross(dy,N),r2=cross(N,dx);float det=dot(dx,r1);return normalize(abs(det)*N-sign(det)*(hx*r1+hy*r2));}`;
 const detail=(m,vert,frag)=>{m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+vert[0]).replace('#include <begin_vertex>','#include <begin_vertex>\n'+vert[1]);
  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+GLSL_LIB+frag[0]).replace('#include <color_fragment>','#include <color_fragment>\n'+frag[1]).replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(dR,.04,1.);').replace('#include <metalnessmap_fragment>','float metalnessFactor=clamp(dM,0.,1.);')
-  .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+(frag[3]||'')+'normal=bumpN(normal,dH);').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+(frag[2]||'')+'totalEmissiveRadiance+=dE;');if(m.userData.uni)Object.assign(s.uniforms,m.userData.uni)}};
+  .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+(frag[3]||'')+'normal=bumpN(normal,dH);').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+(frag[2]||'')+'totalEmissiveRadiance+=dE;').replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directSpecular/=1.+reflectedLight.directSpecular*1.8;');if(m.userData.uni)Object.assign(s.uniforms,m.userData.uni)}};
 // 銃の材質。種類ごとに描き分ける：樹脂（梨地）、塗装（角の剥げ）、金属（ヘアライン）、握り（滑り止めの粒）、ガラス、発光、木目、絵つきの小銃モデル（10=小銃 11=照準鏡と布）。
 // 手あか、擦り傷、ほこりは、実写の金属の絵（metal_r、metal_d）を3方向から投影して乗せる
 const gunM=new T.MeshStandardMaterial({vertexColors:true,envMapIntensity:1.1,side:T.DoubleSide});
@@ -186,7 +186,7 @@ vec3 bw=pow(abs(nb),vec3(4.));bw/=bw.x+bw.y+bw.z;float cv=smoothstep(.4,.95,leng
 if(kind<9.5){vec3 s0=tri3(gS,p*4.3,bw),s1=tri3(gS,p.zxy*1.3+.37,bw),a0=tri3(gA,p*2.1+.13,bw);sm=(s0.g-.5)*.7+(s1.g-.5)*.6;float ch=n21(p.zy*210.)*.6+n21(p.zy*52.+p.x*40.)*.5;wear=cv*smoothstep(.38,.72,ch+sm*.8);
 if(kind<.5){float g=n21(p.zy*2600.)+n21(p.xy*2600.);dH+=g*.00005*near;dR=dR*.92+sm*.45;diffuseColor.rgb*=.75+a0.g*.5+sm*.4;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.7+.012,wear*.7);}
 else if(kind<1.5){float g=n21(p.zy*1900.)+n21(p.xy*1900.);dH+=g*.00003*near;dR=.55+sm*.75;dM=.12;float gr=n21(p.zy*34.)*.6+n21(p.xy*90.+p.z*70.)*.4,sc=smoothstep(.62,.9,n21(vec2(p.z*24.+p.y*60.,p.y*900.-p.z*260.)))*smoothstep(.55,.75,n21(p.zy*26.+9.));diffuseColor.rgb*=(.62+a0.g*.5+sm*.35)*(.8+.34*gr);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.8+.03,sc*.55*near);dR-=sc*.15;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.295,.29),wear*.85);dM=mix(dM,.95,wear*.85);dR=mix(dR,.34,wear*.6);}
-else if(kind<3.5){float st=n21(vec2(p.z*40.,p.y*1800.+p.x*1800.));dH+=st*.000012*near;dR=(kind<2.5?.42:.3)+sm*.5+(st-.5)*.08;dM=.92;diffuseColor.rgb*=1.1+a0.g*.7+sm*.6;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.41,.40),wear*(kind<2.5?.7:.25));}
+else if(kind<3.5){float st=mix(n21(vec2(p.z*40.,p.y*1800.+p.x*1800.)),.5,smoothstep(.2,.5,abs(nb.z)));dH+=st*.000012*near;dR=(kind<2.5?.42:.3)+sm*.5+(st-.5)*.08;dM=.92;diffuseColor.rgb*=1.1+a0.g*.7+sm*.6;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.41,.40),wear*(kind<2.5?.7:.25));}
 else if(kind<4.5){vec2 g=fract(vec2(p.z+p.y*.5,p.y)/.0036)-.5;float d=smoothstep(.4,.15,length(g))*near*step(.5,abs(nb.x));dH+=d*.0005;dR=.86+sm*.2;diffuseColor.rgb*=.95+.3*d+a0.g*.3;}
 else if(kind<5.5){dE=diffuseColor.rgb*2.6;dR=.4;dM=0.;}
 else if(kind<6.5){dR=.04;dM=1.;diffuseColor.rgb=vec3(.03,.05,.07);}
@@ -219,6 +219,7 @@ else if(kind<11.5){float w=sin((p.x+p.z)*900.)*sin(p.y*900.);col=K*(.92+.1*w*nea
 else if(kind<14.5){col=K;dE=K*2.6;dR=.4;}
 else{col=K;dR=.34;dM=.95;}
 if(kind>.5&&kind<2.5||kind>7.5&&kind<14.){float hi=smoothstep(.5,.0,p.y),fd=n21(vec2(p.x+p.z,p.y)*70.)*.5+n21(vec2(p.x-p.z,p.y)*160.)*.5;col*=.86+.26*dirt;col=mix(col,vec3(.36,.32,.27),clamp((hi*.75+.1)*smoothstep(.25,.95,dirt*.5+fd*.5+hi*.25),0.,.6));}
+if(kind>.5&&kind<1.5||kind>11.5&&kind<12.5||kind>7.5&&kind<8.5){float nf=smoothstep(.012,.002,fw);vec2 w=vec2(n21(p.xy*19.+p.z*11.),n21(p.yz*17.+p.x*13.));float fo=n21(vec2(p.y*34.+w.x*3.,(p.x+p.z)*15.+w.y*4.))*.65+n21(vec2(p.y*21.-w.y*4.,(p.x-p.z)*46.+w.x*3.))*.35;dH+=fo*(kind>7.5&&kind<8.5?.0014:.0046)*nf;col*=mix(1.,.78+.42*fo,nf*.6);}
 diffuseColor.rgb=col;`;
 const BODYM={},BODYT={},bodyTx=(k,srgb)=>BODYT[k]||(BODYT[k]=TX(k,srgb,false));   // tag='v' は一人称の腕用（絵は共通）
 const bodyMat=(team,cls,tag='')=>BODYM[team+cls+tag]||(BODYM[team+cls+tag]=(()=>{const m=new T.MeshStandardMaterial({roughness:.7,metalness:0,envMapIntensity:.9,side:T.DoubleSide}),c=x=>new T.Color(x),TC=TEAMC(team),W=WEAR[cls],kc=[W.skin||'#ffffff',W.top[team],W.shoes,'#fff','#fff','#fff','#fff',W.glove,W.inner,W.vest,'#17181a',TC[0],W.pants[team],W.pouch||W.vest,'#'+c(CLASSES[cls].col).getHexString(),'#8d8f90'];

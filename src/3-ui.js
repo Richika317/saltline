@@ -42,7 +42,7 @@ function pivot(m,y,z,r){const c=Math.cos(r),s=Math.sin(r);m.rotation.set(r,0,0);
 const QB=handQ([-.3,.3,-.9],[-.9,-.35,.2]),QF=handQ([.2,.12,-1],[.25,-1,0]);
 // 銃を持つ手。左手は弾込めの表（RLK）の行き先を順にたどる：被筒、弾倉、レバー、画面の外、早込め器。行き先は動く部品に付いていく
 function vmHands(id,rp,z,K,RH,mt){const H=HOLD[id],D=WEAPONS[id],ss=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
- const gw=V(.052,-.106,-H.g+.093);if(RH>.001){const kp=V(...(H.kb||[.082,.02,.05])).add(V(0,0,V0.bz)),bw=palmAt(kp,QB,[0,-.03,-.075]);vmR.set(gw.lerp(bw,RH),QX.copy(QG).slerp(QB,RH),[lerp(.36,.3,z),-.5,.02],[.3,-.25,.3]);vmR.fingers(HPOSE.grip,HPOSE.mag,RH)}else{vmR.set(gw,QG,[lerp(.36,.3,z),-.5,.02],[.3,-.25,.3]);vmR.fingers(HPOSE.grip,HPOSE.grip,0,clamp(V0.kick,0,1))}
+ const gw=V(.052,-.106+(H.gy||0),-H.g+.093);if(RH>.001){const kp=V(...(H.kb||[.082,.02,.05])).add(V(0,0,V0.bz)),bw=palmAt(kp,QB,[0,-.03,-.075]);vmR.set(gw.lerp(bw,RH),QX.copy(QG).slerp(QB,RH),[lerp(.36,.3,z),-.5,.02],[.3,-.25,.3]);vmR.fingers(HPOSE.grip,HPOSE.mag,RH)}else{vmR.set(gw,QG,[lerp(.36,.3,z),-.5,.02],[.3,-.25,.3]);vmR.fingers(HPOSE.grip,HPOSE.grip,0,clamp(V0.kick,0,1))}
  // 弾倉
  vmMag.position.set(0,0,0);vmMag.rotation.set(0,0,0);vmMag.visible=!(rp&&K.hide&&rp>K.hide[0]&&rp<K.hide[1]);vmLoad.visible=false;const cy=D.cyl;let roll=0;if(cy!=null)roll=V0.cylA||0;
  if(rp){const m=kf(K.mag,rp);if(K.open){const o=kf(K.open,rp)[0];pivot(vmMag,-.02,-.1,o);vmMag.position.add(V(m[0],m[1],m[2]).applyEuler(vmMag.rotation))}else{vmMag.rotation.set(m[3],0,m[4]+roll);vmMag.position.set(m[0],m[1],m[2]);if(cy!=null)vmMag.position.add(V(cy*Math.sin(m[4]+roll),cy-cy*Math.cos(m[4]+roll),0))}
