@@ -9,10 +9,10 @@ h1{font-size:30px;line-height:1.3;margin:0 0 8px;font-weight:700}h2{font-size:17
 .f{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px 18px;margin:22px 0}
 label{display:block;font-size:13px;color:var(--mu)}input,select{display:block;width:100%;margin-top:4px;padding:9px 10px;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--ln);border-radius:4px}
 button{font:inherit;font-weight:700;padding:11px 22px;border-radius:4px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}button:hover{background:#dfe3dd}button.p{background:var(--ink);color:#fff}button.p:hover{background:#38433e}
-:focus-visible{outline:3px solid var(--gr);outline-offset:2px}.b{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+:focus-visible{outline:3px solid var(--gr);outline-offset:2px}.lk{display:inline-block;padding:11px 22px;border:1px solid var(--ink);border-radius:4px;color:var(--ink);font-weight:700;text-decoration:none}.lk:hover{background:#dfe3dd}.b{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
 ol{padding-left:1.4em;margin:0 0 12px}li{margin:4px 0}
 .w{border-left:4px solid var(--ac);padding:8px 14px;background:#f8e9e1;margin:16px 0}
-.big{font-size:76px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;color:var(--gr)}.rv{background:var(--gr);color:#fff;text-align:center;padding:38px 20px 30px;margin-bottom:24px;border-radius:6px}.rv p{margin:0 auto;font-size:22px;font-weight:700}.rv .big{font-size:clamp(88px,20vw,150px);color:#fff}.rv .ty{margin-top:14px;font-size:18px}.rv .sm{font-size:14px;font-weight:400}.rg{font-size:18px;font-variant-numeric:tabular-nums}
+.x{padding:3px 12px;font-weight:400;font-size:13px}.big{font-size:76px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;color:var(--gr)}.rv{background:var(--gr);color:#fff;text-align:center;padding:38px 20px 30px;margin-bottom:24px;border-radius:6px}.rv p{margin:0 auto;font-size:22px;font-weight:700}.rv .big{font-size:clamp(88px,20vw,150px);color:#fff}.rv .ty{margin-top:14px;font-size:18px}.rv .sm{font-size:14px;font-weight:400}.ob{font-size:30px;color:var(--gr);font-variant-numeric:tabular-nums}.rg{font-size:18px;font-variant-numeric:tabular-nums}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--ln)}th{font-size:13px;color:var(--mu);font-weight:400}
 .tw{overflow-x:auto}svg{display:block;width:100%;height:auto}svg text{font-size:13px;fill:var(--mu)}
 #st{position:fixed;inset:0;background:#59625f;cursor:none}#cv{display:block;width:100%;height:100%}
@@ -31,7 +31,8 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,t
 <label>重視するもの<select id="w"><option value="0.5">両方</option><option value="0.75">振り向いて当てる</option><option value="0.25">追い続ける</option></select></label>
 <label>長さ<select id="len"><option value="2">ふつう（約7分）</option><option value="3">しっかり（約10分）</option></select></label>
 </div>
-<div class="b"><button class="p" id="go">測定を始める</button><button id="pr">ためし撃ち（いまの感度）</button><button id="sr" hidden>前の結果を見る</button></div>
+<div class="b"><button class="p" id="go">測定を始める</button><button id="pr">ためし撃ち（いまの感度）</button><button id="sr" hidden>前の結果を見る</button><a class="lk" href="shiya.html">視野角の変換だけ使う</a></div>
+<section id="sv" hidden><h2>保存した結果</h2><p class="mu">このブラウザに自動で残ります。閲覧データを消すと一緒に消えます。</p><div class="tw"><table><thead><tr><th>日時</th><th>Apex</th><th>オーバーウォッチ</th><th>DPI</th><th></th></tr></thead><tbody id="svt"></tbody></table></div></section>
 <h2>はかり方</h2>
 <ol><li>的が出たら、いつもの速さで振って左クリックで撃ちます。ゆっくり正確に合わせようとしないでください。</li><li>次に、動く的へ照準を重ね続けます。クリックはいりません。</li><li>これを感度を変えて繰り返します。区切りごとに休めます。Escで中断できます。</li></ol>
 <p>1回だけだと誤差が大きく出ます。別の日や時間に3回はかると、結果が合算されて範囲が狭くなります。</p>
@@ -42,13 +43,16 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,t
 'use strict';
 const $=i=>document.getElementById(i),D=Math.PI/180,YAW=.022,KEY='kando1',MUL=[.75,.866,1,1.155,1.333],WARM=4;
 const cl=(v,a,b)=>Math.min(b,Math.max(a,v)),mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
-let S={dpi:800,sens:1,fov:90,w:.5,len:2,hist:[]};
+let S={dpi:800,sens:1,fov:90,w:.5,len:2,hist:[],res:[],owf:103};
 try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const cm360=s=>360/(YAW*s*S.dpi)*2.54,shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 /* ---------- 入力欄 ---------- */
 const NUM={dpi:[100,32000],sens:[.1,20],fov:[70,110],w:[0,1],len:[1,5]};
-function fill(){for(const k in NUM)$(k).value=S[k];$('sr').hidden=!S.hist.length}
+function fill(){for(const k in NUM)$(k).value=S[k];$('sr').hidden=!S.hist.length;$('sv').hidden=!S.res.length;
+ $('svt').innerHTML=S.res.map((r,i)=>`<tr><td>${new Date(r.t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</td><td><b>${(+r.rec).toFixed(2)}</b>（${(+r.lo).toFixed(2)}〜${(+r.hi).toFixed(2)}）</td><td><b>${ow(+r.rec,+r.fov,S.owf).flick.toFixed(2)}</b></td><td>${+r.dpi}</td><td><button class="x" data-i="${i}">消す</button></td></tr>`).reverse().join('')}
+// オーバーウォッチの感度。turn=振り向きの距離が同じ、flick=視野角の違いも足した値（shiya.html と同じ計算）
+function ow(s,f1,f2){const h1=70*(1+(f1-70)*.01375),h2=2*Math.atan(.75*Math.tan(f2/2*D))/D,b=s*.022/.0066;return{turn:b,flick:b*h2/h1}}
 for(const k in NUM)$(k).addEventListener('change',e=>{const v=parseFloat(e.target.value);if(isFinite(v))S[k]=cl(v,...NUM[k]);save();fill()});
 let framed=false;try{framed=top!==self}catch(e){framed=true}$('fr').hidden=!framed;
 /* ---------- 的の並び ---------- */
@@ -115,13 +119,14 @@ function analyze(H,w,x0){const B=[];H.forEach((h,s)=>h.b.forEach((b,i)=>B.push({
  const est=q=>{if(q.length<150)return null;const m=mean(q),v=mean(q.map(z=>(z-m)**2))+.05**2+(300-q.length)/300*.1;return[m,v]};
  const e1=est(ms),e2=est(hs);let p=1/.3**2,m=0;for(const e of[e1,e2])if(e){p+=1/e[1];m+=e[0]/e[1]}
  return{x:m/p,sd:Math.max(.025,Math.sqrt(1/p)),mid:e1,hit:e2,a,B}}
-function finish(){const h={t:Date.now(),dpi:S.dpi,sens:R.base,b:R.out};S.hist.push(h);if(S.hist.length>12)S.hist.shift();save();const acl=R.acl;quit();show(acl)}
+function finish(){const h={t:Date.now(),dpi:S.dpi,sens:R.base,b:R.out};S.hist.push(h);if(S.hist.length>12)S.hist.shift();save();const acl=R.acl;quit();show(acl,true)}
 /* ---------- 結果 ---------- */
 // 1倍〜10倍：画面の端寄りへ振る距離を腰撃ちとそろえる倍率（133%）
 const OPT=[['1倍・アイアンサイト',60],['2倍',38.75],['3倍',26.6],['4倍',20.3],['6倍',14.05],['8倍',11],['10倍',9.2]];
-function show(acl){const x0=Math.log(S.sens*S.dpi),r=analyze(S.hist,S.w,x0),q=x=>Math.exp(x+x0)/S.dpi,rec=q(r.x),lo=q(r.x-1.28*r.sd),hi=q(r.x+1.28*r.sd),keep=S.sens>=lo&&S.sens<=hi,last=S.hist[S.hist.length-1],n=S.hist.length;
+function show(acl,keepIt){const x0=Math.log(S.sens*S.dpi),r=analyze(S.hist,S.w,x0),q=x=>Math.exp(x+x0)/S.dpi,rec=q(r.x),lo=q(r.x-1.28*r.sd),hi=q(r.x+1.28*r.sd),keep=S.sens>=lo&&S.sens<=hi,last=S.hist[S.hist.length-1],n=S.hist.length;
  const all=S.hist.flatMap(h=>h.b).flatMap(b=>b.f),near=S.hist.flatMap(h=>h.b.filter(b=>b.m==1).flatMap(b=>b.f)).filter(f=>f[1]),ov=near.filter(f=>f[1]>1.05).length/near.length,un=near.filter(f=>f[1]<.85).length/near.length,wd=(hi/lo-1)*50;
  const dis=r.mid&&r.hit&&Math.abs(r.mid[0]-r.hit[0])>.25;
+ if(keepIt){S.res.push({t:Date.now(),rec,lo,hi,dpi:S.dpi,fov:S.fov,n});if(S.res.length>30)S.res.shift();save()}
  const ty=ov>un+.12?['行き過ぎ型','いまの感度では、最初のひと振りが的を通り過ぎやすい傾向があります。']:un>ov+.12?['手前で止まる型','いまの感度では、最初のひと振りが的の手前で止まりやすい傾向があります。']:['ちょうど型','いまの感度では、行き過ぎと手前がほぼ半々です。振りの大きさは合っています。'];
  $('menu').hidden=true;$('res').hidden=false;scrollTo(0,0);
  $('res').innerHTML=`<div class="rv"><p>あなたのマウス感度は</p><div class="big" id="num">${rec.toFixed(2)}</div><p>です</p><p class="ty">${ty[0]}</p><p class="sm">DPI ${S.dpi}　${n}回分の測定</p></div>
@@ -129,20 +134,22 @@ function show(acl){const x0=Math.log(S.sens*S.dpi),r=analyze(S.hist,S.w,x0),q=x=
  <p>${keep?`いまの ${S.sens} は範囲の中です。<b>変えなくて大丈夫です。</b>`:`いまの ${S.sens} は範囲の外です。${rec.toFixed(2)} を1〜2週間試してください。`}</p>
  <p>${n<3?`まだ${n}回なので、誤差は前後${wd.toFixed(0)}%ほどあります。別の時間にあと${3-n}回はかると狭くなります。`:`${n}回分なので、前後${wd.toFixed(0)}%ほどまで絞れています。`}${dis?'　「成績」と「振りの正確さ」の答えが離れています。もう一度はかってから決めてください。':''}</p>
  ${acl?'<p class="w">マウスの加速を切れない状態ではかりました。Windowsの「ポインターの精度を高める」を切って、はかり直してください。</p>':''}
+ <h2>オーバーウォッチで使うとき</h2><p>オーバーウォッチの感度に <b class="ob" id="owv"></b> を入れてください（DPIは ${S.dpi} のまま）。</p><label style="max-width:220px">オーバーウォッチの視野角<input id="owf" type="number" min="80" max="103" step="1" value="${S.owf}"></label><p class="mu" id="owt" style="margin-top:10px"></p>
  <h2>感度ごとの成績</h2>${chart(r,x0,rec,lo,hi)}<p class="mu">上にあるほど、速く当てられて、ずれずに追えています。点は1区切りごとの成績です。</p>
  <h2>内訳</h2><div class="tw"><table><tr><td>成績がいちばん良い感度</td><td>${r.mid?q(r.mid[0]).toFixed(2):'差が小さく、決められません'}</td></tr><tr><td>ひと振りがちょうど届く感度</td><td>${r.hit?q(r.hit[0]).toFixed(2):'差が小さく、決められません'}</td></tr><tr><td>いまの感度で、行き過ぎた割合</td><td>${(ov*100).toFixed(0)}%</td></tr><tr><td>いまの感度で、手前で止まった割合</td><td>${(un*100).toFixed(0)}%</td></tr><tr><td>的1つにかかった時間（全体の平均）</td><td>${mean(all.map(f=>f[0])).toFixed(2)}秒</td></tr></table></div>
  <h2>Apexのスコープ感度（視野角 ${S.fov}）</h2><p>腰撃ちに ${rec.toFixed(2)} を入れたうえで、倍率ごとの感度に入れる値です。</p><div class="tw"><table><tr><th>スコープ</th><th>値</th></tr>${OPT.map(([t,b])=>{const k=1+(S.fov-70)*.01375,f=70*k;return`<tr><td>${t}</td><td>${(b/70*Math.tan(f/2*D)/Math.tan(b*k/2*D)).toFixed(2)}</td></tr>`}).join('')}</table></div>
- <div class="b"><button class="p" id="ag">もう一度はかる</button><button id="cp">結果をコピー</button><button id="bk">戻る</button><button id="dl">最後の1回を消す</button></div>
+ <div class="b"><button class="p" id="ag">もう一度はかる</button><button id="cp">結果をコピー</button><a class="lk" href="shiya.html?s=${rec.toFixed(2)}&f=${S.fov}">別の視野角に変換する</a><button id="bk">戻る</button><button id="dl">最後の1回を消す</button></div>
  <h2>計算のしかた</h2><p class="mu">成績の山と、最初のひと振りが距離の95%で止まる感度を別々に求め、確かなほうを重く見て合わせています。的の並びは毎回同じ組で、疲れや慣れの影響も差し引いています。データが少ないときは、いまの感度に近い答えになります。範囲は約8割の確率で入る目安です。</p>`;
- reveal(rec);$('ag').onclick=()=>{$('res').hidden=true;$('menu').hidden=false;fill();begin('test')};$('bk').onclick=()=>{$('res').hidden=true;$('menu').hidden=false;fill()};
- $('dl').onclick=()=>{S.hist.pop();save();if(S.hist.length)show();else $('bk').click()};
- const tx=`感度測定（${n}回分）\nDPI ${S.dpi} / いまの感度 ${S.sens} / 視野角 ${S.fov}\nおすすめ ${rec.toFixed(2)}（${lo.toFixed(2)}〜${hi.toFixed(2)}）\n成績の山 ${r.mid?q(r.mid[0]).toFixed(2):'不明'} / 振りが届く ${r.hit?q(r.hit[0]).toFixed(2):'不明'}\n行き過ぎ ${(ov*100).toFixed(0)}% / 手前 ${(un*100).toFixed(0)}%`;
+ reveal(rec);const owd=()=>{const o=ow(rec,S.fov,S.owf);$('owv').textContent=o.flick.toFixed(2);$('owt').textContent=`視野角の違いも合わせた値です。振り向きの距離だけをそろえるなら ${o.turn.toFixed(2)} です。`};owd();$('owf').oninput=e=>{const v=parseFloat(e.target.value);if(v>=80&&v<=103){S.owf=v;save();owd()}};$('ag').onclick=()=>{$('res').hidden=true;$('menu').hidden=false;fill();begin('test')};$('bk').onclick=()=>{$('res').hidden=true;$('menu').hidden=false;fill()};
+ $('dl').onclick=()=>{S.hist.pop();S.res.pop();save();if(S.hist.length)show();else $('bk').click()};
+ const tx=`感度測定（${n}回分）\nDPI ${S.dpi} / いまの感度 ${S.sens} / 視野角 ${S.fov}\nおすすめ ${rec.toFixed(2)}（${lo.toFixed(2)}〜${hi.toFixed(2)}）\nオーバーウォッチ ${ow(rec,S.fov,S.owf).flick.toFixed(2)}（視野角 ${S.owf}）\n成績の山 ${r.mid?q(r.mid[0]).toFixed(2):'不明'} / 振りが届く ${r.hit?q(r.hit[0]).toFixed(2):'不明'}\n行き過ぎ ${(ov*100).toFixed(0)}% / 手前 ${(un*100).toFixed(0)}%`;
  $('cp').onclick=async e=>{let ok=false;try{await navigator.clipboard.writeText(tx);ok=true}catch(_){const a=document.createElement('textarea');a.value=tx;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}e.target.textContent=ok?'コピーしました':'コピーできませんでした'};
  return{rec,lo,hi,r}}
 // 数字が揺れながら止まる。動きを減らす設定では、すぐ出す
 function reveal(v){const e=$('num');if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const t0=performance.now();const f=t=>{if(!e.isConnected)return;const u=cl((t-t0)/1300,0,1);e.textContent=(v*(1+Math.sin(t/45)*.35*(1-u)**2)).toFixed(2);if(u<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 function chart(r,x0,rec,lo,hi){const A=r.a,xs=A.X,ys=A.adj,x1=Math.min(...xs)-.06,x2=Math.max(...xs)+.06,fy=x=>A.b1*x+A.b2*x*x,cu=[...Array(41)].map((_,i)=>x1+(x2-x1)*i/40),al=[...ys,...cu.map(fy)],a=Math.min(...al),b=Math.max(...al),p=(b-a)*.12||.1,PX=x=>50+(x-x1)/(x2-x1)*690,PY=y=>20+(y-a+p)/(b-a+2*p)*230,g=s=>Math.log(s*S.dpi)-x0,L=cl(g(lo),x1,x2),H=cl(g(hi),x1,x2);
  return`<svg viewBox="0 0 760 300" role="img" aria-label="感度ごとの成績の点と曲線"><rect x="${PX(L)}" y="20" width="${Math.max(0,PX(H)-PX(L))}" height="230" fill="#1f6b57" opacity=".13"/><line x1="50" x2="740" y1="250" y2="250" stroke="#1d2421"/>${xs.map((x,i)=>`<circle cx="${PX(x)}" cy="${PY(ys[i])}" r="4.5" fill="#5d6862" opacity=".65"/>`).join('')}<polyline points="${cu.map(x=>PX(x).toFixed(1)+','+PY(fy(x)).toFixed(1)).join(' ')}" fill="none" stroke="#1f6b57" stroke-width="3"/>${MUL.map(m=>`<text x="${PX(Math.log(m))}" y="270" text-anchor="middle">${(S.sens*m).toFixed(2)}</text>`).join('')}<text x="395" y="294" text-anchor="middle">感度</text><text x="44" y="32" text-anchor="end">良い</text><text x="44" y="246" text-anchor="end">悪い</text></svg>`}
+$('svt').onclick=e=>{const b=e.target.closest('.x');if(b){S.res.splice(+b.dataset.i,1);save();fill()}};
 $('go').onclick=()=>begin('test');$('pr').onclick=()=>begin('free');$('sr').onclick=()=>show();fill();
 if(location.hash=='#test')window.K={T,S,show,analyze,blocks,first,begin,get R(){return R},get tg(){return tg},get yaw(){return yaw},get pit(){return pit},ang,live(v){live=v},draw,trk};
 </script></body></html>

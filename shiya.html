@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>視野角の感度変換</title>
+<style>
+:root{--pa:#eef0ec;--ink:#1d2421;--mu:#5d6862;--ln:#c5cbc5;--ac:#c8430f;--gr:#1f6b57}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--pa);color:var(--ink);font:15px/1.75 "Yu Gothic UI","Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:44px 20px 72px}h1{font-size:30px;line-height:1.3;margin:0 0 8px}h2{font-size:17px;margin:32px 0 8px}p{margin:0 0 12px;max-width:42em}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 36px;margin:20px 0}
+label{display:block;font-size:13px;color:var(--mu);margin-bottom:12px}input,select{display:block;width:100%;margin-top:4px;padding:9px 10px;font:inherit;font-size:17px;color:var(--ink);background:#fff;border:1px solid var(--ln);border-radius:4px}input:disabled{background:#e2e6e0}
+.wh{display:flex;align-items:center;gap:8px;font-size:17px;color:var(--ink)}.q{display:flex;gap:8px;flex-wrap:wrap}button{font:inherit;font-weight:700;padding:8px 16px;border-radius:4px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}button:hover{background:#dfe3dd}button[aria-pressed=true]{background:var(--ink);color:#fff}
+:focus-visible{outline:3px solid var(--gr);outline-offset:2px}
+.x{padding:2px 10px;font-weight:400;font-size:13px;margin-left:8px}button:disabled{opacity:.45;cursor:default}.rv{background:var(--gr);color:#fff;text-align:center;padding:30px 20px 26px;border-radius:6px;margin:8px 0 20px}.rv p{margin:0 auto;font-size:19px;font-weight:700}.big{font-size:clamp(80px,20vw,136px);line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}.rv .sm{font-size:14px;font-weight:400}
+.w{border-left:4px solid var(--ac);padding:8px 14px;background:#f8e9e1;margin:16px 0}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--ln);vertical-align:top}th{font-size:13px;color:var(--mu);font-weight:400}td:last-child{font-weight:700;font-size:18px;white-space:nowrap}small{color:var(--mu);font-size:13px;display:block}
+a{color:var(--gr)}
+</style></head><body><main>
+<h1>視野角の感度変換</h1>
+<p>測定で出た感度を入れると、別の視野角に合わせた感度になります。</p>
+<div class="two">
+<div><h2>測定したとき</h2><label>出た感度<input id="s" type="number" min="0.01" max="100" step="0.01"></label><label>ゲーム<select id="g1"></select></label><label>視野角<input id="f1" type="number" min="50" max="130" step="1"></label></div>
+<div><h2>変換したい先</h2><label>視野角<input id="f2" type="number" min="50" max="130" step="1"></label><div class="q" id="q"></div><label style="margin-top:12px">ゲーム<select id="g2"></select></label>
+<div id="rb"><label>Apexの解像度<span class="wh"><input id="rw" type="number" min="640" max="7680" step="1" aria-label="解像度の横"><span>×</span><input id="rh" type="number" min="480" max="4320" step="1" aria-label="解像度の縦"></span></label><div class="q" id="rq"></div><label id="sl" style="margin-top:12px">画面への映り方<select id="st"><option value="1">画面いっぱいに引き伸ばす</option><option value="0">左右に黒い帯が出る</option></select></label></div></div>
+</div>
+<div class="rv" aria-live="polite"><p id="t1"></p><div class="big" id="o"></div><p id="t2"></p></div>
+<div class="q" style="margin-bottom:20px"><button type="button" id="sb">この結果を保存</button><button type="button" id="kr" hidden>測定結果を読み込む</button></div>
+<p class="w" id="w" hidden>Apexの設定画面で選べるのは110までです。それより上は設定ファイルの書き換えが必要で、規約に触れるおそれがあるため、おすすめしません。</p>
+<section id="ls" hidden><h2>保存した結果</h2><p style="color:var(--mu)">このブラウザに残ります。閲覧データを消すと一緒に消えます。</p><table><thead><tr><th>元</th><th>変換先</th><th>感度</th></tr></thead><tbody id="lt"></tbody></table></section>
+<h2>合わせ方による違い</h2>
+<table><thead><tr><th>そろえるもの</th><th>感度</th></tr></thead><tbody id="tb"></tbody></table>
+<h2>どれを使うか</h2>
+<p>迷ったら、上の大きい数字を使ってください。視野角が広いほど敵は小さく映り、同じ感度でも画面の動きが遅く見えます。その分を足した値です。</p>
+<p>振り向きの速さを変えたくない人は、「振り向きの距離」の値にしてください。</p>
+<p><a href="kando.html">感度をまだはかっていない人はこちら</a></p>
+<h2>解像度の影響</h2><p>1920×1080と1280×720のように縦横の比が同じなら、感度は変わりません。変わるのは、1440×1080などを画面いっぱいに引き伸ばすときです。敵が横に広がって、画面の横の動きが速く見えるので、その分だけ感度を下げます。</p><p style="color:var(--mu)">モニターは横長（16:9）として計算しています。縦の動きは引き伸ばしの影響を受けないので、横に合わせています。</p>
+</main><script>
+'use strict';
+const $=i=>document.getElementById(i),D=Math.PI/180;
+// yaw=感度1のとき1カウントで回る角度。h=設定の視野角から、4:3の横の視野角（度）を出す。fix=変えられないゲーム
+const wide=f=>2*Math.atan(.75*Math.tan(f/2*D))/D,G={apex:{n:'Apex Legends',yaw:.022,h:f=>70*(1+(f-70)*.01375),d:2},cod:{n:'Call of Duty',yaw:.0066,h:wide,max:120,d:2},ow:{n:'オーバーウォッチ 2',yaw:.0066,h:wide,max:103,d:2},val:{n:'VALORANT',yaw:.07,h:wide,fix:103,d:3},cs:{n:'CS2',yaw:.022,h:f=>f,fix:90,d:2}};
+let S={s:1,g1:'apex',f1:90,g2:'apex',f2:120,rw:1920,rh:1080,st:1,list:[]};let KR=null;try{KR=(JSON.parse(localStorage.getItem('kando1')||'{}').res||[]).slice(-1)[0]||null}catch(e){}
+const K='shiya1';if(KR){S.s=+(+KR.rec).toFixed(2);S.f1=+KR.fov}try{S={...S,...JSON.parse(localStorage.getItem(K)||'{}')}}catch(e){}
+const U=new URLSearchParams(location.search);if(U.has('s')&&+U.get('s')>0){S.s=+U.get('s');S.g1='apex';if(+U.get('f'))S.f1=+U.get('f')}
+for(const k of['g1','g2']){if(!G[S[k]])S[k]='apex';$(k).innerHTML=Object.entries(G).map(([v,g])=>`<option value="${v}">${g.n}</option>`).join('')}
+$('rq').innerHTML=[[1920,1080],[1728,1080],[1680,1050],[1440,1080],[1280,1024]].map(([w,h])=>`<button type="button" data-w="${w}" data-h="${h}">${w}×${h}</button>`).join('');
+$('q').innerHTML=[90,100,104,110,120].map(v=>`<button type="button" data-v="${v}">${v}</button>`).join('');
+// 引き伸ばしの倍率。モニターは16:9。16:9より縦長の解像度を全画面に伸ばすと、横だけ k 倍に広がる（縦の視野角は変わらない）
+const kst=(w,h,st)=>st&&w>0&&h>0?Math.max(1,(16/9)/(w/h)):1;
+function conv(s,a,f1,b,f2,k=1){const A=G[a],B=G[b],t1=Math.tan(A.h(A.fix||f1)/2*D),t2=Math.tan(B.h(B.fix||f2)/2*D)/(b=='apex'?k:1),base=s*A.yaw/B.yaw;return{turn:base,flick:base*Math.atan(t2)/Math.atan(t1),near:base*t2/t1}}
+function show(init){for(const [g,f]of[['g1','f1'],['g2','f2']]){const x=G[S[g]].fix;$(f).disabled=!!x;if(init||x||$(f)!==document.activeElement)$(f).value=x||S[f]}if(init){$('rw').value=S.rw;$('rh').value=S.rh;$('st').value=S.st;$('s').value=S.s;$('g1').value=S.g1;$('g2').value=S.g2}
+ const A=G[S.g1],B=G[S.g2],F1=A.fix||S.f1,F2=B.fix||S.f2;for(const b of $('q').children){b.setAttribute('aria-pressed',+b.dataset.v==F2);b.disabled=!!B.fix}
+ const ap=S.g2=='apex',nar=S.rw/S.rh<16/9-.01,k=ap?kst(S.rw,S.rh,S.st):1;$('rb').hidden=!ap;$('sl').hidden=!nar;for(const b of $('rq').children)b.setAttribute('aria-pressed',+b.dataset.w==S.rw&&+b.dataset.h==S.rh);
+ const ok=(!ap||(S.rw>=640&&S.rh>=480))&&S.s>0&&F1>=50&&F1<=130&&F2>=50&&F2<=130,r=ok?conv(S.s,S.g1,S.f1,S.g2,S.f2,k):null,n=v=>v.toFixed(B.d);
+ $('t1').textContent=`視野角 ${F2} の感度は`;$('o').textContent=ok?n(r.flick):'—';$('t2').textContent=ok?'です':'数字を確かめてください';$('w').hidden=!(S.g2=='apex'&&F2>110);
+ $('tb').innerHTML=ok?[['敵へ振る距離（おすすめ）','画面の端寄りの敵へ、同じ手の動きで届く',r.flick],['振り向きの距離','1周するのに動かす距離が同じ。視野角の影響なし',r.turn],['照準のすぐ近く','細かい合わせと追いエイムが同じ。振り向きは大きく変わる',r.near]].map(([a,b,v])=>`<tr><td>${a}<small>${b}</small></td><td>${n(v)}</td></tr>`).join(''):'';
+ $('sb').disabled=!ok;$('kr').hidden=!KR;$('ls').hidden=!S.list.length;$('lt').innerHTML=S.list.map((x,i)=>{const a=G[x.g1],b=G[x.g2];if(!a||!b)return'';return`<tr><td>${a.n}<small>視野角 ${+x.f1}、感度 ${+x.s}</small></td><td>${b.n}<small>視野角 ${+x.f2}${x.g2=='apex'&&x.rw?`、${+x.rw}×${+x.rh}${kst(+x.rw,+x.rh,+x.st)>1.005?'（引き伸ばし）':''}`:''}</small></td><td>${conv(+x.s,x.g1,+x.f1,x.g2,+x.f2,kst(+x.rw,+x.rh,+x.st)).flick.toFixed(b.d)} <button type="button" class="x" data-i="${i}">消す</button></td></tr>`}).reverse().join('');
+ try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+for(const k of['s','f1','f2','rw','rh'])$(k).oninput=e=>{S[k]=parseFloat(e.target.value)||0;show()};for(const k of['g1','g2'])$(k).onchange=e=>{S[k]=e.target.value;const m=G[S[k]].max,f=k=='g1'?'f1':'f2';if(m&&S[f]>m)S[f]=m;show(true)};
+$('sb').onclick=()=>{S.list.push({s:S.s,g1:S.g1,f1:G[S.g1].fix||S.f1,g2:S.g2,f2:G[S.g2].fix||S.f2,rw:S.rw,rh:S.rh,st:S.st});if(S.list.length>30)S.list.shift();show()};$('kr').onclick=()=>{S.s=+(+KR.rec).toFixed(2);S.f1=+KR.fov;S.g1='apex';show(true)};$('lt').onclick=e=>{const b=e.target.closest('.x');if(b){S.list.splice(+b.dataset.i,1);show()}};
+$('st').onchange=e=>{S.st=+e.target.value;show()};$('rq').onclick=e=>{const b=e.target.closest('button');if(b){S.rw=+b.dataset.w;S.rh=+b.dataset.h;show(true)}};
+$('q').onclick=e=>{const b=e.target.closest('button');if(b){S.f2=+b.dataset.v;show(true)}};show(true);
+</script></body></html>
