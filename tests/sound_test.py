@@ -16,7 +16,7 @@ with sync_playwright() as p:
     pg.click('#go');pg.wait_for_timeout(1300);print('match bgm',E("[SALT.bgm,SALT.bgmGain]"),"(battle .35)")
     # 全部の効果音を鳴らし、実際に再生された素材の数を数える
     print(E("""()=>{const P=SALT.SND,q={x:SALT.cam.position.x+3,y:SALT.cam.position.y,z:SALT.cam.position.z};let n=0;const o=AudioBufferSourceNode.prototype.start,used=new Set(),name=new Map(Object.entries(SALT.BUF).map(([k,v])=>[v,k]));AudioBufferSourceNode.prototype.start=function(...a){if(name.has(this.buffer))used.add(name.get(this.buffer));return o.apply(this,a)};
-      for(let i=0;i<60;i++){for(const w of['ar','smg','sg','dmr','sr']){P.shot(w,0);P.shot(w,q)}P.hit(0);P.hit(1);P.crack(0);P.kill();P.hurt();P.step(0,.1);P.step(0,.1,true);for(const k of[0,1,2])P.click(k);P.holster();P.slide(0);P.jump(0);P.land(0,9);P.swing();P.boom(q);P.zap(0);P.dome(q);P.pulse(q);P.pad(q);P.heal();P.ult();P.end(true);P.end(false)}
+      for(let i=0;i<60;i++){for(const w of Object.keys(SALT.W)){P.shot(w,0);P.shot(w,q)}P.cyc(0);P.charge(0);P.shell(0);P.whiz(q);P.wall(q);P.hit(0);P.hit(1);P.crack(0);P.kill();P.hurt();P.step(0,.1);P.step(0,.1,true);for(const k of[0,1,2])P.click(k);P.holster();P.slide(0);P.jump(0);P.land(0,9);P.swing();P.boom(q);P.zap(0);P.dome(q);P.pulse(q);P.pad(q);P.heal();P.ult();P.end(true);P.end(false)}
       AudioBufferSourceNode.prototype.start=o;const miss=Object.keys(SALT.BUF).filter(k=>!used.has(k)&&!k.startsWith('bgm'));return 'effects used '+used.size+' unused '+JSON.stringify(miss)}"""))
     pg.wait_for_timeout(2500);E("dispatchEvent(new Event('blur'))");pg.wait_for_timeout(1100);print('paused gain',round(E("SALT.bgmGain"),3),'(.14)')
     pg.fill('#psets-bgm','0.8');pg.wait_for_timeout(900);print('slider gain',round(E("SALT.bgmGain"),3),'(.32)')

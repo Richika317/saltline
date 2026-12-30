@@ -4,7 +4,7 @@
 
 ## 効果音：ElevenLabsで生成
 
-BGM以外の音（44本）は、[elevenlabs.io](https://elevenlabs.io) の効果音生成（Text to Sound Effects v3）で作りました。使ったのは持ち主のアカウントの**無料プラン**です。
+BGM以外の音（58本）は、[elevenlabs.io](https://elevenlabs.io) の効果音生成（Text to Sound Effects v3）で作りました。使ったのは持ち主のアカウントの**無料プラン**です。
 
 - 無料プランで作った音は、**商用には使えません**。非商用で公開するときは **elevenlabs.io で作ったと表記する**決まりです（[ElevenLabsの説明](https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform)）。表記はこのファイル、`README.md`、ゲームのメニューの下に入れています。消さないでください。
 - このゲームを売る、広告を付けるなど商用にするときは、有料プランで作り直すか、CC0の素材に戻します（戻し方は下）。
@@ -17,6 +17,14 @@ BGM以外の音（44本）は、[elevenlabs.io](https://elevenlabs.io) の効果
 | `sg0` `sg1` | Single 12-gauge pump shotgun blast, outdoors, close-mic, heavy boom with deep body and short echo |
 | `dmr0` `dmr1` | Single semi-automatic marksman rifle shot, 7.62mm, outdoors, close-mic, loud hard crack with echo tail |
 | `sr0` `sr1` | Single bolt-action sniper rifle shot, .308, outdoors, powerful crack with long rolling echo across open terrain |
+| `br0` `br1` | Single battle rifle gunshot, outdoors, close-mic, crisp punchy crack with metallic bolt clack, short natural tail, one shot only |
+| `lmg0` `lmg1` | Single shot from a heavy belt-fed machine gun, outdoors, close-mic, deep mechanical slam with a hard low-end crack, short tail, one shot only |
+| `db0` `db1` | Single sawed-off double-barrel shotgun blast, outdoors, close-mic, explosive violent boom with deep bass, short tail, one shot only |
+| `rv0` `rv1` | Single heavy .44 magnum revolver gunshot, outdoors, close-mic, booming crack with thick low-end punch and short natural tail |
+| `rg0` `rg1` | Futuristic electromagnetic railgun firing one shot, sharp electric snap, heavy bass impact, sizzling energy tail, close-mic |
+| `charge` | Energy rifle charging up quickly, rising electric whine with coil hum, starts immediately, no shot at the end |
+| `case0` `case1` | One brass bullet casing dropping on concrete, bright metallic tinkle with two small bounces, close-mic, dry |
+| `whiz` | Bullet whizzing past very close to the ear, supersonic snap and fast whoosh fly-by, no gunshot |
 | `crack0` `crack1` | Energy shield shattering, glassy electric crack with a short fizz |
 | `hit` | Bullet impact on body armor, short dry thud, close-mic |
 | `head` | Bullet hitting a steel helmet, sharp bright metallic ping, close-mic |

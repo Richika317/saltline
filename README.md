@@ -44,6 +44,7 @@ Playwright（Python版）を使います。先にビルドしてください。
 
 ```
 python3 tests/apex_test.py       # よじ登り、反動の形、育つシールド、ピン、キルリーダー
+python3 tests/guns_test.py       # 10挺の威力、弾の速さ、バースト、ため、弾込めの動き
 python3 tests/movement_test.py   # 速度、ジャンプ、壁ジャン、バニホの計測とボット
 python3 tests/input_test.py      # 感度とキー割り当て
 python3 tests/sound_test.py      # 効果音の再生とBGMの切り替え

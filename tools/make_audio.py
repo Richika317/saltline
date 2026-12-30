@@ -11,9 +11,10 @@ import numpy as np
 SRC = Path(sys.argv[1]).resolve()
 OUT = Path(__file__).resolve().parent.parent / 'assets/audio'
 SR = 48000
-MANY = {'ar', 'smg', 'sg', 'dmr', 'sr', 'crack', 'hurt', 'boom', 'salt', 'hard'}  # 番号つきで複数持つ音
-SOFT = {'heal', 'cell', 'slide'}  # 小さな立ち上がりも音の一部なので、頭を詰めすぎない
-RATE = {'ar': '72k', 'smg': '72k', 'sg': '72k', 'dmr': '72k', 'sr': '72k', 'boom': '64k', 'low': '48k'}
+MANY = {'ar', 'smg', 'sg', 'dmr', 'sr', 'br', 'lmg', 'db', 'rv', 'rg', 'case', 'crack', 'hurt', 'boom', 'salt', 'hard'}  # 番号つきで複数持つ音
+SOFT = {'heal', 'cell', 'slide', 'charge', 'whiz'}  # 小さな立ち上がりも音の一部なので、頭を詰めすぎない
+CUT = {'db0': .15, 'rv0': .09, 'rv1': .03}  # 頭に弱い前置きがある音：山の手前まで切る（秒）
+RATE = {'ar': '72k', 'smg': '72k', 'sg': '72k', 'dmr': '72k', 'sr': '72k', 'br': '72k', 'lmg': '72k', 'db': '72k', 'rv': '72k', 'rg': '72k', 'boom': '64k', 'low': '48k'}
 
 def load(p):
     r = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(p), '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True)
@@ -33,5 +34,5 @@ def trim(x, soft=False):
 for p in sorted(SRC.glob('*.mp3')):
     name, i = p.stem.rsplit('_', 1); out = name + i if name in MANY else name
     if name not in MANY and i != '0': continue
-    x, on = trim(load(p), name in SOFT); save(out, x, RATE.get(name, '56k'))
+    x = load(p); x = x[int(CUT.get(out, 0) * SR):]; x, on = trim(x, name in SOFT); save(out, x, RATE.get(name, '56k'))
     print(f'{out:8s} {len(x) / SR:5.2f}秒  頭の無音 {on * 1000:4.0f}ms  実効値 {20 * np.log10(np.sqrt((x ** 2).mean()) / np.abs(x).max() + 1e-9):6.1f}dB')
