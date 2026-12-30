@@ -34,7 +34,7 @@ try{const o=JSON.parse(localStorage.getItem('saltline')||'{}');for(const k in S)
  // 旧版の設定を引き継ぐ
  if(o.b&&!o.b.ping&&Object.values(o.b).some(v=>Array.isArray(v)&&v.includes('Mouse1')))S.b.ping=['',''];
  if(o.b&&!o.b.holster&&Object.keys(o.b).some(k=>Array.isArray(o.b[k])&&o.b[k].includes('Digit3')))S.b.holster=['','']; // あとから増えた操作が、割り当て済みのキーと重ならないようにする
- if(o.asens===undefined&&o.sens>0&&o.sens!=1)S.asens=+(o.sens*5.47).toFixed(2);if(o.afov===undefined&&o.fov>0&&o.fov!=100)S.afov=clamp(Math.round(2*Math.atan(Math.tan(o.fov*Math.PI/360)*.75)*180/Math.PI),70,110)}catch(e){}
+ if(o.asens===undefined&&o.sens>0&&o.sens!=1)S.asens=+(o.sens*5.47).toFixed(2);if(o.afov===undefined&&o.fov>0&&o.fov!=100)S.afov=clamp(Math.round(2*Math.atan(Math.tan(o.fov*Math.PI/360)*.75)*180/Math.PI),70,120)}catch(e){}
 if(!CLASSES[S.cls])S.cls='hayate';if(!WEAPONS[S.w1])S.w1='ar';if(!WEAPONS[S.w2])S.w2='sg';if(!DIFF[S.diff])S.diff='normal';if(!+S.size)S.size='6';
 const save=()=>{try{localStorage.setItem('saltline',JSON.stringify(S))}catch(e){}};
 
