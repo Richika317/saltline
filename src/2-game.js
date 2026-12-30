@@ -47,19 +47,21 @@ function fxStep(dt){for(let i=0;i<NP;i++){const q=ps[i];if(q.l<=0){pm.setMatrixA
 /* ===== 隊員 ===== */
 let actors=[],me=null,G=null,now=0;const nades=[],strikes=[];
 const eyeH=a=>a.h-.18,eye=a=>V(a.pos.x,a.pos.y+eyeH(a)+a.eyeOff,a.pos.z),aimDir=(y,p)=>V(-Math.sin(y)*Math.cos(p),Math.sin(p),-Math.cos(y)*Math.cos(p));
-function mkActor(name,team,cls,w,isMe){const a={name,team,cls,me:isMe,w:w.map(id=>({id,d:WEAPONS[id],ammo:WEAPONS[id].mag})),cur:0,pos:V(),vel:V(),yaw:0,pitch:0,h:1.8,eyeOff:0,hp:100,sh:100,alive:false,rt:0,k:0,d:0,as:0,dmg:0,z:0,hs:0,best:0,shots:0,hitn:0,ulT:0,scanT:0,streak:0,phase:rnd(6),by:new Map(),hurtT:-9,fireT:-9,anim:0};a.m=makeChar(a);if(isMe){a.m.root.visible=false}return a}
+function mkActor(name,team,cls,w,isMe){const a={name,team,cls,me:isMe,w:w.map(id=>({id,d:WEAPONS[id],ammo:WEAPONS[id].mag})),cur:0,pos:V(),vel:V(),yaw:0,pitch:0,h:1.8,eyeOff:0,hp:100,sh:50,lv:0,alive:false,rt:0,k:0,d:0,as:0,dmg:0,z:0,hs:0,best:0,shots:0,hitn:0,ulT:0,scanT:0,streak:0,phase:rnd(6),by:new Map(),hurtT:-9,fireT:-9,anim:0};a.m=makeChar(a);if(isMe){a.m.root.visible=false}return a}
+const capS=a=>SHL[a.lv][1];
 const enemies=a=>actors.filter(b=>b.team!=a.team&&b.alive);
 function spawn(a){let B=null,Q=-1e9;const E=enemies(a);for(let i=0;i<14;i++){const n=pick(SP[a.team]);let q=rnd(6);for(const e of E){const d=Math.hypot(e.pos.x-n.x,e.pos.z-n.z);if(d<26)q-=(26-d)*2}for(const f of actors)if(f!=a&&f.alive&&Math.hypot(f.pos.x-n.x,f.pos.z-n.z)<1.4)q-=30;if(q>Q){Q=q;B=n}}
- a.pos.set(B.x,B.y+.02,B.z);a.vel.set(0,0,0);a.yaw=a.team?Math.PI/2:-Math.PI/2;a.pitch=0;Object.assign(a,{hp:100,sh:100,alive:true,ground:true,foot:B.y,gT:-9,jT:-9,jb:-9,wT:-9,lT:-9,landV:0,lastY:B.y,h:1.8,slide:0,crouch:false,hol:false,eyeOff:0,rel:0,cool:0,sw:0,cells:3,nades:2,gr:0,climb:.75,zip:null,hook:null,ads:0,healT:0,prot:now+1.6,by:new Map(),anim:0,recY:0,bloom:0,spT:now});for(const w of a.w)w.ammo=w.d.mag;a.cur=0;setGun(a);a.m.root.rotation.set(0,0,0);a.m.lq=null;
+ a.pos.set(B.x,B.y+.02,B.z);a.vel.set(0,0,0);a.yaw=a.team?Math.PI/2:-Math.PI/2;a.pitch=0;Object.assign(a,{hp:100,sh:capS(a),man:null,mj:-9,rs:0,alive:true,ground:true,foot:B.y,gT:-9,jT:-9,jb:-9,wT:-9,lT:-9,landV:0,lastY:B.y,h:1.8,slide:0,crouch:false,hol:false,eyeOff:0,rel:0,cool:0,sw:0,cells:3,nades:2,gr:0,climb:.75,zip:null,hook:null,ads:0,healT:0,prot:now+1.6,by:new Map(),anim:0,recY:0,bloom:0,spT:now});for(const w of a.w)w.ammo=w.d.mag;a.cur=0;setGun(a);a.m.root.rotation.set(0,0,0);a.m.lq=null;
  if(a.me){a.m.root.visible=false;$('dead').hidden=true;V0.k=0;if(me===a)vmGun()}else a.m.root.visible=true;a.ai={T:null,sense:rnd(.2),react:0,track:0,ex:0,ey:0,tx:0,ty:0,et:0,path:null,pi:0,re:0,str:pick([-1,1]),st:0,stuck:0,lp:a.pos.clone(),goal:null,burst:0,pause:0,nt:rnd(5,14)}}
 const SP=[[],[]];for(const n of nodes)if(n.y<.1&&n.x<-38&&n.x>-45&&Math.abs(n.z)<27)SP[0].push(n);else if(n.y<.1&&n.x>38&&n.x<45&&Math.abs(n.z)<27)SP[1].push(n);
 const W_=a=>a.w[a.cur];function setGun(a){a.m.gun.visible=!a.hol;a.m.gun.geometry=GUNS[W_(a).id].geo;a.m.gun.children[0].geometry=GUNS[W_(a).id].geo}
 
 // 移動の数値はApexの実測値（ハンマー単位、1=2.54cm）
-const HU=.0254,PH={walk:173.5*HU,sprint:260*HU,bare:299*HU,g:800*HU,slBoost:150*HU,slCap:400*HU};
+const HU=.0254,PH={walk:173.5*HU,sprint:260*HU,bare:299*HU,g:800*HU,slBoost:150*HU,slCap:400*HU,glide:450*HU};
 function move(a,wx,wz,o,dt){ // wx,wz=ワールドの希望方向
  const v=a.vel,c=CLASSES[a.cls],hs=()=>Math.hypot(v.x,v.z),boost=(a.cls=='hayate'&&a.ulT>0?1.3:1)*(a.hol&&a.sw<=0?PH.bare/PH.sprint:1);
  if(a.zip){const Z=a.zip;a.vel.copy(Z.d).multiplyScalar(15);Z.t+=15*dt;a.pos.copy(Z.a).addScaledVector(Z.d,Z.t);a.pos.y-=2.1;a.ground=false;if(o.jump||Z.t>=Z.L-.9){a.zip=null;a.vel.multiplyScalar(.75);a.vel.y=4;a.pos.y+=.3;if(!free(a.pos.x,a.pos.y,a.pos.z,a.h))a.pos.y+=.4}return}
+ if(a.man){mantle(a,o,dt);return}
  let sp=hs();if(o.jump)a.jb=now;const MS=PH.sprint*boost;
  // スライディング：入った瞬間に+150（上限400）。2秒に1回
  const slideIn=()=>{a.slide=1;if(now>(a.slT||0)&&sp<PH.slCap&&sp>.1){const k=Math.min(PH.slCap,sp+PH.slBoost)/sp;v.x*=k;v.z*=k;sp*=k}a.slT=now+2;SND.slide(a.me?0:a.pos)};
@@ -89,29 +91,39 @@ function move(a,wx,wz,o,dt){ // wx,wz=ワールドの希望方向
   // 壁登り：つかんだ位置から100、足場から147まで
   a.climbing=false;if(o.climb&&!(a.noC>now)&&a.wall&&into(a.wall)){if(now-(a.cT??-9)>.2)a.gy=a.pos.y;a.cT=now;if(a.pos.y<Math.min(a.gy+100*HU,(a.foot??0)+147*HU)){a.climbing=true;v.y=Math.max(v.y,225*HU);v.x=-a.wall[0]*2.4+wx*.5;v.z=-a.wall[1]*2.4+wz*.5}}}
  if(a.hook){const H=a.hook;H.t+=dt;const d=H.p.clone().sub(eye(a)),D=d.length();if(D<2.2||H.t>1.5||o.jump&&H.t>.15){a.hook=null;v.y=Math.max(v.y,5)}else{d.divideScalar(D);v.addScaledVector(d,62*dt);v.y+=14*dt;const s=v.length();if(s>21)v.multiplyScalar(21/s);a.ground=false}}
- a.lastY=a.pos.y;v.y-=PH.g*dt;if(v.y<-30)v.y=-30;const px=v.x,pz=v.z;moveBody(a,dt);if(a.me&&a.wall&&!a.ground){if(now-(a.wT??-9)>.12){a.wI=now;a.wV=[px,pz]}a.wT=now;a.wN=a.wall}a.eyeOff=damp(clamp(a.eyeOff,-1,.6),0,14,dt);
+ a.lastY=a.pos.y;v.y-=PH.g*dt;if(v.y<-30)v.y=-30;const px=v.x,pz=v.z;moveBody(a,dt);if(a.me&&a.wall&&!a.ground){if(now-(a.wT??-9)>.12){a.wI=now;a.wV=[px,pz]}a.wT=now;a.wN=a.wall}if(a.me&&a.wall&&!a.ground&&!a.hook&&into(a.wall)&&!(a.noC>now)&&(o.climb?v.y<6:v.y<.3))mantleTry(a);a.eyeOff=damp(clamp(a.eyeOff,-1,.6),0,14,dt);
  for(const p of PADS)if(a.ground&&a.pos.y<.4&&Math.hypot(a.pos.x-p.x,a.pos.z-p.z)<1.2){v.y=13.9;a.foot=2.5;v.x=v.x*.3+p.dx*4;v.z=v.z*.3+p.dz*5;a.ground=false;a.jT=now;SND.pad(a.pos);ring(V(p.x,.1,p.z),2.4,.4,0xfff3c9)}
  sp=hs();if(a.ground&&!a.slide&&sp>2.5){a.phase+=sp*dt*1.55;const s=Math.floor(a.phase/Math.PI);if(s!=a.stp){a.stp=s;SND.step(a.me?0:a.pos,a.me?.1:a.team!=me.team?.55:.2,a.pos.y>.05)}}}
+
+// よじ登り：縁に手が届いたら体を引き上げる（プレイヤーだけ）。最後の0.15秒にジャンプし、すぐしゃがむとスーパーグライド
+function mantleTry(a){const n=a.wall,p=a.pos,qx=p.x-n[0]*(R+.2),qz=p.z-n[1]*(R+.2);let top=-1;for(const k of boxes)if(qx>k.x0&&qx<k.x1&&qz>k.z0&&qz<k.z1&&k.y1>p.y&&k.y0<p.y+a.h&&k.y1>top)top=k.y1;
+ const h=top-p.y;if(top<0||h<STEP||h>1.25||top>(a.foot??0)+147*HU+STEP)return;const x=p.x-n[0]*(R+.35),z=p.z-n[1]*(R+.35);if(Math.abs(x)>BX||Math.abs(z)>BZ||!free(x,top+.02,z,1.2)||!free(p.x,top+.02,p.z,1.2))return;
+ a.man={t:0,D:clamp(.24+h*.24,.36,.55),a:p.clone(),b:V(x,top+.02,z),d:[-n[0],-n[1]]};a.mj=-9;a.vel.set(0,0,0);a.slide=0;a.climbing=false;a.ads=0;SND.holster()}
+function mantle(a,o,dt){const M=a.man,s=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};M.t+=dt;const k=M.t/M.D,u=s(k/.65),f=s((k-.4)/.6);a.pos.set(lerp(M.a.x,M.b.x,f),lerp(M.a.y,M.b.y,u),lerp(M.a.z,M.b.z,f));a.vel.set(0,0,0);a.ground=false;a.wall=null;a.landV=0;a.lastY=a.pos.y;a.eyeOff=damp(a.eyeOff,0,14,dt);
+ const late=M.t>M.D-.15;if(o.jump&&late&&a.mj<0)a.mj=now;const glide=a.mj>0&&o.crP&&now-a.mj<=.06,hop=a.mj>0&&now-a.mj>.06;if(!glide&&!hop&&(k<1||a.mj>0))return;
+ a.man=null;a.pos.copy(M.b);a.foot=M.b.y;a.jT=now;a.gT=a.wT=a.jb=-9;a.lT=-9;const fw=[-Math.sin(a.yaw),-Math.cos(a.yaw)],go=fw[0]*M.d[0]+fw[1]*M.d[1]>.3?fw:M.d,sp=glide?PH.glide:o.sprint?PH.sprint:PH.walk;a.vel.set(go[0]*sp,glide?1.9:hop?Math.sqrt(2*PH.g*56*HU):0,go[1]*sp);
+ if(glide){a.slide=1;a.crouch=true;a.h=Math.min(a.h,1.3);a.slT=now+2;SND.slide(0);V0.glide=1;banner('','スーパーグライド')}else if(hop)SND.jump(0)}
 
 /* ===== 戦闘 ===== */
 function rayActor(o,d,a,max){const top=a.pos.y+a.h+a.eyeOff,hd=a.slide?.1:0;let best=null;const t=raySphere(o,d,V(a.pos.x-Math.sin(a.yaw)*hd,top-.2,a.pos.z-Math.cos(a.yaw)*hd),.205);if(t<max)best={t,head:true};
  const x=o.x-a.pos.x,z=o.z-a.pos.z,A=d.x*d.x+d.z*d.z,b=x*d.x+z*d.z,D=b*b-A*(x*x+z*z-.34*.34);if(D>0&&A>1e-6){const u=(-b-Math.sqrt(D))/A,y=o.y+d.y*u;if(u>0&&u<max&&(!best||u<best.t)&&y>a.pos.y&&y<top-.36)best={t:u,head:false,leg:y<a.pos.y+a.h*.4}}return best}
 function shootRay(a,o,d,max=160){const w=rayWorld(o,d,max);let r={t:w.t,n:w.n};for(const s of domes){const t=raySphere(o,d,s.pos,DOME);if(t<r.t)r={t,dome:s,n:o.clone().addScaledVector(d,t).sub(s.pos).normalize()}}for(const e of actors)if(e.alive&&e.team!=a.team){const h=rayActor(o,d,e,r.t);if(h)r={...h,a:e}}r.p=o.clone().addScaledVector(d,r.t);return r}
 const muzzle=a=>{if(a.me){const g=GUNS[W_(a).id],p=V(lerp(.16,0,a.ads),-lerp(.13,g.sy,a.ads),g.mz-.25);return p.applyQuaternion(cam.quaternion).add(cam.position)}const g=a.m.gun;g.updateWorldMatrix(true,false);return V(0,0,GUNS[W_(a).id].mz).applyMatrix4(g.matrixWorld)};
-function fire(a){const w=W_(a),d=w.d;if(a.gr||a.hol||a.cool>0||a.rel>0||a.sw>0||!w.ammo)return false;w.ammo--;a.cool=60/d.rpm;a.prot=0;a.fireT=now;a.healT=0;const o=eye(a),mv=Math.min(1.4,Math.hypot(a.vel.x,a.vel.z)/7),sp=(lerp(d.spread*(1+mv*.6+(a.ground?0:.6)+a.bloom),d.ads*(1+mv*.4+(a.ground?0:.8)),a.me?a.ads:.75))*Math.PI/180;a.bloom=Math.min(1,a.bloom+.13);
+function fire(a){const w=W_(a),d=w.d;if(a.man||a.gr||a.hol||a.cool>0||a.rel>0||a.sw>0||!w.ammo)return false;if(now-a.fireT>.3)a.rs=0;w.ammo--;a.cool=60/d.rpm;a.prot=0;a.fireT=now;a.healT=0;const o=eye(a),mv=Math.min(1.4,Math.hypot(a.vel.x,a.vel.z)/7),sp=(lerp(d.spread*(1+mv*.6+(a.ground?0:.6)+a.bloom),d.ads*(1+mv*.4+(a.ground?0:.8)),a.me?a.ads:.75))*Math.PI/180;a.bloom=Math.min(1,a.bloom+.13);
  const m=muzzle(a),hits=new Map();for(let i=0;i<(d.pel||1);i++){const an=rnd(6.283),q=Math.sqrt(Math.random())*sp,D=aimDir(a.yaw+Math.cos(an)*q/Math.max(.3,Math.cos(a.pitch)),a.pitch+Math.sin(an)*q),r=shootRay(a,o,D);tracer(m,r.p,a.me?0xfff4d8:a.team==me.team?0xaef6fb:0xffb39c);
-  if(r.a){let k=d.dmg*(r.head?d.head:r.leg?.85:1);if(r.t>d.far[0])k*=lerp(1,d.far[2],clamp((r.t-d.far[0])/(d.far[1]-d.far[0]),0,1));const h=hits.get(r.a)||{n:0,head:false,p:r.p};h.n+=k;h.head=h.head||r.head;hits.set(r.a,h);burst(r.p,d.pel?2:4,r.a.sh>0?0x9ff0ff:0xff6a4a,3,.05,.35)}
+  if(r.a){let k=d.dmg*(r.head?d.head:r.leg?.85:1);if(r.t>d.far[0])k*=lerp(1,d.far[2],clamp((r.t-d.far[0])/(d.far[1]-d.far[0]),0,1));const h=hits.get(r.a)||{n:0,head:false,p:r.p};h.n+=k;h.head=h.head||r.head;hits.set(r.a,h);burst(r.p,d.pel?2:4,r.a.sh>0?+('0x'+SHL[r.a.lv][2].slice(1)):0xff6a4a,3,.05,.35)}
   else if(r.dome){burst(r.p,3,0xd9c4ff,3,.05,.3,r.n);r.dome.hit=1}else if(r.n&&r.t<159)burst(r.p,d.pel?2:5,0xfdeee4,2.6,.05,.45,r.n)}
  a.shots++;if(hits.size)a.hitn++;for(const [e,h]of hits)damage(e,Math.round(h.n*(a.me?1:DIFF[S.diff].dmg**(e.team==0||e.me?1:0))),a,d.name,h.head,h.p);
- SND.shot(w.id,a.me?0:a.pos);if(a.me){const s=1-a.ads*.35;V0.kick=1;a.pitch=Math.min(1.5,a.pitch+d.kick*s*Math.PI/180*rnd(.8,1.15));a.yaw+=d.side*s*rnd(-1,1)*Math.PI/180;a.recY+=d.kick*s*.55*Math.PI/180;V0.flash=.045}else{puff(m,.55,.06);if(m.distanceTo(cam.position)<25){flashL.position.copy(m);flashL.intensity=16}}
+ SND.shot(w.id,a.me?0:a.pos);if(a.me){const s=1-a.ads*.35;V0.kick=1;const [x0,y0]=patAt(w.id,a.rs||0),[x1,y1]=patAt(w.id,a.rs=(a.rs||0)+1),j=s*Math.PI/180,up=(y1-y0)*j*rnd(.94,1.06);a.pitch=Math.min(1.5,a.pitch+up);a.yaw-=(x1-x0)*j+rnd(-.06,.06)*j;a.recY+=up*.55;V0.flash=.045}else{puff(m,.55,.06);if(m.distanceTo(cam.position)<25){flashL.position.copy(m);flashL.intensity=16}}
  return true}
-function damage(e,n,a,how,head,p){if(!e.alive||G.over||now<e.prot||n<=0)return;const had=e.sh>0,s=Math.min(e.sh,n);e.sh-=s;const h=Math.min(e.hp,n-s);e.hp-=h;const real=s+h;e.hurtT=now;if(!e.me)e.healT=0;a.dmg+=real;a.z+=real;e.by.set(a,now);if(e.ai&&!e.me){e.ai.hit=a;e.ai.hitT=now}
- const brk=had&&e.sh<=0;if(brk){SND.crack(a.me||e.me?0:e.pos);burst(p||e.pos,14,0x9ff0ff,5,.08,.6)}
+function damage(e,n,a,how,head,p){if(!e.alive||G.over||now<e.prot||n<=0)return;const had=e.sh>0,s=Math.min(e.sh,n);e.sh-=s;const h=Math.min(e.hp,n-s);e.hp-=h;const real=s+h;e.hurtT=now;if(!e.me)e.healT=0;if(a!=e){a.dmg+=real;a.z+=real;while(a.lv<3&&a.dmg>=SHL[a.lv+1][0]){a.lv++;if(a.alive)a.sh=Math.min(capS(a),a.sh+25);if(a.me)evoUp(a)}}e.by.set(a,now);if(e.ai&&!e.me){e.ai.hit=a;e.ai.hitT=now}
+ const brk=had&&e.sh<=0;if(brk){SND.crack(a.me||e.me?0:e.pos);burst(p||e.pos,18,+('0x'+SHL[e.lv][2].slice(1)),5.5,.08,.6)}
  if(a.me&&e!=a){num(n,e,head,had,p);hitmark(head,brk,e.hp<=0);SND.hit(head)}if(e.me){SND.hurt();V0.vig=Math.min(1,V0.vig+n/70);shake=Math.min(.8,shake+n/130);if(a!=e)dirMark(a.pos)}
  if(e.hp<=0)kill(e,a,how,head)}
-function kill(e,a,how,head){e.alive=false;e.d++;e.rt=e.me?3.6:rnd(3,4.5);e.streak=0;e.hook=e.zip=null;e.anim=0;e.killer=a;if(a!=e){a.k++;a.streak++;a.best=Math.max(a.best,a.streak);if(head)a.hs++;a.z+=180;G.sc[a.team]++;a.mk=now-(a.lk||-9)<4.5?(a.mk||1)+1:1;a.lk=now}for(const [b,t]of e.by)if(b!=a&&b!=e&&now-t<9){b.as++;if(b.me)banner('アシスト','')}
+function kill(e,a,how,head){e.alive=false;e.d++;e.rt=e.me?3.6:rnd(3,4.5);e.streak=0;e.hook=e.zip=e.man=null;e.anim=0;e.killer=a;if(a!=e){a.k++;a.streak++;a.best=Math.max(a.best,a.streak);if(head)a.hs++;a.z+=180;G.sc[a.team]++;a.mk=now-(a.lk||-9)<4.5?(a.mk||1)+1:1;a.lk=now}for(const [b,t]of e.by)if(b!=a&&b!=e&&now-t<9){b.as++;if(b.me)banner('アシスト','')}
  e.m.root.visible=true;burst(e.pos.clone().add(V(0,1,0)),22,e.team?0xff5a3a:0x3fd6e2,5,.1,.9);feed(a,e,how,head);
  if(a.me&&e!=a){SND.kill();banner(['','撃破','ダブルキル','トリプルキル','クアッドキル'][Math.min(a.mk,4)]+(a.mk>4?' ×'+a.mk:''),e.name+(head?'　ヘッドショット':'')+(a.streak>=5?`　${a.streak}連続撃破`:''))}
+ if(a!=e){if(e==G.kl&&a.me)banner('キルリーダーを撃破',e.name);leader(a)}
  if(e.me){$('dead').hidden=false;V0.vig=0;$('prompt').hidden=true}
  if(G.sc[a.team]>=G.goal)finish()}
 function explode(p,r,n,a,how){SND.boom(p);puff(p,r*1.7,.28,0xffd9a8);puff(p,r*.9,.45,0xff8a4a);burst(p,34,0xffe9dc,11,.16,1);burst(p,16,0xff8a3a,8,.12,.6);ring(p,r,.35,0xfff0dc);flashL.position.copy(p).y+=1;flashL.intensity=70;const D=p.distanceTo(cam.position);if(D<20)shake=Math.min(1,shake+(1-D/20)*.8);
@@ -140,8 +152,8 @@ function worldStep(dt){for(let i=nades.length;i--;){const n=nades[i];n.t-=dt;n.v
  for(const p of PADS)p.r.position.y=.22+Math.sin(now*4)*.06}
 function common(a,dt){a.cool-=dt;a.sw-=dt;a.bloom=Math.max(0,a.bloom-dt*1.6);a.z+=dt*(a.me?9:6);if(a.ulT>0)a.ulT-=dt;const w=W_(a),q=(a.ulT>0&&a.cls!='iwato')?1.6:1;if(a.rel>0){a.rel-=dt*q;if(a.me&&!a.relM&&a.rel<w.d.rel*.41){a.relM=1;SND.magIn()}if(a.rel<=0){w.ammo=w.d.mag;if(a.me){SND.click(1);V0.rfx=1}}}
  if(a.cls=='mihari'&&a.ulT>0)for(const e of enemies(a))e.scanT=Math.max(e.scanT,now+.3);
- if(a.healT>0){a.healT-=dt;if(a.healT<=0){a.sh=Math.min(100,a.sh+50);a.cells--;if(a.me){SND.heal();V0.hfx=1}}}
- if(now-a.hurtT>6.5){if(a.hp<100)a.hp=Math.min(100,a.hp+22*dt);else if(a.sh<100)a.sh=Math.min(100,a.sh+16*dt)}}
+ if(a.healT>0){a.healT-=dt;if(a.healT<=0){a.sh=Math.min(capS(a),a.sh+50);a.cells--;if(a.me){SND.heal();V0.hfx=1}}}
+ if(now-a.hurtT>6.5){if(a.hp<100)a.hp=Math.min(100,a.hp+22*dt);else if(a.sh<capS(a))a.sh=Math.min(capS(a),a.sh+16*dt)}}
 const reload=a=>{const w=W_(a);if(a.gr||a.hol||a.rel>0||w.ammo>=w.d.mag||a.sw>0||a.me&&a.healT>0)return;a.rel=w.d.rel;a.relM=0;a.healT=0;if(a.me)SND.click()};
 // 武器をしまう：しまい終わると移動が速くなる。撃つか武器を選ぶと取り出す
 function holster(a){if(a.me&&a.healT>0||a.gr)return;if(a.hol){swap(a,a.cur);return}a.hol=true;a.rel=0;a.sw=.25;setGun(a);if(a.me)SND.holster()}
@@ -150,12 +162,12 @@ function swap(a,i){if(a.gr&&a.gr<3){a.gr=0;a.hol=true}if(i==a.cur&&!a.hol||!a.w[
 /* ===== ボット ===== */
 function think(b,dt){const A=b.ai,D=DIFF[b.team==0?'normal':S.diff],w=W_(b),o={},e0=eye(b);
  A.sense-=dt;if(A.sense<=0){A.sense=rnd(.12,.22);let B=null,Q=1e9;for(const e of enemies(b)){const c=V(e.pos.x,e.pos.y+e.h*.68,e.pos.z),d=c.distanceTo(e0);if(d>80)continue;const an=Math.abs(wrap(Math.atan2(-(c.x-e0.x),-(c.z-e0.z))-b.yaw)),aware=an<1.15||d<5||A.T==e||A.hit==e&&now-A.hitT<1.5||now-e.fireT<.6&&d<30||e.scanT>now;if(!aware||!los(e0,c)&&!los(e0,eye(e)))continue;const q=d-(e==A.T?9:0)-(A.hit==e?6:0);if(q<Q){Q=q;B=e}}
-  if(B!=A.T){if(B){A.react=D.react*rnd(.7,1.4);A.track=0}else if(A.T){A.goal=A.T.pos.clone();A.path=null}A.T=B}}
+  if(B!=A.T){if(B){A.react=D.react*rnd(.7,1.4);A.track=0;if(!G.demo&&b.team==me.team&&now>(G.pgT||6)){G.pgT=now+rnd(9,15);ping(b,'foe',B.pos.clone().add(V(0,1.1,0)));say(b,'敵がいる')}}else if(A.T){A.goal=A.T.pos.clone();A.path=null}A.T=B}}
  let wx=0,wz=0;const E=A.T&&A.T.alive?A.T:null;let look=null;
  // 移動先
  const low=b.hp+b.sh<75&&b.cells>0;if(E&&low&&!A.flee&&Math.random()<dt*2.5){let B=null,Q=1e9;for(let i=0;i<30;i++){const n=pick(goNodes),d=Math.hypot(n.x-b.pos.x,n.z-b.pos.z);if(d>16||d<3||Math.abs(n.y-b.pos.y)>1)continue;if(d<Q&&!los(V(n.x,n.y+1.3,n.z),eye(E))){Q=d;B=n}}if(B){A.flee=now+3.5;A.goal=V(B.x,B.y,B.z);A.path=null}}
  if(A.flee&&now>A.flee)A.flee=0;
- if(low&&!E&&b.healT<=0&&b.sh<60&&now-b.hurtT>.8)b.healT=2;
+ if(low&&!E&&b.healT<=0&&b.sh<capS(b)*.6&&now-b.hurtT>.8)b.healT=2;
  A.re-=dt;if(!A.path&&A.re<=0){A.re=rnd(.4,.8);if(!A.goal||A.goal.distanceTo(b.pos)<2.5){const F=enemies(b);const t=F.length&&Math.random()<.68?pick(F).pos:null;let n=null;for(let i=0;i<20;i++){n=pick(goNodes);if(t?Math.hypot(n.x-t.x,n.z-t.z)<9:Math.abs(n.x)<24&&n.y<4.2)break}A.goal=V(n.x,n.y,n.z)}A.path=path(nodeAt(b.pos),nodeAt(A.goal));A.pi=0;if(!A.path)A.goal=null}
  if(A.path){let n=A.path[A.pi];while(n&&Math.hypot(n.x-b.pos.x,n.z-b.pos.z)<.55&&Math.abs(n.y-b.pos.y)<.8)n=A.path[++A.pi];if(!n){A.path=null;A.goal=null}else{A.lk=(A.lk||0)-dt;if(A.lk<=0){A.lk=.2;for(let k=Math.min(A.path.length-1,A.pi+7);k>A.pi;k--)if(straight(b.pos,A.path[k])){A.pi=k;n=A.path[k];break}}wx=n.x-b.pos.x;wz=n.z-b.pos.z;const L=Math.hypot(wx,wz)||1;wx/=L;wz/=L;if(n.y>b.pos.y+.6){if(b.ground&&L<1.6)o.jump=true;o.climb=true}look=n}}
  o.sprint=!E;if(E&&!A.flee){const dx=E.pos.x-b.pos.x,dz=E.pos.z-b.pos.z,d=Math.hypot(dx,dz)||1,[r0,r1]=w.d.range;A.st-=dt;if(A.st<=0){A.st=rnd(.35,1.1);A.str=Math.random()<.15?0:-A.str||pick([-1,1]);A.cr=Math.random()<.18}const f=d>r1?1:d<r0?-.8:0,sx=-dz/d*A.str,sz=dx/d*A.str;if(!(f>0&&A.path)){wx=dx/d*f+sx;wz=dz/d*f+sz}else{wx=wx*.8+sx*.5;wz=wz*.8+sz*.5}if(A.cr)o.crouch=true;if(Math.random()<dt*.25&&b.ground)o.jump=true;if(b.pos.y>1){const x=b.pos.x+wx*.9,z=b.pos.z+wz*.9;if(floorAt2(x,b.pos.y+.6,z)<b.pos.y-1.2&&!(f>0&&A.path)){wx=wz=0;A.str=-A.str}}}
@@ -167,7 +179,7 @@ function think(b,dt){const A=b.ai,D=DIFF[b.team==0?'normal':S.diff],w=W_(b),o={}
   ty=Math.atan2(-(c.x-e0.x),-(c.z-e0.z));tp=Math.asin(clamp((c.y-e0.y)/d,-1,1));rate=D.turn;const off=Math.abs(wrap(ty-b.yaw));ty+=A.ex;tp+=A.ey;
   A.pause-=dt;if(A.react<=0&&off<Math.max(.05,.5/d)+er&&A.pause<=0&&b.healT<=0&&los(e0,c)){if(fire(b)){A.burst++;if(!w.d.auto)A.pause=rnd(.03,.2)*(D.react/.3);else if(A.burst>(d>25?5:12)){A.burst=0;A.pause=rnd(.15,.45)}}}
   A.nt-=dt;if(A.nt<=0&&d>9&&d<24&&b.nades){A.nt=rnd(10,20);const q=c.clone().sub(e0).normalize();q.y+=d*.011;throwNade(b,q.normalize(),Math.min(17,8+d*.45))}
-  if(b.cls=='iwato'&&b.hp+b.sh<120&&!(b.qT>now)&&Math.random()<dt*1.5)tactical(b);if(b.cls=='hayate'&&b.z>CLASSES.hayate.zneed)ultimate(b);if(b.cls=='iwato'&&b.z>CLASSES.iwato.zneed&&d>14&&Math.random()<dt)ultimate(b)}
+  if(b.cls=='iwato'&&b.hp+b.sh<capS(b)+25&&!(b.qT>now)&&Math.random()<dt*1.5)tactical(b);if(b.cls=='hayate'&&b.z>CLASSES.hayate.zneed)ultimate(b);if(b.cls=='iwato'&&b.z>CLASSES.iwato.zneed&&d>14&&Math.random()<dt)ultimate(b)}
  else{if(A.hit&&now-A.hitT<1.2&&A.hit.alive)look=A.hit.pos;if(look)ty=Math.atan2(-(look.x-b.pos.x),-(look.z-b.pos.z));if(b.cls=='mihari'&&!(b.qT>now)&&Math.random()<dt*.1)tactical(b);if(w.ammo<w.d.mag*.6&&now-b.fireT>1.5)reload(b)}
  b.yaw=wrap(b.yaw+wrap(ty-b.yaw)*(1-Math.exp(-rate*dt)));b.pitch=damp(b.pitch,tp,rate,dt);if(!w.ammo)reload(b);
  move(b,wx,wz,o,dt)}

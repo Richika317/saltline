@@ -10,6 +10,11 @@ const WEAPONS={
  sg:{name:'ドラム',type:'ショットガン',info:'懐に入れば2発で倒せる。',dmg:11,pel:10,rpm:105,mag:6,rel:2.3,spread:3.3,ads:2.5,kick:3.2,side:.5,fov:.86,move:1,far:[8,22,.35],head:1.25,range:[2,8]},
  dmr:{name:'カンナ',type:'マークスマン',info:'1発が重い単発銃。中〜遠距離向き。',dmg:43,rpm:250,mag:12,rel:2.1,spread:2.4,ads:.05,kick:1.6,side:.3,fov:.5,move:.93,far:[60,95,.85],head:1.9,range:[16,45]},
  sr:{name:'ハクロ',type:'スナイパー',info:'頭に当てれば一撃。スコープ付き。',dmg:115,rpm:48,mag:4,rel:2.9,spread:5,ads:0,kick:4.5,side:.6,fov:.24,move:.9,far:[90,120,1],head:2.05,scope:1,range:[24,60]}};
+// 反動の形：[発数, 横, 縦] を結んだ線（度）。毎回同じ形なので、逆へなぞれば抑えられる
+const PAT={ar:[[0,0,0],[6,.5,4.2],[13,-1.6,8],[20,1.8,10.6],[28,.4,13]],smg:[[0,0,0],[8,-.8,3.6],[16,1.5,6.4],[24,-.5,8.4],[30,1.1,9.8]],sg:[[0,0,0],[6,.6,19]],dmr:[[0,0,0],[4,.8,6.2],[8,-.7,12.2],[12,.5,18]],sr:[[0,0,0],[4,.7,18]]};
+const patAt=(id,i)=>{const P=PAT[id];for(let k=1;k<P.length;k++)if(i<=P[k][0]||k==P.length-1){const a=P[k-1],b=P[k],t=Math.min(1,(i-a[0])/(b[0]-a[0]));return[a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}};
+// シールドの段階：[必要な与ダメージ, 上限, 色, 名前]。試合中に与えたダメージで育つ
+const SHL=[[0,50,'#eef1f5','白'],[400,75,'#4aa3ff','青'],[1000,100,'#bb7bff','紫'],[2000,125,'#ff5147','赤']];
 const CLASSES={
  hayate:{name:'ハヤテ',sub:'機動役。フックで飛び込む。',q:'フック',z:'疾風',qcd:13,zneed:1300,col:0xf2b632,ztext:'疾風　移動とリロードが加速'},
  mihari:{name:'ミハリ',sub:'索敵役。壁越しに敵を見る。',q:'探知波',z:'千里眼',qcd:20,zneed:1500,col:0xc6e04a,ztext:'千里眼　敵を常時表示'},
@@ -17,7 +22,7 @@ const CLASSES={
 const DIFF={easy:{name:'やさしい',react:.62,err:4.6,turn:4.5,dmg:.6},normal:{name:'ふつう',react:.4,err:3,turn:7,dmg:.8},hard:{name:'つよい',react:.23,err:1.8,turn:11,dmg:1}};
 const NAMES=['シオン','ガク','ミナト','レンゲ','トウヤ','クルミ','アサギ','ジン','ナギ','ホタル','カイリ'];
 // 操作：[id, 表示名, 初期キー, Apex配置のキー]
-const ACT=[['fwd','前進',['KeyW','ArrowUp']],['back','後退',['KeyS','ArrowDown']],['left','左へ',['KeyA','ArrowLeft']],['right','右へ',['KeyD','ArrowRight']],['sprint','ダッシュ',['ShiftLeft','']],['jump','ジャンプ・壁登り（長押し）',['Space','']],['crouch','しゃがみ・スライディング（長押し）',['KeyC',''],['ControlLeft','']],['crouchT','しゃがみ・スライディング（切り替え）',['',''],['KeyC','']],['fire','撃つ',['Mouse0','']],['ads','狙う（長押し）',['Mouse2','']],['adsT','狙う（切り替え）',['','']],['reload','リロード',['KeyR','']],['w1','メイン武器',['Digit1','']],['w2','サブ武器',['Digit2','']],['holster','武器をしまう・取り出す',['Digit3','']],['next','武器を持ち替える',['WheelUp','WheelDown']],['q','固有アビリティ',['KeyQ','']],['z','アルティメット',['KeyZ','']],['nade','グレネード',['KeyG','']],['heal','シールド回復',['Digit4','']],['melee','格闘',['KeyV','']],['use','ジップラインに乗る',['KeyE','']],['score','スコア表（長押し）',['Tab','']]];
+const ACT=[['fwd','前進',['KeyW','ArrowUp']],['back','後退',['KeyS','ArrowDown']],['left','左へ',['KeyA','ArrowLeft']],['right','右へ',['KeyD','ArrowRight']],['sprint','ダッシュ',['ShiftLeft','']],['jump','ジャンプ・壁登り（長押し）',['Space','']],['crouch','しゃがみ・スライディング（長押し）',['KeyC',''],['ControlLeft','']],['crouchT','しゃがみ・スライディング（切り替え）',['',''],['KeyC','']],['fire','撃つ',['Mouse0','']],['ads','狙う（長押し）',['Mouse2','']],['adsT','狙う（切り替え）',['','']],['reload','リロード',['KeyR','']],['w1','メイン武器',['Digit1','']],['w2','サブ武器',['Digit2','']],['holster','武器をしまう・取り出す',['Digit3','']],['next','武器を持ち替える',['WheelUp','WheelDown']],['q','固有アビリティ',['KeyQ','']],['z','アルティメット',['KeyZ','']],['nade','グレネード',['KeyG','']],['heal','シールド回復',['Digit4','']],['melee','格闘',['KeyV','']],['ping','ピン（味方に知らせる）',['Mouse1','']],['use','ジップラインに乗る',['KeyE','']],['score','スコア表（長押し）',['Tab','']]];
 const binds=apex=>Object.fromEntries(ACT.map(([k,,x,y])=>[k,[...(apex&&y||x)]]));
 const CODES={Space:'Space',Tab:'Tab',ShiftLeft:'左Shift',ShiftRight:'右Shift',ControlLeft:'左Ctrl',ControlRight:'右Ctrl',AltLeft:'左Alt',AltRight:'右Alt',Enter:'Enter',CapsLock:'CapsLock',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Mouse0:'左クリック',Mouse1:'ホイール押し',Mouse2:'右クリック',Mouse3:'マウス4',Mouse4:'マウス5',WheelUp:'ホイール上',WheelDown:'ホイール下',Backquote:'半角/全角',Minus:'-',Equal:'^',Comma:',',Period:'.',Slash:'/',Semicolon:';',Quote:':',BracketLeft:'@',BracketRight:'['};
 const codeName=c=>!c?'':CODES[c]||c.replace(/^Key|^Digit/,'').replace(/^Numpad/,'テンキー');
@@ -27,6 +32,7 @@ let S={cls:'hayate',w1:'ar',w2:'sg',size:'6',diff:'normal',asens:5,dpi:800,adsMu
 const ZF=d=>{const k=d.scope?S.zSr:d===WEAPONS.dmr?S.zDmr:S.zAr;return k>0?1/k:d.fov},SCO=d=>!!d.scope||ZF(d)<=.34;
 try{const o=JSON.parse(localStorage.getItem('saltline')||'{}');for(const k in S)if(k!='b'&&typeof o[k]===typeof S[k])S[k]=o[k];if(o.adsDmr==null&&typeof o.adsMul=='number')S.adsDmr=S.adsSr=o.adsMul;if(o.b)for(const k in S.b)if(Array.isArray(o.b[k]))S.b[k]=[0,1].map(i=>typeof o.b[k][i]=='string'?o.b[k][i]:'');
  // 旧版の設定を引き継ぐ
+ if(o.b&&!o.b.ping&&Object.values(o.b).some(v=>Array.isArray(v)&&v.includes('Mouse1')))S.b.ping=['',''];
  if(o.b&&!o.b.holster&&Object.keys(o.b).some(k=>Array.isArray(o.b[k])&&o.b[k].includes('Digit3')))S.b.holster=['','']; // あとから増えた操作が、割り当て済みのキーと重ならないようにする
  if(o.asens===undefined&&o.sens>0&&o.sens!=1)S.asens=+(o.sens*5.47).toFixed(2);if(o.afov===undefined&&o.fov>0&&o.fov!=100)S.afov=clamp(Math.round(2*Math.atan(Math.tan(o.fov*Math.PI/360)*.75)*180/Math.PI),70,110)}catch(e){}
 if(!CLASSES[S.cls])S.cls='hayate';if(!WEAPONS[S.w1])S.w1='ar';if(!WEAPONS[S.w2])S.w2='sg';if(!DIFF[S.diff])S.diff='normal';if(!+S.size)S.size='6';

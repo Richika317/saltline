@@ -68,7 +68,7 @@ label.s{display:grid;grid-template-columns:200px minmax(0,1fr) 40px;gap:10px;ali
 <div class="two"><fieldset><legend>人数</legend><div class="row" id="size"></div></fieldset><fieldset><legend>敵の強さ</legend><div class="row" id="diff"></div></fieldset></div>
 <button id="go" disabled>読み込み中</button>
 <details open><summary>感度と画面の設定</summary><div id="sets"></div></details>
-<details><summary>速く動くコツ（武器をしまう・壁ジャン・ストレイフ・バニホ）</summary><p class="note"><b>武器をしまう</b>　3キーで武器をしまうと、ダッシュが約15%速くなります。もう一度3キーを押すか、撃つ、武器を選ぶ、のどれかで取り出します。取り出すまで約0.4秒は撃てません。</p><p class="note"><b>壁ジャン</b>　スライディングジャンプで壁へ飛び、当たる瞬間に前進キーを離してジャンプを押します。足が床から0.5〜1.2mの低い位置で跳ぶほど高く上がり、それより上では横へ押し出されるだけです。高く跳べるのは着地するまで1回です。</p><p class="note"><b>タップストレイフ</b>　ジャンプした直後（0.2秒以内が最も強い）に視点を曲がりたい方へ振り、「前進」に割り当てたホイールを回します。</p><p class="note"><b>エアストレイフ</b>　空中で前進キーを離し、左右キーと同じ方向へ視点をなめらかに回します。うまく回すと少しずつ加速します。速いほどゆっくり回すのがコツです。</p><p class="note"><b>バニホ</b>　スライディングジャンプのあと、着地のたびにジャンプを押し直します。押しっぱなしでは続きません。連続すると跳ぶ高さは低くなり、ダッシュを超えた勢いは少しずつ減りますが、ダッシュの速さは残ります。シールド回復中に歩くより速く動けます。</p></details>
+<details><summary>速く動くコツ（よじ登り・武器をしまう・壁ジャン・ストレイフ・バニホ）</summary><p class="note"><b>よじ登り</b>　壁に向かって前進しながらジャンプすると、縁に手をかけて登ります。<br><b>スーパーグライド</b>　登りきる直前にジャンプ、すぐしゃがみで、勢いよく滑り出します。<br><b>武器をしまう</b>　3キーで武器をしまうと、ダッシュが約15%速くなります。もう一度3キーを押すか、撃つ、武器を選ぶ、のどれかで取り出します。取り出すまで約0.4秒は撃てません。</p><p class="note"><b>壁ジャン</b>　スライディングジャンプで壁へ飛び、当たる瞬間に前進キーを離してジャンプを押します。足が床から0.5〜1.2mの低い位置で跳ぶほど高く上がり、それより上では横へ押し出されるだけです。高く跳べるのは着地するまで1回です。</p><p class="note"><b>タップストレイフ</b>　ジャンプした直後（0.2秒以内が最も強い）に視点を曲がりたい方へ振り、「前進」に割り当てたホイールを回します。</p><p class="note"><b>エアストレイフ</b>　空中で前進キーを離し、左右キーと同じ方向へ視点をなめらかに回します。うまく回すと少しずつ加速します。速いほどゆっくり回すのがコツです。</p><p class="note"><b>バニホ</b>　スライディングジャンプのあと、着地のたびにジャンプを押し直します。押しっぱなしでは続きません。連続すると跳ぶ高さは低くなり、ダッシュを超えた勢いは少しずつ減りますが、ダッシュの速さは残ります。シールド回復中に歩くより速く動けます。</p></details>
 <details><summary>キー割り当て</summary><div id="keys"></div></details>
 <p class="cred">効果音：elevenlabs.io で生成（無料プラン）　BGM、人のモデルと動き：CC0の素材</p>
 </div></main>
@@ -78,11 +78,12 @@ label.s{display:grid;grid-template-columns:200px minmax(0,1fr) 40px;gap:10px;ali
 #score{left:50%;top:12px;transform:translateX(-50%);display:flex;align-items:stretch;border-radius:6px;overflow:hidden;background:var(--plate);text-align:center}
 #score div{padding:2px 16px;font-size:32px;line-height:44px;min-width:72px}#score .a{background:#0c8794}#score .f{background:#d1341a}#score .t{font-size:23px;min-width:92px}
 #goal{left:50%;top:64px;transform:translateX(-50%);font-size:14px;white-space:nowrap}
+#winfo{display:flex;gap:12px;align-items:center}#winfo svg{flex:none;fill:currentColor}#lead{left:50%;top:84px;transform:translateX(-50%);font-size:13px;font-weight:700;color:#ffd34d;white-space:nowrap}#say{left:16px;top:204px;display:grid;gap:4px;font-size:14px;justify-items:start}#say div{background:var(--plate);border-radius:4px;padding:2px 10px}#pgs{inset:0}.pg{position:absolute;left:0;top:0;--k:#ffd34d;color:var(--k);font-size:13px;font-weight:700;white-space:nowrap}.pg.foe{--k:#ff6a4f}.pg i{position:absolute;left:-8px;top:-8px;width:16px;height:16px;box-sizing:border-box;border:3px solid var(--k);background:rgba(38,22,34,.55);transform:rotate(45deg)}.pg.foe i{background:var(--k)}.pg span{position:absolute;left:0;top:13px;transform:translateX(-50%)}
 #feed{right:16px;top:16px;display:grid;gap:4px;justify-items:end;font-size:15px}#feed div{background:var(--plate);border-radius:4px;padding:2px 10px}#feed .me{background:rgba(255,238,232,.92);color:var(--deep);text-shadow:none}#feed .me i{color:#b3341d}
-#feed i{font-style:normal;margin:0 8px;color:#f7c6c0}.ca{color:#5fe6f0}.cf{color:#ff8d78}#feed .me .ca{color:#067480}#feed .me .cf{color:#c22c12}
+#feed i{font-style:normal;margin:0 8px;color:#f7c6c0}.ca{color:#5fe6f0}.cf{color:#ff8d78}#feed .kl{background:#ffd34d;color:var(--deep);text-shadow:none}#feed .me .ca{color:#067480}#feed .me .cf{color:#c22c12}
 #vit{left:24px;bottom:24px;width:min(300px,36vw)}#vit b{font-weight:900;font-size:18px}
 .bar{height:12px;background:rgba(38,22,34,.7);margin-top:5px;display:flex;gap:3px}.bar i{display:block;height:100%;flex:1;position:relative;overflow:hidden;background:rgba(255,255,255,.14)}.bar i::before{content:"";position:absolute;inset:0;background:var(--c,#fff);transform-origin:0 0;transform:scaleX(var(--v,1))}
-#hpb{height:17px}#cells{font-size:15px;margin-top:6px}
+#shb{background:none}#shb i{background:rgba(38,22,34,.7)}#evw{display:flex;align-items:center;gap:8px;margin-top:3px}#evw small{font-size:12px;white-space:nowrap;min-width:64px}#evo{flex:1;height:4px;background:rgba(38,22,34,.7);position:relative}#evo::before{content:"";position:absolute;inset:0;background:var(--c);transform-origin:0 0;transform:scaleX(var(--v,0))}#hpb{height:17px}#cells{font-size:15px;margin-top:6px}
 #gun{right:24px;bottom:24px;text-align:right}#ammo{font-size:58px;line-height:1}#ammo small{font-size:24px;opacity:.8}#gname{font-weight:900;font-size:18px}#gother{font-size:14px;opacity:.85}
 #abil{left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:10px}
 .ab{width:92px;text-align:center;background:var(--plate);border-radius:6px;padding:5px 4px;position:relative;overflow:hidden;font-size:14px;line-height:1.35}.ab::before{content:"";position:absolute;inset:0;background:rgba(240,137,156,.5);transform-origin:0 100%;transform:scaleY(var(--v,0))}.ab.ok{background:var(--salt);color:var(--deep);text-shadow:none}.ab.ok::before{display:none}.ab b,.ab span{position:relative;display:block}.ab b{font-size:19px;line-height:1.2}
@@ -101,7 +102,7 @@ label.s{display:grid;grid-template-columns:200px minmax(0,1fr) 40px;gap:10px;ali
 #vig{inset:0;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(214,32,20,.75))}
 #scope{inset:0;background:radial-gradient(circle at center,transparent 0 calc(var(--r,37)*1vh),rgba(21,10,18,var(--sv,1)) calc(var(--r,37)*1vh + .4vh))}#scope svg{position:absolute;left:50%;top:50%;width:100vh;height:100vh;transform:translate(-50%,-50%);overflow:visible}
 .scp{display:flex;justify-content:center;margin:8px 0}.scp>div{width:170px;height:170px;border-radius:50%;border:5px solid #150a12;overflow:hidden;background:linear-gradient(90deg,#8fb9c9 0 34%,#c97f6b 34% 67%,#efe6df 67%)}.scp svg{width:100%;height:100%;display:block}
-.dn{position:absolute;left:0;top:0;font-size:24px;will-change:transform}
+.dn{position:absolute;left:0;top:0;font-size:29px;transform-origin:0 50%;will-change:transform}
 .dir{left:50%;top:50%;width:0;height:0}.dir::before{content:"";position:absolute;left:-34px;top:-150px;width:68px;height:16px;border-top:7px solid var(--foe);border-radius:50%}
 #dead{left:50%;top:26%;transform:translateX(-50%);text-align:center;font-weight:900;font-size:26px;white-space:nowrap}#dead small{display:block;font-size:17px;font-weight:700}
 #board{left:50%;top:50%;transform:translate(-50%,-50%);width:min(1000px,94vw)}
@@ -124,8 +125,8 @@ label.s{display:grid;grid-template-columns:200px minmax(0,1fr) 40px;gap:10px;ali
 <div id="hud" hidden>
 <div id="vig"></div><div id="hfx"></div><div id="scope" hidden></div><canvas id="map" width="352" height="352"></canvas>
 <div id="score" class="n"><div class="a" id="sa">0</div><div class="t" id="time">6:00</div><div class="f" id="sf">0</div></div><div id="goal"></div>
-<div id="feed" aria-live="off"></div>
-<div id="vit"><b id="pname"></b><div class="bar" id="shb"><i></i><i></i><i></i><i></i></div><div class="bar" id="hpb"><i></i></div><div id="cells"></div></div>
+<div id="lead"></div><div id="feed" aria-live="off"></div><div id="say" aria-live="off"></div><div id="pgs"></div>
+<div id="vit"><b id="pname"></b><div id="evw"><span id="evo"></span><small id="evt"></small></div><div class="bar" id="shb"><i></i><i></i><i></i><i></i><i></i></div><div class="bar" id="hpb"><i></i></div><div id="cells"></div></div>
 <div id="abil"><div class="ab" id="aq"><b class="n">Q</b><span></span></div><div class="ab" id="az"><b class="n">Z</b><span></span></div><div class="ab" id="ag"><b class="n">G</b><span></span></div></div>
 <div id="gun"><div id="ammo" class="n"></div><div id="gname"></div><div id="gother"></div></div>
 <div id="x"><i></i><i></i><i></i><i></i><i></i></div><svg id="hit" viewBox="0 0 34 34"><path d="M3 3l8 8M31 3l-8 8M3 31l8-8M31 31l-8-8"/></svg>

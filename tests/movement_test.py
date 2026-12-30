@@ -10,7 +10,7 @@ with sync_playwright() as p:
     pg.click('summary >> nth=1');pg.click('summary >> nth=2');pg.click('[data-t="1"]');pg.click('[data-t="2"]');print(pg.evaluate('SALT.S.b.jump'));print(pg.evaluate("[SALT.S.b.fwd,SALT.S.b.next]"));pg.evaluate("document.querySelectorAll('summary')[1].scrollIntoView()");pg.screenshot(path='m1.png')
     pg.evaluate("SALT.start()")
     for r in pg.evaluate("""()=>{const G=SALT,m=G.me,o=[];G.g.t=1e6;const hs=()=>Math.hypot(m.vel.x,m.vel.z),dg=()=>Math.round(Math.atan2(m.vel.z,m.vel.x)*57.3),f=v=>+v.toFixed(2);
-     const S=()=>{m.hp=m.sh=100;for(const a of G.a)if(!a.me){a.alive=false;a.rt=99}G.step(1/60);G.viewStep(1/60)},clr=()=>{for(const k in G.K)G.K[k]=false},put=(x,y,z,vx,vy,vz,yaw)=>{clr();m.pos.set(x,y,z);m.vel.set(vx,vy,vz);m.yaw=yaw;m.ground=false;m.wl=null;m.wT=-9;m.jT=-9;m.jb=-9;m.hook=m.zip=null;m.slide=0;m.h=1.8};
+     const S=()=>{m.hp=m.sh=100;for(const a of G.a)if(!a.me){a.alive=false;a.rt=99}G.step(1/60);G.viewStep(1/60)},clr=()=>{for(const k in G.K)G.K[k]=false},put=(x,y,z,vx,vy,vz,yaw)=>{clr();m.pos.set(x,y,z);m.vel.set(vx,vy,vz);m.yaw=yaw;m.ground=false;m.wl=null;m.wT=-9;m.jT=-9;m.jb=-9;m.hook=m.zip=null;m.slide=0;m.h=1.8;m.man=null};
      const H=.0254,hu=v=>Math.round(v/H);let top;
      const free0=(yaw)=>{put(-44,0,-28,0,0,0,yaw);m.pos.set(-44,0,-26);m.ground=true;m.slT=0;m.landV=0;m.lT=-9;m.foot=0};
      free0(Math.PI);G.K.fwd=true;for(let i=0;i<30;i++)S();o.push('walk '+hu(hs())+' (173.5)');G.K.sprint=true;for(let i=0;i<30;i++)S();o.push('sprint '+hu(hs())+' (260)');
