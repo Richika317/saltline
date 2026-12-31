@@ -214,8 +214,8 @@ ${BCUT}bool lin=kind>19.5&&!gl_FrontFacing;if(kind>19.5)kind=1.;aOut=aa;vec3 p=v
 if(lin){col=uLn*(1.+.05*sin(p.x*900.+p.y*900.)*sin(p.x*900.-p.y*900.));mt=0.;dE=vec3(0.);}
 tBias=-.0085;cL=1.;
 vec3 amb=uShade/max(uShade.b,.01);
-if(kind<.5){tW=vec2(-.10,.02);cL=2.;shK=vec3(.98,.86,.85)*mix(vec3(1.),amb,.28);}
-else if(kind>7.5&&kind<8.5){float sk=smoothstep(.02,.10,col.r-col.b)*smoothstep(.55,.72,col.r);tW=mix(tW,vec2(-.10,.0),sk);shK=mix(vec3(.72,.66,.76)*mix(vec3(1.),amb,.4),vec3(.96,.79,.77)*mix(vec3(1.),amb,.28),sk);}
+if(kind<.5){tW=vec2(-.20,-.04);cL=2.;shK=vec3(1.,.835,.80)*mix(vec3(1.),amb,.10);}
+else if(kind>7.5&&kind<8.5){float sk=smoothstep(.02,.10,col.r-col.b)*smoothstep(.55,.72,col.r);tW=mix(tW,vec2(-.10,.0),sk);shK=mix(vec3(.72,.66,.76)*mix(vec3(1.),amb,.4),vec3(.98,.80,.77)*mix(vec3(1.),amb,.12),sk);}
 else if(kind>2.5&&kind<3.5){tW=vec2(-.16,.10);shK=clamp(col*.34+.58,0.,1.)*vec3(.95,.90,.95)*mix(vec3(1.),amb,.20);}
 else if(kind>3.5&&kind<6.5||kind>11.5&&kind<12.5){tW=vec2(-2.,-1.5);tBias=-.02;shK=mix(uShade,vec3(1.),.35);if(kind>5.5&&kind<6.5)dE=col*.35;}
 else if(kind<8.5||kind>15.5)shK=mix(vec3(.82,.735,.815)*mix(vec3(1.),amb,.34),vec3(.80,.62,.60),mt);
@@ -256,9 +256,9 @@ const CLN=10;   // すその骨の本数（make_chars.py の CLN と同じ）
 const RIGS={};for(const c in BM.chars){const d=BM.chars[c],J=bin(Float32Array,d.joints,NBONE*3),jp=i=>V(J[i*3],J[i*3+1],J[i*3+2]),q=bin(Int16Array,d.pos,d.nv*3),pos=new Float32Array(d.nv*3);for(let i=0;i<pos.length;i++)pos[i]=d.lo[i%3]+(q[i]+32768)/65535*(d.hi[i%3]-d.lo[i%3]);
  const loc=BM.bones.map((b,i)=>b.p<0?V():jp(i).sub(jp(b.p)).applyQuaternion(BINDQ[b.p].clone().invert())),inv=BM.bones.map((b,i)=>new T.Matrix4().compose(jp(i),BINDQ[i],V(1,1,1)).invert());for(let k=0;k<CLN;k++)for(let j=0;j<3;j++){const i=(k*4+j)*3;inv.push(new T.Matrix4().makeTranslation(-d.cj[i],-d.cj[i+1],-d.cj[i+2]))}for(let k=0;k<d.hj.length/12;k++)for(let j=0;j<3;j++){const i=(k*4+j)*3;inv.push(new T.Matrix4().makeTranslation(-d.hj[i],-d.hj[i+1],-d.hj[i+2]))}
  const BP=BM.body.map(jp),BAX=BM.body.map((bi,k)=>{const ch=PAR.indexOf(k);return ch<0?V(0,1,0):BP[ch].clone().sub(BP[k]).normalize()});for(const [k,ch]of CHAIN)BAX[slot(k)].copy(BP[slot(ch)]).sub(BP[slot(k)]).normalize();
- RIGS[c]={d,pos,qpos:q,skin:bin(Uint8Array,d.skin,d.nv*4),wgt:bin(Uint8Array,d.wgt,d.nv*4),nor:bin(Int8Array,d.nor,d.nv*4),uv:bin(Uint16Array,d.uv,d.nv*2),kind:bin(Uint8Array,d.kind,d.nv),sway:bin(Uint8Array,d.sway,d.nv),line:bin(Uint8Array,d.line,d.nv),ao:bin(Uint8Array,d.ao,d.nv),mi:bin(Uint32Array,d.mi,d.nm),mo:bin(Int8Array,d.mo,d.nm*6),ms:d.ms,lod:d.lod.map(l=>bin(Uint32Array,l[0],l[1])),idx:bin(Uint32Array,d.idx,d.ni),loc,inv,jp,LP:BM.body.map(bi=>loc[bi]),BP,BAX,k:d.k,reach:(BP[slot('lowerarm_l')].distanceTo(BP[slot('upperarm_l')])+BP[slot('hand_l')].distanceTo(BP[slot('lowerarm_l')]))/.55}}
+ RIGS[c]={d,pos,qpos:q,skin:bin(Uint8Array,d.skin,d.nv*4),wgt:bin(Uint8Array,d.wgt,d.nv*4),nor:bin(Int16Array,d.nor,d.nv*3),uv:bin(Uint16Array,d.uv,d.nv*2),kind:bin(Uint8Array,d.kind,d.nv),sway:bin(Uint8Array,d.sway,d.nv),line:bin(Uint8Array,d.line,d.nv),ao:bin(Uint8Array,d.ao,d.nv),mi:bin(Uint32Array,d.mi,d.nm),mo:bin(Int8Array,d.mo,d.nm*6),ms:d.ms,lod:d.lod.map(l=>bin(Uint32Array,l[0],l[1])),idx:bin(Uint32Array,d.idx,d.ni),loc,inv,jp,LP:BM.body.map(bi=>loc[bi]),BP,BAX,k:d.k,reach:(BP[slot('lowerarm_l')].distanceTo(BP[slot('upperarm_l')])+BP[slot('hand_l')].distanceTo(BP[slot('lowerarm_l')]))/.55}}
 // 体の形（3段階の細かさ）。sway=ゆれやすさ（髪とすそ）、mb と mj=まばたきと笑顔の動く量
-function charGeo(look,foe){const R=RIGS[look],cls=look.replace('2','');if(R.geo)return foe?R.geoE:R.geo;const n0=R.d.nv,P=[...R.pos],N=[],U=[],K=[...R.kind],SI=[...R.skin],SW=[...R.wgt],EX=[];for(let i=0;i<n0;i++){N.push(R.nor[i*4]/127,R.nor[i*4+1]/127,R.nor[i*4+2]/127);U.push(R.uv[i*2]/65535,R.uv[i*2+1]/65535)}
+function charGeo(look,foe){const R=RIGS[look],cls=look.replace('2','');if(R.geo)return foe?R.geoE:R.geo;const n0=R.d.nv,P=[...R.pos],N=[],U=[],K=[...R.kind],SI=[...R.skin],SW=[...R.wgt],EX=[];for(let i=0;i<n0;i++){N.push(R.nor[i*3]/32767,R.nor[i*3+1]/32767,R.nor[i*3+2]/32767);U.push(R.uv[i*2]/65535,R.uv[i*2+1]/65535)}
  // 能力に関わる装備：ひとつの骨にだけ付く固い部品。座標は、両腕を横に広げた姿勢での位置。関節の位置は体格ごとに違うので、J('骨の名前') を基準に置く
  const KN={hard:10,patch:11,pouch:13,glow:14,steel:15},J=n=>R.jp(boneI(n));
  const put=(bone,g,m,o,x,y,z,rx=0,ry=0,rz=0)=>{g.applyMatrix4(mx(o.x+x,o.y+y,o.z+z,rx,ry,rz));const b=P.length/3,bi=boneI(bone),p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));U.push(.5,.5);K.push(KN[m]);SI.push(bi,0,0,0);SW.push(255,0,0,0)}if(g.index)for(const i of g.index.array)EX.push(b+i);else for(let i=0;i<p.count;i++)EX.push(b+i)};
@@ -298,7 +298,7 @@ function gaze(a,m,dt){let ty=0,tp=0,hk=.25;m.hy=m.hy||0;m.hp=m.hp||0;m.ey=m.ey||
 const _sv=V();function flow(a,m,dt){const y=a.yaw,sn=Math.sin(y),cs=Math.cos(y),w=wrap(y-(m.yw??y))/Math.max(dt,.004);m.yw=y;_sv.set(-(a.vel.x*cs-a.vel.z*sn)*.026+clamp(w,-9,9)*.013,-clamp(a.vel.y,-9,9)*.016+Math.hypot(a.vel.x,a.vel.z)*.004,(a.vel.x*sn+a.vel.z*cs)*-.026);
  _sv.x+=Math.sin(now*1.7+m.ph*9)*.007;_sv.z+=Math.sin(now*1.3+m.ph*5)*.006+Math.abs(Math.sin(m.ph*6.283*1))*Math.min(1,Math.hypot(a.vel.x,a.vel.z)/6)*.02;m.vs=m.vs||V();m.vs.addScaledVector(_sv.sub(m.sv),dt*150).multiplyScalar(Math.exp(-dt*9));m.sv.addScaledVector(m.vs,dt);if(m.sv.length()>.24)m.sv.setLength(.24);m.own.uSw.value.copy(m.sv);m.own.uS2.value.lerp(m.sv,1-Math.exp(-dt*7));   // 毛先やすそは、根元より遅れて動く（位相差）
  gaze(a,m,dt);
- m.bk-=dt;if(m.bk<-.16)m.bk=Math.random()<.14?.10:1-Math.log(1-Math.random())*2.4;const b=!a.alive?1:m.bk<0?Math.sin(-m.bk/.16*Math.PI):0;m.joy=damp(m.joy,a.smile>now||m.near||ACO.joy?1:0,10,dt);m.eyc=damp(m.eyc||0,Math.max(ACO.ey||0,clamp((.32-(now-a.hurtT))/.12,0,1)*.62),22,dt);m.own.uJy.value=m.joy*m.ms;m.own.uBl.value=Math.max(b,m.eyc)*(1-m.joy)*m.ms}
+ m.bk-=dt;if(m.bk<-.16)m.bk=Math.random()<.14?.10:1-Math.log(1-Math.random())*2.4;const b=!a.alive?1:m.bk<0?Math.sin(-m.bk/.16*Math.PI):0;m.joy=damp(m.joy,a.smile>now||m.near||ACO.joy?1:0,20,dt);m.eyc=damp(m.eyc||0,Math.max(ACO.ey||0,clamp((.32-(now-a.hurtT))/.12,0,1)*.62),22,dt);m.own.uJy.value=m.joy*m.ms;m.own.uBl.value=Math.max(b,m.eyc)*(1-m.joy)*m.ms}
 
 /* ===== 体の動き =====
  動きの素材は使わず、全部ここの計算で作る。考え方は、持ち主の「ローグアセント 10の試練」の動き（rig.js）から：
