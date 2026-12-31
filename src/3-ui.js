@@ -216,7 +216,7 @@ function hud(dt){const a=me,w=W_(a),d=w.d,W=innerWidth,H=innerHeight;txt('sa',''
  const B=$('board'),show=!!K.score&&!G.over;if(show&&(B.hidden||(boardT-=dt)<0)){boardT=.25;B.innerHTML=table()}B.hidden=!show;pingStep(dt);txt('lead',G.kl?`キルリーダー　${G.kl.name}　${G.kl.k}`:'');drawMap()}
 
 /* ===== 試合 ===== */
-function clearMatch(){for(const a of actors){scene.remove(a.m.root);if(a.m.tag)a.m.tag.material.map.dispose()}actors=[];for(const n of nades.splice(0))scene.remove(n.m);for(const s of domes.splice(0))scene.remove(s.m);strikes.length=0;$('feed').textContent='';bullets.length=0;decalClear();for(const n of nums.splice(0))n.el.remove();for(const d of dirs.splice(0))d.el.remove();for(const q of pings.splice(0))q.el.remove();$('say').textContent='';showClear();me=null}
+function clearMatch(){for(const a of actors){dropChar(a.m)}actors=[];for(const n of nades.splice(0))scene.remove(n.m);for(const s of domes.splice(0))scene.remove(s.m);strikes.length=0;$('feed').textContent='';bullets.length=0;decalClear();for(const n of nums.splice(0))n.el.remove();for(const d of dirs.splice(0))d.el.remove();for(const q of pings.splice(0))q.el.remove();$('say').textContent='';showClear();me=null}
 // 遊ぶマップ。おまかせなら、前と違うものを選ぶ
 const mapPick=()=>MAPS[S.map]?S.map:pick(Object.keys(MAPS).filter(k=>k!=MAP));
 // 見せるための隊員：タイトル、メニュー、結果の画面で、カメラの前に立たせる
@@ -225,7 +225,7 @@ let SHOWN=[],SSV=1;
 function showFine(on){const v=on&&S.q?1.6:1,c=sun.shadow.camera,w=on?9:Math.hypot(BX,BZ)*.86+4,h=on?9:w*.8;POST.foc=on?(titleOn?4.6:3.7):0;
  Object.assign(c,{left:-w,right:w,top:h,bottom:-h});if(on)sun.target.position.set(...MAPS[MAP].show.slice(0,3));else sun.target.position.set(0,0,0);
  sun.position.copy(SUN).multiplyScalar(110).add(sun.target.position);sun.target.updateMatrixWorld();c.updateProjectionMatrix();if(v!=SSV){SSV=v;size()}}
-const showClear=()=>{for(const a of SHOWN)scene.remove(a.m.root);SHOWN=[];showFine(false)};
+const showClear=()=>{for(const a of SHOWN)dropChar(a.m);SHOWN=[];showFine(false)};
 // メニューと結果の画面で、キャラをよく見る：何もない所を左右にドラッグで回す、上下にドラッグで高さ、ホイールで近づく、ダブルクリックで戻す
 const VW={r:0,rt:0,z:0,zt:0,h:0,ht:0,on:false,reset(){this.rt=Math.round(this.rt/6.2832)*6.2832;this.zt=this.ht=0}};
 {const bare=e=>G&&!titleOn&&SHOWN.length&&(G.demo&&e.target.id=='menu'&&e.clientX<$('menu').clientWidth||G.res&&e.target.id=='over');
