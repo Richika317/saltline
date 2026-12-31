@@ -21,5 +21,11 @@ with sync_playwright() as p:
     print('burst',pg.evaluate("""()=>{const G=SALT,m=G.me;arm('br',8);for(let i=0;i<30;i++)S1();G.K.fire=true;G.J.fire=true;S1();S1();G.K.fire=false;const a=m.shots;for(let i=0;i<60;i++)S1();return '1回押して '+(m.w[0].d.mag-m.w[0].ammo)+' 発（3）'}"""))
     print('charge',pg.evaluate("""()=>{const G=SALT,m=G.me;arm('rg',8);for(let i=0;i<30;i++)S1();G.K.fire=true;for(let i=0;i<20;i++)S1();G.K.fire=false;for(let i=0;i<30;i++)S1();const c=m.w[0].ammo;G.K.fire=true;let n=0;while(m.w[0].ammo==c&&n<99){S1();n++}G.K.fire=false;return '途中で離すと残り '+c+'（6）、ためる時間 '+(n/60).toFixed(2)+' 秒（.45）'}"""))
     print('swap',pg.evaluate("""()=>{const G=SALT,m=G.me;arm('br',8);m.w[1]={id:'ar',d:G.W.ar,ammo:28};for(let i=0;i<30;i++)S1();G.K.fire=true;G.J.fire=true;S1();G.K.fire=false;G.J.w2=true;for(let i=0;i<60;i++)S1();return '持ち替えると連射は止まる：ツムジの残り '+m.w[1].ammo+'（28）'}"""))
-    print('bots',pg.evaluate("""()=>{const G=SALT,K={},T={};let sec=0,still=0;for(let r=0;r<4;r++){G.setup(true);let t=0;for(;t<300&&Math.max(...G.g.sc)<50;t+=1/60)G.step(1/60);sec+=t;for(const a of G.a){const i=a.w[0].id;K[i]=(K[i]||0)+a.k;T[i]=(T[i]||0)+a.d}if(G.a.some(a=>isNaN(a.pos.x+a.yaw+a.pitch)))return 'NaN'}return '平均 '+Math.round(sec/4)+' 秒　キル/デス '+Object.keys(K).map(i=>i+' '+K[i]+'/'+T[i]).join('  ')+'　残った弾 '+G.bullets.length}"""))
+    # 長い計算を1回で呼ぶと、ブラウザの中にたまる物が片付かず、記憶が足りなくなって落ちる。30秒分ずつに分ける
+    pg.evaluate("()=>{window.BK={K:{},T:{},sec:0,nan:0}}")
+    for r in range(4):
+        pg.evaluate("()=>{const G=SALT;G.setup(true);BK.t=0}")
+        while pg.evaluate("()=>{const G=SALT,e=BK.t+30;for(;BK.t<Math.min(300,e)&&Math.max(...G.g.sc)<50;BK.t+=1/60)G.step(1/60);return BK.t<300&&Math.max(...G.g.sc)<50}"): pass
+        pg.evaluate("()=>{const G=SALT;BK.sec+=BK.t;for(const a of G.a){const i=a.w[0].id;BK.K[i]=(BK.K[i]||0)+a.k;BK.T[i]=(BK.T[i]||0)+a.d}if(G.a.some(a=>isNaN(a.pos.x+a.yaw+a.pitch)))BK.nan++}")
+    print('bots',pg.evaluate("()=>BK.nan?'NaN':'平均 '+Math.round(BK.sec/4)+' 秒　キル/デス '+Object.keys(BK.K).map(i=>i+' '+BK.K[i]+'/'+BK.T[i]).join('  ')+'　残った弾 '+SALT.bullets.length"))
     print('errors',err);b.close()
