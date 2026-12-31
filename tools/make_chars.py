@@ -206,7 +206,11 @@ HC = np.array([0, CHIN + .108, .004])   # 頭の中心。顔と髪は、ここ�
 def round_n(k): return lambda G, N: norm(norm(G - HC) * k + N * (1 - k))
 W_HEAD = bw(Head=1.)
 
+_hW0 = hW
+def set_face(w=1., jaw=1., chin=1., ex=.0402, ew=.0208, eh=.0194, ey=.0770, ny=.0470, my=.0262, cheek=1.):   # 1人ずつの顔立ち：輪郭（w=全体の幅、jaw=ほおからあご、chin=あご先、cheek=ほお骨のふくらみ）と、目・鼻・口の位置と大きさ
+    g = globals(); g['hW'] = lambda y: _hW0(y) * w * (1 + (jaw - 1) * ss(.085, .030, y)) * (1 + (chin - 1) * ss(.026, .006, y)) * (1 + (cheek - 1) * np.exp(-((np.asarray(y) - .052) / .022) ** 2)); g.update(EX=ex, EW=ew, EH=eh, EY=ey, NY=ny, MY=my); p_, y_ = np.meshgrid(np.linspace(-1.35, 1.35, 221), np.linspace(0, .195, 171)); q = head_at(p_, y_); g['_fz'] = LinearNDInterpolator(q[..., [0, 1]].reshape(-1, 2), q[..., 2].ravel()); g['_fn'] = NearestNDInterpolator(q[..., [0, 1]].reshape(-1, 2), q[..., 2].ravel())
 def face(b, D):
+    set_face(**D.get('face', {}))
     ph = np.r_[np.linspace(-np.pi, -1.30, 15), np.linspace(-1.22, 1.22, 73), np.linspace(1.30, np.pi, 15)]; st = np.r_[np.linspace(0, .045, 6), np.linspace(.06, .50, 38), np.linspace(.54, 1, 12)]
     yb = hYB(np.abs(ph)); Yg = yb[None] * (1 - st[:, None]) + HH * st[:, None]; G = head_at(np.broadcast_to(ph[None], Yg.shape), Yg); und = []   # あごの下は、丸めて首へ向けて閉じる
     cf = np.clip(np.cos(ph), 0, 1)
@@ -214,13 +218,17 @@ def face(b, D):
     G = np.concatenate([np.array(und), G])[::-1]; sk = D['skin']
     def paint(p):
         x, y = p.X, p.Y - CHIN; ax = np.abs(x); fr = p.Z < .0; p.fill(sk[0]); d = lambda cx, cy, rx, ry: np.exp(-((ax - cx) / rx) ** 2 - ((y - cy) / ry) ** 2) * fr
-        p.put(d(.0520, .0560, .0170, .0090) * .24, sk[2]); p.put(d(.058, .058, .02, .017) * .12, sk[2])   # ほおの赤み（うすく広く）
+        bl = D.get('blush', 1.); p.put(d(EX + .0118, EY - .0212, .0170, .0090) * .24 * bl, sk[2]); p.put(d(EX + .0178, EY - .0190, .02, .017) * .12 * bl, sk[2])   # ほおの赤み（うすく広く）
         p.put(d(0, NY - .0046, .0036, .0013) * .62, sk[1]); p.put(d(0, NY - .0010, .0046, .0032) * .16, sk[2]); p.put(np.exp(-((x + .0010) / .0013) ** 2 - ((y - NY - .0012) / .0014) ** 2) * fr * .75, '#ffffff')
-        p.put(d(0, MY - .0068, .0062, .0014) * .30, sk[1]); p.put(d(0, MY - .0012, .0066, .0022) * .24, sk[2]); p.put(d(.0410, EY + .0275, .020, .0045) * .16, sk[1])
+        p.put(d(0, MY - .0068, .0062, .0014) * .30, sk[1]); p.put(d(0, MY - .0012, .0066, .0022) * .24, sk[2]); p.put(d(EX, EY + .0275, .020, .0045) * .16, sk[1])
+        for fx, fy, fr_ in D.get('dots', ()): p.put(ss(fr_ * 1.25, fr_ * .75, np.hypot((x if fx < 0 or D.get('dot1') else ax) - fx, y - fy)) * fr * D.get('dotal', .55), D.get('dotc', sk[1]))   # そばかす、ほくろ
+        if D.get('shadow'): c_, a_ = D['shadow']; p.put(np.exp(-((ax - EX - EW * 1.02) / (EW * .46)) ** 2 - ((y - EY - EH * .34 - (ax - EX - EW) * .55) / (EH * .42)) ** 2) * fr * a_, c_)   # 目じりの色
+        if D.get('hatch'): p.put(ss(.0009, .0004, np.abs((((ax - EX - .010) * 1. + (y - EY + .0225) * .55) / .0058 % 1) - .5) * .0058) * ss(1.1, .8, np.hypot((ax - EX - .0115) / .0095, (y - EY + .0225) / .0042)) * fr * .55, sk[2])   # 照れたほおの斜線
+        if D.get('lip'): p.put(np.exp(-(x / .0072) ** 2 - ((y - MY + .0012) / .0026) ** 2) * fr * .55, D['lip'])
         p.put((1 - ss(.0, .007, y - hYB(np.abs(np.arctan2(x, -p.Z))))) * .24, sk[1]); p.put((p.Z > .0) * ss(.11, .04, y) * .35, sk[1]); hl = D.get('hairline', .150); p.put(ss(hl - .050, hl, y + ax * ax * 6.) * fr * .40, mix(sk[1], sk[2], .25))   # 前髪の落とす影
     surf(b, G, 'face', paint, W_HEAD, px=2200, ctr=HC, nrm=round_n(.82), rmax=720)
     for s in (-1, 1):  # 耳：外の縁と、中のくぼみ
-        c = np.array([s * .0790, CHIN + .078, .014]); v = np.linspace(0, np.pi, 13)[:, None]; a = np.linspace(0, 2 * np.pi, 21)[None]; X = np.cos(a) * np.sin(v); Yy = np.cos(v) * np.ones_like(a); Zz = np.sin(a) * np.sin(v); dn = np.exp(-((Zz + .10) / .5) ** 2 - ((Yy - .1) / .55) ** 2) * (X > 0); G = np.stack([c[0] + s * (X * .0066 * (1 - .75 * dn) + Zz * .0060), c[1] + Yy * .0205 - Zz * .002, c[2] + Zz * .0125 * (1 + .28 * Yy)], 2)
+        c = np.array([s * (float(hW(.078)) + .0018), CHIN + .078, .014]); v = np.linspace(0, np.pi, 13)[:, None]; a = np.linspace(0, 2 * np.pi, 21)[None]; X = np.cos(a) * np.sin(v); Yy = np.cos(v) * np.ones_like(a); Zz = np.sin(a) * np.sin(v); dn = np.exp(-((Zz + .10) / .5) ** 2 - ((Yy - .1) / .55) ** 2) * (X > 0); G = np.stack([c[0] + s * (X * .0066 * (1 - .75 * dn) + Zz * .0060), c[1] + Yy * .0205 - Zz * .002, c[2] + Zz * .0125 * (1 + .28 * Yy)], 2)
         surf(b, G, 'face', lambda p: p.fill(sk[0]).put(np.exp(-((p.Y - c[1] - .001) / .0115) ** 2 - ((p.Z - c[2] + .001) / .0060) ** 2) * .55, sk[1]).put(np.exp(-((p.Y - c[1] - .001) / .0060) ** 2 - ((p.Z - c[2] + .002) / .0030) ** 2) * .35, sk[2]), W_HEAD, px=700, ctr=c)
     G = np.array([ring(.0285 + .016 * t ** 2.4, .0290 + .008 * t ** 2, .031 + .018 * t ** 2, .020 + .006 * t, y, n=28) for t, y in [(1 - i / 9, CHIN - .100 + i / 9 * .124) for i in range(10)]])[::-1]   # 首
     surf(b, G, 'body', lambda p: p.fill(sk[0]).put(ss(CHIN - .060, CHIN - .005, p.Y) * .72 * ss(.04, -.01, p.Z), sk[1]).put(np.exp(-((np.abs(p.X) - .012 - (p.Y - CHIN + .09) * .22) / .0035) ** 2) * (p.Z < 0) * ss(CHIN - .02, CHIN - .06, p.Y) * .22, sk[1]), lambda P: (lambda k: k[:, None] * W_HEAD + (1 - k[:, None]) * bw(neck_01=1.) * 1.)(ss(CHIN - .07, CHIN + .010, P[:, 1])), px=500, ctr=np.array([0, CHIN - .04, .02]))
@@ -239,7 +247,13 @@ class Draw:  # 拡大して描いて縮める図形描き。座標は目の単�
 def curve(P, n=60): P = np.array(P, float); t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; q = np.linspace(0, t[-1], n); return np.stack([PchipInterpolator(t, P[:, 0])(q), PchipInterpolator(t, P[:, 1])(q)], 1)
 def stroke(P, w0): # 太さの変わる線の形。w0=[(位置0〜1, 太さ)…]
     P = np.asarray(P); T = np.gradient(P, axis=0); T /= np.maximum(np.linalg.norm(T, axis=1, keepdims=True), 1e-9); N = np.stack([-T[:, 1], T[:, 0]], 1); w = tab(w0)(np.linspace(0, 1, len(P)))[:, None]; return np.r_[P + N * w, (P - N * w)[::-1]]
-SHAPES = {  # 目の形：上まぶた（目頭→目じり）と下まぶた
+SHAPES = {
+    'tsuri': ([(-1.0, -.42), (-.84, .02), (-.5, .46), (-.02, .72), (.48, .78), (.90, .62), (1.12, .34)], [(-1.0, -.42), (-.76, -.66), (-.36, -.82), (.1, -.82), (.56, -.58), (.92, -.10), (1.12, .34)]),   # つり目
+    'maru': ([(-.96, -.16), (-.84, .34), (-.5, .76), (0, .92), (.5, .80), (.86, .40), (1.0, -.06)], [(-.96, -.16), (-.82, -.58), (-.44, -.88), (.02, -.97), (.5, -.86), (.86, -.52), (1.0, -.06)]),   # まんまる
+    'tare': ([(-.98, -.02), (-.80, .36), (-.42, .60), (.02, .60), (.46, .40), (.82, .00), (1.06, -.48)], [(-.98, -.02), (-.84, -.42), (-.46, -.74), (.02, -.90), (.48, -.92), (.84, -.76), (1.06, -.48)]),   # たれ目
+    'jito': ([(-1.0, -.10), (-.88, .20), (-.5, .29), (0, .31), (.5, .29), (.88, .18), (1.04, -.12)], [(-1.0, -.10), (-.84, -.52), (-.46, -.80), (.0, -.90), (.48, -.84), (.86, -.56), (1.04, -.12)]),   # 眠たげな半目
+    'kire': ([(-1.08, -.36), (-.84, -.04), (-.42, .25), (.06, .39), (.56, .41), (.98, .28), (1.26, .06)], [(-1.08, -.36), (-.80, -.52), (-.42, -.66), (.06, -.70), (.54, -.58), (.94, -.27), (1.26, .06)]),   # 切れ長
+    'koi': ([(-.96, -.06), (-.82, .42), (-.46, .80), (.02, .88), (.50, .68), (.86, .18), (1.02, -.34)], [(-.96, -.06), (-.84, -.52), (-.46, -.88), (.02, -1.0), (.5, -.94), (.86, -.70), (1.02, -.34)]),   # 大きなたれ目  # 目の形：上まぶた（目頭→目じり）と下まぶた
     'round': ([(-.98, -.30), (-.84, .14), (-.52, .56), (-.08, .76), (.40, .72), (.80, .42), (1.02, .00)], [(-.98, -.30), (-.80, -.60), (-.42, -.83), (.05, -.90), (.50, -.78), (.84, -.44), (1.02, .00)]),
     'cat': ([(-1.02, -.40), (-.84, .02), (-.48, .43), (-.02, .67), (.48, .71), (.88, .51), (1.08, .20)], [(-1.02, -.40), (-.78, -.64), (-.38, -.83), (.10, -.87), (.56, -.68), (.90, -.27), (1.08, .20)]),
     'soft': ([(-.98, -.22), (-.82, .24), (-.46, .58), (.0, .70), (.46, .60), (.82, .26), (1.02, -.18)], [(-.98, -.22), (-.84, -.54), (-.48, -.80), (.0, -.89), (.46, -.83), (.84, -.58), (1.02, -.18)]),
@@ -263,6 +277,9 @@ def eyes(b, D):
         sh = ss(top(gx) - .40, top(gx) - .17, gy); d.lay(c0 * .26, sh * I, .62)   # まぶたの影
         hx_ = -s * .30   # 光は左右の目で同じ側に
         for (px, py, qx, qy, al, pw) in ((hx_, .33, .175, .205, 1., 2.4), (-hx_ * 1.05, -.50, .085, .095, .92, 2.), (hx_ * 1.42, .02, .040, .055, .85, 2.)): d.lay('#ffffff', ss(1.10, .90, (np.abs((X_ - px) / (qx / rx)) ** pw + np.abs((Y_ - py) / (qy / ry)) ** pw) ** (1 / pw)) * M, al)
+        if e.get('heart'):   # ハート形の光
+            hx, hy = (X_ - hx_ * .2) / .30, (Y_ + .46) / .24; d.lay('#ffffff', ss(.10, -.10, hx ** 2 + (hy * 1.05 - .62 * np.sqrt(np.abs(hx))) ** 2 - 1) * M, .80)
+        if e.get('spark'): [d.lay('#ffffff', ss(1.15, .85, np.abs((X_ - px) / q_) ** .6 + np.abs((Y_ - py) / (q_ * .8)) ** .6) * M, .95) for px, py, q_ in ((hx_, .30, .42), (-hx_ * 1.2, -.42, .26))]
         rgb, al = d.out(c1 * .5)
         # まつげ：細い線から太い線へ。目じりは2本だけ短くはねる。色は目頭と目じりで少し赤茶に
         q = Draw(X0, X1, Y0, Y1, w, h, 3); lw = e.get('lash', 1.); lc = lambda: np.clip(ln + (warm - ln) * np.clip(ss(-.35, -1.0, gx) * .85 + ss(.75, 1.35, gx) * .55 + ss(.0, .16, gy - top(np.clip(gx, -1, 1)) - .10) * .25, 0, 1)[..., None], 0, 1); LC = lc()
@@ -278,13 +295,13 @@ def eyes(b, D):
         shut = lambda x: -.56 + .20 * x ** 2 - .02 * x; arc = lambda x: .22 - .50 * x ** 2 - .06 * x; xc = np.clip(gx, -1, 1.05)
         for (c_, al_, lift, kind) in ((rgb, al, .0007, 'eyes'), (rg2, al2, .0015, 'lash')):
             r = b.rect(w, h); f = (lambda A: A) if s > 0 else (lambda A: A[:, ::-1]); b.image(r, f(c_), None, f(al_)); base = pos(gx, gy, lift)
-            if kind == 'eyes': y1 = shut(xc) + (gy - shut(xc)) * .02; y2 = arc(xc) + (gy - arc(xc)) * .02; B = pos(gx, y1, -.004); J = pos(gx, y2, -.004)
-            else: k = ss(-.62, -.18, gy); y1 = shut(xc) + (gy - top(xc)) * .62; y2 = arc(xc) + (gy - top(xc)) * .72; y1 = gy * (1 - k) + y1 * k; lowk = 1 - k; y2 = gy * (1 - k) + y2 * k; B = pos(gx, y1, lift); J = pos(gx, y2, lift - lowk * .006)
+            if kind == 'eyes': y1 = shut(xc) + (gy - shut(xc)) * .02; y2 = arc(xc) + (gy - arc(xc)) * .02; B = pos(gx, y1, -.004); je = D.get('joyeye', 1.); J = pos(gx, y2, -.004) if je == 1 else pos(gx, gy + (y2 - gy) * je, lift)
+            else: k = ss(-.62, -.18, gy); y1 = shut(xc) + (gy - top(xc)) * .62; y2 = arc(xc) + (gy - top(xc)) * .72; y1 = gy * (1 - k) + y1 * k; lowk = 1 - k; y2 = gy * (1 - k) + y2 * k; B = pos(gx, y1, lift); J = pos(gx, y2, lift - lowk * .006) if je == 1 else pos(gx, gy + (y2 - gy) * je, lift)
             u = (gx - X0) / (X1 - X0); u = u if s > 0 else 1 - u; v = (Y1 - gy) / (Y1 - Y0); UV = np.stack([(r[0] + 4 + u * (w - 8)) / AT, 1 - (r[1] + 4 + v * (h - 8)) / AT], 2); N, F = grid_mesh(base)
             if N[..., 2].sum() > 0: N, F = -N, F[:, ::-1]
             b.add(base.reshape(-1, 3), round_n(.8)(base, N).reshape(-1, 3), UV.reshape(-1, 2), W_HEAD, F, kind, 0, (B - base).reshape(-1, 3), (J - base).reshape(-1, 3))
     # 眉
-    P = curve(e.get('brow', [(-.95, 1.70), (-.3, 1.86), (.45, 1.88), (1.18, 1.60)])); bx = (-1.3, 1.5, 1.3, 2.3); d = Draw(*bx, 200, 72); d.lay(e.get('browc', ln), d.mask(stroke(P, [(0, .020), (.22, .052), (.65, .042), (1, .003)]))); rgb, al = d.out(e.get('browc', ln)); r = b.rect(200, 72); b.image(r, rgb, None, al); gx, gy = np.meshgrid(np.linspace(bx[0], bx[1], 14), np.linspace(bx[3], bx[2], 4))
+    P = curve(e.get('brow', [(-.95, 1.70), (-.3, 1.86), (.45, 1.88), (1.18, 1.60)])); bx = (-1.4, 1.6, 1.05, 2.45); d = Draw(*bx, 260, 122); d.lay(e.get('browc', ln), d.mask(stroke(P, [(t_, w_ * e.get('browk', 1.)) for t_, w_ in e.get('browt', [(0, .020), (.22, .052), (.65, .042), (1, .003)])]))); rgb, al = d.out(e.get('browc', ln)); r = b.rect(260, 122); b.image(r, rgb, None, al); gx, gy = np.meshgrid(np.linspace(bx[0], bx[1], 14), np.linspace(bx[3], bx[2], 4))
     for s in (-1, 1):
         def pos(y): Xw = s * (EX + gx * EW); Yw = EY + y * EH; return np.stack([Xw, Yw + CHIN, face_z(Xw, Yw) - .0014], -1)
         G = pos(gy); J = pos(gy + .16); N, F = grid_mesh(G); (N, F) = (-N, F[:, ::-1]) if N[..., 2].sum() > 0 else (N, F); u = (gx - bx[0]) / (bx[1] - bx[0]); v = (bx[3] - gy) / (bx[3] - bx[2]); UV = np.stack([(r[0] + 4 + u * (r[2] - 8)) / AT, 1 - (r[1] + 4 + v * (r[3] - 8)) / AT], 2); b.add(G.reshape(-1, 3), round_n(.8)(G, N).reshape(-1, 3), UV.reshape(-1, 2), W_HEAD, F, 'lash', 0, None, (J - G).reshape(-1, 3))
@@ -292,8 +309,17 @@ def eyes(b, D):
     sk = D['skin']; bx = (-1.2, 1.2, -1, .6); d = Draw(*bx, 168, 112); P = curve(D.get('mouth', [(-.88, .16), (-.45, -.08), (0, -.15), (.45, -.08), (.88, .16)])); d.lay(mix('#8c2f3c', sk[1], .15), d.mask(stroke(P, [(0, .01), (.12, .055), (.5, .040), (.88, .055), (1, .01)]))); d.lay(mix(sk[1], '#e8747c', .5), d.mask(stroke(curve([(-.24, -.46), (0, -.51), (.24, -.46)]), [(0, .004), (.5, .038), (1, .004)])), .8); d2 = Draw(*bx, 168, 144)
     U_ = curve([(-.98, .44), (-.5, .26), (0, .32), (.5, .26), (.98, .44)]); L_ = curve([(-.98, .44), (-.74, -.22), (-.30, -.74), (0, -.82), (.30, -.74), (.74, -.22), (.98, .44)]); sh = np.r_[U_, L_[::-1]]; M = np.asarray(d2.mask(sh), np.float32) / 255; gx, gy = d2.grid(); d2.lay('#a02a3c', M); d2.lay('#ff8c94', ss(1.05, .95, np.hypot(gx / .52, (gy + .78) / .42)) * M); d2.lay('#ffffff', ss(-.02, .02, gy - np.interp(gx, U_[:, 0], U_[:, 1]) + .20) * ss(.86, .80, np.abs(gx)) * M); q = d2.mask(stroke(np.r_[U_, L_[::-1][1:-1], U_[:1]], [(0, .035), (.5, .04), (1, .035)])); d2.lay('#7c2432', q)
     gx, gy = np.meshgrid(np.linspace(bx[0], bx[1], 13), np.linspace(bx[3], bx[2], 9))
-    for dr, sc, op in ((d, .0128, 0), (d2, .0165, 1)):
-        def pos(k, lift, sc=sc): Xw = gx * sc * k; Yw = MY + gy * sc * k * .92 - (.002 if op else 0); return np.stack([Xw, Yw + CHIN, face_z(Xw, Yw) - lift], -1)
+    jy = D.get('joy')
+    if jy:   # 笑った口の形も1人ずつ：line=閉じたままほほえむ、small=小さく開く
+        d2 = Draw(*bx, 168, 112)
+        if jy[0] == 'line': d2.lay(mix('#8c2f3c', sk[1], .10), d2.mask(stroke(curve(jy[1]), [(0, .01), (.12, .060), (.5, .044), (.88, .060), (1, .01)]))); d2.lay(mix(sk[1], D.get('lip', '#e8747c'), .5), d2.mask(stroke(curve([(-.26, -.56), (0, -.62), (.26, -.56)]), [(0, .004), (.5, .042), (1, .004)])), .8)
+        else: sh = curve(jy[1]); M = np.asarray(d2.mask(sh), np.float32) / 255; gx, gy = d2.grid(); d2.lay('#a02a3c', M); d2.lay('#ff8c94', ss(1.05, .95, np.hypot(gx / .40, (gy - sh[:, 1].min() - .02) / .26)) * M); d2.lay('#7a2836', d2.mask(stroke(np.r_[sh, sh[:2]], [(0, .034), (1, .034)])))
+        gx, gy = np.meshgrid(np.linspace(bx[0], bx[1], 13), np.linspace(bx[3], bx[2], 9))
+    if D.get('mopen'):   # ふだんから少し開いた口
+        d = d2
+    if D.get('fang'): q_ = D['fang']; y0_ = float(np.interp(q_, P[:, 0], P[:, 1])); d.lay('#ffffff', d.mask([(q_ - .12, y0_ - .03), (q_ + .12, y0_ + .03), (q_ + .01, y0_ - .24)])); d.lay('#8c2f3c', d.mask(stroke(curve([(q_ - .12, y0_ - .03), (q_ + .01, y0_ - .25), (q_ + .12, y0_ + .03)]), [(0, .012), (.5, .020), (1, .012)])), .8)
+    for dr, sc, op in ((d, .0128 * D.get('mouthw', 1.), 0), (d2, .0165 * D.get('joyw', 1.), 1)):
+        def pos(k, lift, sc=sc): Xw = gx * sc * k; Yw = MY + gy * sc * k * .92 - (.002 if op and not (jy and jy[0] == 'line') else 0); return np.stack([Xw, Yw + CHIN, face_z(Xw, Yw) - lift], -1)
         rgb, al = dr.out('#8c2f3c'); r = b.rect(dr.w, dr.h); b.image(r, rgb, None, al); G, J = (pos(.02, -.006), pos(1, .0012)) if op else (pos(1, .0012), pos(1, -.006)); N, F = grid_mesh(pos(1, 0)); (N, F) = (-N, F[:, ::-1]) if N[..., 2].sum() > 0 else (N, F); u = (gx - bx[0]) / (bx[1] - bx[0]); v = (bx[3] - gy) / (bx[3] - bx[2]); UV = np.stack([(r[0] + 4 + u * (r[2] - 8)) / AT, 1 - (r[1] + 4 + v * (r[3] - 8)) / AT], 2); b.add(G.reshape(-1, 3), N.reshape(-1, 3), UV.reshape(-1, 2), W_HEAD, F, 'mouth', 0, None, (J - G).reshape(-1, 3))
 
 # ---------- 髪 ----------
@@ -476,7 +502,7 @@ def plaid(p, x, y, s, c0, c1, c2, c3):   # 格子の布
     p.fill(c0); X, Y = (x / s) % 1, (y / s) % 1
     for q in (X, Y): p.put(band(q, .10, .42, .01) * .55, c1); p.put(band(q, .22, .30, .008) * .60, c0); p.put(band(q, .62, .655, .006) * .85, c2); p.put(band(q, .74, .765, .006) * .7, c3)
 def underlace(b, y0, y1, a0, a1, off0, off1, col, sway=.5, **k):   # ケープの下からのぞくレースの段
-    def fn(p): L = y0 - y1; p.fill(col); p.dark(band((np.abs(p.a) * 13) % 1, -.1, .25, .12) * .5, .14); p.lace(p.a * .22, np.where(p.inn > 0, 1., (1 - p.t) * L), .022); p.dark(p.inn, .18)
+    def fn(p): L = y0 - y1; p.fill(col); p.put(ss(.80, .72, p.t) * (1 - p.inn), ACC, 1); p.dark(band((np.abs(p.a) * 13) % 1, -.1, .25, .12) * .5, .14); p.lace(p.a * .22, np.where(p.inn > 0, 1., (1 - p.t) * L), .022); p.dark(p.inn, .18)
     return cape(b, y0, y1, a0, a1, off0, off1, fn, 100, 12, sway, **k)
 def star(b, c, n_, r, col, W, team=0, k=5, inner=.45, th=.0035, up=(0, 1, 0)):  # 星の飾り
     n_ = norm(np.array(n_, float)); u = np.array(up, float); u = norm(u - n_ * (u @ n_)); x = np.cross(u, n_); a = np.arange(2 * k) * np.pi / k; R_ = np.where(np.arange(2 * k) % 2 == 0, r, r * inner); P = np.array(c) + (x * np.sin(a)[:, None] + u * np.cos(a)[:, None]) * R_[:, None]; V_ = [np.array(c) + n_ * th]; F = []; m = 2 * k
@@ -537,7 +563,8 @@ def tail(h, q, pts, w=.030, k=6, r=.022, seed=0, n=24, wave=.0, th=.34, xw=1.): 
         a = i / k * 6.283 + .4; t = np.linspace(0, 1, m); env = np.sin(np.clip(t * 1.10 + .06, 0, 1) * np.pi) ** .75; o = np.stack([np.cos(a) * r * env * xw, 0 * t, np.sin(a) * r * env], 1) + np.stack([np.sin(t * 7 + i * 1.7) * wave * t, 0 * t, np.cos(t * 6 + i * 2.1) * wave * t * .7], 1); C = P + o; L = 1 - .16 * ((i * 2) % 3) / 2; C[-1] = C[-2] + (C[-1] - C[-2]) * (L * 1.0 - .12); u = np.array([np.cos(a), .0, np.sin(a)]); h.clump(C, w, th, n, [(-1, .1, .50, 1., -.007, .0), (.1, 1, .44, .88, .008, 0)] if i % 2 else [(-1, -.1, .46, .90, -.008, 0), (-.1, 1, .52, 1., .007, 0)], [(0, .30), (.16, .80), (.45, 1.), (1, .8)], xyz=True, kn=.35, sway=1., up=u)
 
 def H_hayate(b):  # 蜂蜜色の、外へはねる短い髪。右の高い所で小さく結ぶ
-    D = dict(skin=skin('warm'), mouth=[(-.90, .22), (-.45, -.06), (0, -.13), (.45, -.06), (.90, .22)], eye=dict(shape='cat', dark='#8a3a0c', main='#f39a22', glow='#ffe88a', hue='#ffc24a', line='#43232c', browc='#a07a48', brow=[(-.92, 1.62), (-.3, 1.86), (.4, 1.94), (1.2, 1.74)]), hair=dict(root='#e2bd84', main='#f7dfb4', tip='#fbd08a', inner='#86d6ee', line='#b98050', tipat=.90))
+    D = dict(skin=skin('warm'), face=dict(w=.985, jaw=.965, chin=.95, ex=.0396, ew=.0206, eh=.0192, ey=.0785), blush=.8, mouth=[(-.95, .02), (-.5, -.14), (0, -.14), (.5, .00), (.98, .26)], fang=.56, mouthw=1.02,
+        eye=dict(shape='tsuri', slit=1, dark='#8a3a0c', main='#f39a22', glow='#ffe88a', hue='#ffc24a', line='#43232c', browc='#9a6f3c', lash=1.05, wing=((.36, .38, .100, .78), (.30, .16, .060, .90)), brow=[(-1.05, 1.32), (-.4, 1.58), (.3, 1.86), (1.25, 2.02)], browk=1.35), hair=dict(root='#e2bd84', main='#f7dfb4', tip='#fbd08a', inner='#86d6ee', line='#b98050', tipat=.90))
     face(b, D); eyes(b, D); h = Hair(b, D, 3); h.cap(CAP); crown(h); fringe_under(h, .100, .040)
     # 分け目は少し左。右へ大きく流れる束、真ん中の束、左へ払う束
     h.fr(20, 15, .074, .0235, 2, r=.0265); h.fr(38, 41, .062, .0235, 6, r=.0262); h.fr(7, 1, .066, .0200, -2, r=.0280, bow=2); h.fr(29, 28, .070, .0140, 4, r=.0290, ts=.66); h.fr(-6, -11, .080, .0190, -8, r=.0265)
@@ -548,7 +575,8 @@ def H_hayate(b):  # 蜂蜜色の、外へはねる短い髪。右の高い所で
     tail(h, q, [q, q + d * .026 + [0, .006, 0], q + d * .046 + [0, -.018, .002], q + d * .054 + [0, -.065, .006], q + d * .050 + [.002, -.115, .008], q + d * .066 + [.008, -.165, .014]], w=.0230, k=6, r=.016, seed=1, n=26, th=.42)
     return D, h, q, d
 def H_hayate2(b):  # 夕焼け色の長い一つ結び。前髪は軽く、左右に細い束
-    D = dict(skin=skin('warm'), mouth=[(-.86, .26), (-.45, -.10), (0, -.02), (.45, -.10), (.86, .26)], eye=dict(shape='round', dark='#0a4d38', main='#1fb078', glow='#c4ffa0', hue='#7ff0b0', line='#4a1f1c', browc='#a8481f', brow=[(-.95, 1.58), (-.3, 1.86), (.45, 1.92), (1.2, 1.66)]), hair=dict(root='#dd6a3c', main='#fa9a62', tip='#ffd88a', inner='#ffe39a', line='#a8432a', tipat=.84))
+    D = dict(skin=skin('warm'), face=dict(w=1.015, jaw=1.06, chin=1.10, cheek=1.03, ex=.0408, ew=.0212, eh=.0202, ey=.0755, ny=.0455, my=.0250), blush=1.25, mopen=1, mouthw=.92, dots=[(.030, .0570, .00085), (.0365, .0545, .00095), (.0425, .0580, .0008), (.0475, .0548, .0009), (.0395, .0605, .0007), (.0068, .0530, .0008)], dotc='#d98a62', dotal=.62,
+        eye=dict(shape='maru', spark=1, size=(.72, .94), dark='#0a4d38', main='#1fb078', glow='#c4ffa0', hue='#7ff0b0', line='#4a1f1c', browc='#a8481f', wing=((.26, .24, .080, .80), (.28, .04, .060, .92)), tufts=((.30, .15), (.46, .18), (.62, .20)), low=(.62, .80), brow=[(-.72, 1.90), (-.25, 2.16), (.35, 2.20), (.92, 1.98)], browk=1.25), hair=dict(root='#dd6a3c', main='#fa9a62', tip='#ffd88a', inner='#ffe39a', line='#a8432a', tipat=.84))
     face(b, D); eyes(b, D); h = Hair(b, D, 12); h.cap([(0, .170), (30, .164), (55, .140), (72, .108), (95, .078), (125, .046), (180, .020)], .013); S = h.split
     fringe_under(h, .104, .040)
     # 分け目は右寄り。左へ長く流れる前髪と、右へ払う束
@@ -564,7 +592,8 @@ def H_hayate2(b):  # 夕焼け色の長い一つ結び。前髪は軽く、左�
     d = norm(np.array([0, .55, .85])); tail(h, q, [q, q + d * .035 + [0, .010, 0], q + d * .070 + [0, -.004, .010], q + [0, -.090, .100], q + [.004, -.230, .112], q + [-.006, -.370, .100], q + [.012, -.530, .135]], w=.0400, k=8, r=.036, seed=2, n=28, wave=.010, xw=1.15); ahoge(h, .8, -1)
     return D, h, q, d
 def H_mihari(b):  # 藤色の長い髪を、低い位置で二つに結ぶ。毛先はゆるく波打つ
-    D = dict(skin=skin('fair'), eye=dict(shape='soft', dark='#3a2486', main='#8a66ee', glow='#ffc0f4', hue='#b8a0ff', line='#38224c', browc='#7d68ac', star=0, brow=[(-.95, 1.74), (-.3, 1.90), (.45, 1.86), (1.18, 1.52)]), hair=dict(root='#8f78cc', main='#c4b0f2', tip='#f7c9ea', inner='#ff9fd2', line='#6a4fa6', tipat=.80))
+    D = dict(skin=skin('fair'), face=dict(w=.99, jaw=.985, chin=.94, ex=.0400, ew=.0214, eh=.0192, ey=.0775, ny=.0475, my=.0265), joy=('small', [(-.52, .22), (0, .14), (.52, .22), (.40, -.22), (0, -.46), (-.40, -.22), (-.52, .22)]), blush=1.1, mouth=[(-.62, .10), (-.32, -.06), (0, -.12), (.32, -.06), (.62, .10)], mouthw=.92, dot1=1, dots=[(-.0555, .0590, .00125)], dotc='#5a3a44', dotal=.95, lip='#ff9fb0',
+        eye=dict(shape='tare', dark='#3a2486', main='#8a66ee', glow='#ffc0f4', hue='#b8a0ff', line='#38224c', browc='#8f7cc0', lash=.95, wing=((.40, -.02, .085, .78), (.38, -.20, .062, .88), (.28, -.32, .046, .96)), tufts=((.55, .15), (.68, .22)), brow=[(-1.0, 2.02), (-.4, 2.10), (.35, 1.92), (1.25, 1.46)], browk=.72), hair=dict(root='#8f78cc', main='#c4b0f2', tip='#f7c9ea', inner='#ff9fd2', line='#6a4fa6', tipat=.80))
     face(b, D); eyes(b, D); h = Hair(b, D, 21); h.cap(CAP[:-2] + [(125, .035), (180, -.004)]); fringe_under(h, .100, .040); crown(h, .04)
     h.fr(2, 0, .066, .0225, 0, r=.0275); h.fr(17, 17, .080, .0190, 6, r=.0262); h.fr(-14, -15, .084, .0190, -5, r=.0262); h.fr(9, 9, .074, .0120, 3, r=.0292, ts=.64)
     h.fr(30, 36, .068, .0210, 10, r=.0272, bow=2); h.fr(-28, -35, .070, .0210, -10, r=.0272, bow=-2); h.fr(43, 53, .044, .0205, 15, r=.0268, bow=3, ts=.60); h.fr(-42, -53, .044, .0205, -15, r=.0268, bow=-3, ts=.60)
@@ -575,7 +604,8 @@ def H_mihari(b):  # 藤色の長い髪を、低い位置で二つに結ぶ。毛
         h.clump([(z * 176, .150, .020), (z * 172, .100, .022), (z * 160, .055, .018), (z * 140, .024, .016), (z * 122, .018, .020)], .030, th=.14, tips=[(-1, 1, .85, 1., 0, 0)], sway=0, vr=(.1, .6)); q = h.at(122 * z, .022, .024); tail(h, q, [q, q + [z * .012, -.030, .008], q + [z * .030, -.090, .012], q + [z * .040, -.200, .004], q + [z * .030, -.330, .018], q + [z * .046, -.450, .004], q + [z * .072, -.560, .030]], w=.0370, k=7, r=.030, seed=5 if z > 0 else 9, n=28, wave=.012); out_.append(q)
     ahoge(h, .7, 1, .8); return D, h, out_, None
 def H_mihari2(b):  # 若草色の、ふわふわ丸い短い髪
-    D = dict(skin=skin('fair'), mouth=[(-.60, .10), (-.30, -.10), (0, -.02), (.30, -.10), (.60, .10)], eye=dict(shape='round', dark='#7d3f12', main='#dc9a2a', glow='#fff3a0', hue='#ffd070', line='#3a2f22', browc='#5f8a4e', brow=[(-.9, 1.78), (-.3, 1.92), (.4, 1.90), (1.1, 1.66)]), hair=dict(root='#5f9a5e', main='#a4d68c', tip='#eef4b4', inner='#ffe98c', line='#3f7a4a', tipat=.84))
+    D = dict(skin=skin('fair'), face=dict(w=1.02, jaw=1.09, chin=1.16, cheek=1.05, ex=.0414, ew=.0208, eh=.0204, ey=.0745, ny=.0450, my=.0262), joyeye=.42, joy=('line', [(-.78, .24), (-.56, -.02), (-.2, -.16), (.2, -.16), (.56, -.02), (.78, .24)]), blush=1.0, mouth=[(-.44, .01), (-.2, -.03), (0, -.02), (.2, -.03), (.44, .01)], mouthw=.86,
+        eye=dict(shape='jito', size=(.70, .92), pos=(-.03, -.10), dark='#7d3f12', main='#dc9a2a', glow='#fff3a0', hue='#ffd070', line='#3a2f22', browc='#5f8a4e', lash=1.15, wing=((.22, -.04, .070, .84), (.18, -.18, .046, .95)), tufts=(), brow=[(-.42, 1.66), (-.1, 1.76), (.25, 1.74), (.52, 1.60)], browk=2.1, browt=[(0, .030), (.3, .052), (.7, .050), (1, .026)]), hair=dict(root='#5f9a5e', main='#a4d68c', tip='#eef4b4', inner='#ffe98c', line='#3f7a4a', tipat=.84))
     face(b, D); eyes(b, D); h = Hair(b, D, 33); h.cap(CAP); crown(h); fringe_under(h, .100, .040)
     h.fr(-6, -16, .072, .0225, 2, r=.0310, bow=-4, curl=.012); h.fr(10, 2, .078, .0200, 6, r=.0300, bow=4, curl=.012); h.fr(-24, -38, .062, .0225, -4, r=.0305, bow=-4, curl=.012); h.fr(24, 34, .068, .0225, 10, r=.0305, bow=-3, curl=.012); h.fr(3, -5, .082, .0120, 4, r=.0330, ts=.60, curl=.014)
     h.fr(40, 55, .044, .0220, 15, r=.0300, bow=5, curl=.010, ts=.60); h.fr(-40, -56, .042, .0220, -12, r=.0300, bow=-5, curl=.010, ts=.60)
@@ -585,7 +615,8 @@ def H_mihari2(b):  # 若草色の、ふわふわ丸い短い髪
     for i, a in enumerate((112, 140, 168, 200, 228, 250)): q = (-1) ** i; blade(h, [(a, .150, .042), (a, .095, .046), (a + 4 * q, .045, .040), (a + 16 * q, .014, .038), (a + 27 * q, .020, .049)], .0170, .42, .26)
     nape(h, -.050); ahoge(h, 1.0, 1, 1.); ahoge(h, .7, -1, .7); return D, h, None, None
 def H_iwato(b):  # 黒くまっすぐな長い髪。ほおの横で切りそろえた姫カット
-    D = dict(skin=skin('fair'), mouth=[(-.72, .06), (-.36, -.02), (0, .0), (.36, -.02), (.72, .06)], eye=dict(shape='cool', dark='#5c0c24', main='#d63450', glow='#ffb890', hue='#ff7a80', line='#201624', browc='#2a2038', brow=[(-1., 1.44), (-.3, 1.62), (.45, 1.68), (1.25, 1.54)]), hair=dict(root='#2a2544', main='#443c6c', tip='#8a62b4', inner='#d2497f', line='#17122c', tipat=.92))
+    D = dict(skin=skin('fair'), face=dict(w=.955, jaw=.925, chin=.88, cheek=.985, ex=.0386, ew=.0208, eh=.0200, ey=.0815, ny=.0490, my=.0272), joyeye=.30, joy=('line', [(-.86, .30), (-.42, -.10), (0, -.20), (.42, -.10), (.86, .30)]), blush=.35, mouth=[(-.80, .02), (-.4, -.06), (0, -.02), (.4, -.06), (.80, .02)], mouthw=.88, lip='#e2606e', shadow=('#e2445c', .62),
+        eye=dict(shape='kire', size=(.60, .80), dark='#5c0c24', main='#d63450', glow='#ffb890', hue='#ff7a80', line='#201624', browc='#2a2038', lash=1.05, wing=((.34, .20, .080, .80), (.30, .06, .052, .90)), tufts=(), low=(.86,), brow=[(-1.15, 1.18), (-.4, 1.36), (.4, 1.46), (1.45, 1.40)], browk=.78), hair=dict(root='#2a2544', main='#443c6c', tip='#8a62b4', inner='#d2497f', line='#17122c', tipat=.92))
     face(b, D); eyes(b, D); h = Hair(b, D, 44); h.cap(CAP); fringe_under(h, .100, .042); crown(h, .06, .070)
     for i, (a, w_) in enumerate(((0, .0150), (13, .0150), (-13, .0150), (26, .0150), (-26, .0150), (38, .0140), (-38, .0140))): h.fr(a, a * 1.02, .089 - .0025 * (i % 3), w_, a * .55, r=.0268 + .0010 * (i % 2), ts=.90, curl=.0095, th=.16)   # 切りそろえた前髪
     for a in (7, -19, 32): h.fr(a, a * 1.02, .086, .0075, a * .55, r=.0288, ts=.84, curl=.0115, th=.16)
@@ -595,7 +626,8 @@ def H_iwato(b):  # 黒くまっすぐな長い髪。ほおの横で切りそろ�
     for i, a in enumerate(np.linspace(100, 260, 8)): h.clump([(178, .2410, .012), (a, .2350, .023), (a, .195, .030), (a, .130, .031), (a, .040, .030), (a, -.07, .050), (a, -.16, .070), (a, -.27, .074), (a + 2 * (-1) ** i, -.43, .072), (a + 3 * (-1) ** i, -.56 - .035 * (i % 2), .078)], .0400, th=.14, n=26, tips=[(-1, .1, .80, .95 + .05 * (i % 2), -.006, 0), (.1, 1, .82, 1. - .05 * (i % 2), .006, 0)])
     return D, h, None, None
 def H_iwato2(b):  # 桃色のふわふわの髪。二つのおだんごと、内巻きの波
-    D = dict(skin=skin('fair'), mouth=[(-.80, .26), (-.42, -.08), (0, -.04), (.42, -.08), (.80, .26)], eye=dict(shape='soft', dark='#17418e', main='#3f9cf2', glow='#b4fff0', hue='#7ad0ff', line='#4e2438', browc='#cf7294', brow=[(-.92, 1.78), (-.3, 1.90), (.4, 1.86), (1.1, 1.58)]), hair=dict(root='#e27aa4', main='#ffb0cb', tip='#ffcfd2', inner='#fff0c4', line='#bf5583', tipat=.84))
+    D = dict(skin=skin('fair'), face=dict(w=1.02, jaw=1.085, chin=1.06, cheek=1.05, ex=.0416, ew=.0222, eh=.0210, ey=.0732, ny=.0438, my=.0248), blush=1.7, hatch=1, joy=('small', [(-.80, .30), (-.42, .02), (0, .20), (.42, .02), (.80, .30), (.52, -.30), (0, -.62), (-.52, -.30), (-.80, .30)]), mouth=[(-.80, .26), (-.42, -.12), (0, .06), (.42, -.12), (.80, .26)], mouthw=.86,
+        eye=dict(shape='koi', heart=1, size=(.73, .95), dark='#17418e', main='#3f9cf2', glow='#b4fff0', hue='#7ad0ff', line='#4e2438', browc='#cf7294', wing=((.30, .02, .085, .80), (.30, -.18, .062, .91)), tufts=((.34, .16), (.50, .19), (.66, .20)), low=(.55, .70, .84), brow=[(-.80, 2.16), (-.3, 2.12), (.25, 1.98), (.80, 1.72)], browk=1.05), hair=dict(root='#e27aa4', main='#ffb0cb', tip='#ffcfd2', inner='#fff0c4', line='#bf5583', tipat=.84))
     face(b, D); eyes(b, D); h = Hair(b, D, 55); h.cap(CAP); crown(h); fringe_under(h, .100, .040)
     h.fr(-4, -14, .070, .0235, 8, r=.0290, bow=-4, curl=.010); h.fr(-20, -34, .066, .0225, 4, r=.0282, bow=-4, curl=.010); h.fr(10, 4, .080, .0185, 12, r=.0290, curl=.010); h.fr(-12, -23, .076, .0130, 6, r=.0315, ts=.60, curl=.012)
     h.fr(25, 38, .070, .0215, 16, r=.0288, bow=-3, curl=.010); h.fr(39, 55, .044, .0210, 18, r=.0282, bow=4, ts=.60); h.fr(-38, -56, .042, .0210, -4, r=.0282, bow=-4, ts=.60)
@@ -768,13 +800,13 @@ def mihari(b):  # ミハリ：星見の案内人。星座のケープ、ベレ�
     def cp(p):
         o = 1 - p.inn; p.acc(p.t); p.scroll(.060, '#c9ecff', .30, m=ss(.66, .60, p.t) * o); p.put(band(p.t, .70, .945, .005) * o, NV); p.put(np.maximum(band(p.t, .690, .706, .004), band(p.t, .935, .950, .004)) * o, GD); p.put(above(p.t, .950, .004) * o, IV); X = p.a * 1.0; Y = p.t * 1.3
         for i in range(8): x0 = .45 + i * .70; constel(p, X, Y, [(x0, 1.00), (x0 + .14, 1.13), (x0 + .30, 1.02), (x0 + .46, 1.12)], GD, .040, .007)
-        stars(p, X, Y, .4, 6., .25, .82, 26, '#ffffff', 11, (.018, .026, .038)); p.put(p.inn, IV); p.put(below(p.e, .05, .01) * o, GD)
+        stars(p, X, Y, .4, 6., .25, .82, 26, '#ffffff', 11, (.018, .026, .038)); p.put(p.inn, IV); p.put(p.inn * ss(.80, .72, p.t), ACC, 1); p.put(below(p.e, .05, .01) * o, GD)
     underlace(b, 1.370, 1.118, .44, 2 * np.pi - .44, .005, .052, '#fbf8ff', .45, flare=.8, wavy=(11, .10), arm=.060, hem=lambda a: .030 * np.cos(a - np.pi) ** 2 * (np.cos(a - np.pi) > 0) - .012 * np.exp(-((np.abs(np.sin(a)) - 1) / .3) ** 2))
     cape(b, 1.372, 1.150, .42, 2 * np.pi - .42, .012, .060, cp, 110, 16, .45, flare=.8, wavy=(11, .10), arm=.074, hem=lambda a: .030 * np.cos(a - np.pi) ** 2 * (np.cos(a - np.pi) > 0) - .012 * np.exp(-((np.abs(np.sin(a)) - 1) / .3) ** 2))
     standc(b, lambda p: (p.fill(IV), p.put(above(p.h, .88, .02) * (1 - p.inn), GD), p.put(band(p.e, -1, .02, .004) * (1 - p.inn), GD)), 1.350, 1.408, gap=.26)
     c, n_ = on_torso(1.340, 0, .024); bow(b, c + [0, .006, 0], n_, (0, 1, 0), .062, NV, W1(b, c), tails=2.0, edge=(GD, 0), knot=GD, sway=.35); gem(b, c + n_ * .016 + [0, .006, 0], n_, .0110, W1(b, c)); trim(b, [on_torso(1.335, z, .028)[0] for z in np.linspace(-.6, .6, 13)] , .0018, W1(b, c), GD)
     for s in (-1, 1):
-        sleeve(b, s, [(.088, .029, .033), (.15, .032, .035, -.004), (.215, .034, .037, -.003), (.28, .041, .044, -.002), (.34, .048, .052, -.006), (.42, .056, .061, -.013), (.470, .054, .059, -.015), (.492, .034, .036, -.004)], lambda p: (p.fill(IV), p.put(below(p.x, .318), ACC, 1), fold(p, p.q, p.x, 2.0, .34, 4, 1., .004, .016), fold(p, p.q, p.x, -2.0, .34, 3, 1., .004, .018), p.dark(band((p.q * 3.4) % 1, .30, .70, .22) * ss(.40, .485, p.x), .34), p.put(band(p.x, .318, .323), GD)), open_=False)
+        sleeve(b, s, [(.088, .029, .033), (.15, .032, .035, -.004), (.215, .034, .037, -.003), (.28, .041, .044, -.002), (.34, .048, .052, -.006), (.42, .056, .061, -.013), (.470, .054, .059, -.015), (.492, .034, .036, -.004)], lambda p: (p.fill(IV), p.put(below(p.x, .318), ACC, 1), p.scroll(.060, '#c9ecff', .30, m=below(p.x, .300)), fold(p, p.q, p.x, 2.0, .34, 4, 1., .004, .016), fold(p, p.q, p.x, -2.0, .34, 3, 1., .004, .018), p.dark(band((p.q * 3.4) % 1, .30, .70, .22) * ss(.40, .485, p.x), .34), p.put(band(p.x, .318, .323), GD)), open_=False)
         sleeve(b, s, [(.482, .0385, .0400), (.490, .0325, .0340), (.505, .0290, .0305), (.522, .0290, .0305), (.532, .0330, .0345), (.540, .0360, .0375)], lambda p: (p.fill(NV), p.put(np.maximum(below(p.x, .486), above(p.x, .536)), GD), p.put(band(p.x, .508, .518), ACC, 1), p.put(p.inn, IV)), nx=12)
         hand(b, s, lambda p: p.fill('#f8f4ee').put((p.fi < .5) * band(p.x, .000, .006), GD).put((p.fi < .5) * ss(1.1, .9, np.hypot((p.x - .038) / .014, p.q / .55)) * 0, GD).dark((p.fi < .5) * (np.abs((np.abs(p.q) - .35)) < .05) * band(p.x, .02, .06), .4))
         tights(b, s, '#3a3566', fn=lambda p: stars(p, p.a * .06, p.Y, -.17, .17, .42, .72, 16, '#c9c0f4', 9, (.003, .005)), brief=True)
