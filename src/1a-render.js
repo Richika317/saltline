@@ -5,7 +5,8 @@ const scene=new T.Scene(),cam=new T.PerspectiveCamera(70,1,.08,900);cam.rotation
 const vmScene=new T.Scene(),vmCam=new T.PerspectiveCamera(56,1,.01,10);
 // 絵（assets/tex）。HTMLの中の文字列から読む
 const TEXS=window.SALT_TEX||{};let texWait=0;const texOn=[];
-const TX=(k,srgb,rep=true,cb)=>{const t=new T.Texture();if(srgb)t.colorSpace=T.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;if(!TEXS[k])return t;texWait++;const im=new Image();im.onload=()=>{t.image=im;t.needsUpdate=true;cb&&cb(t);if(!--texWait)for(const f of texOn.splice(0))f()};im.onerror=()=>{texWait--};im.src='data:image/webp;base64,'+TEXS[k];return t};
+const TX=(k,srgb,rep=true,cb)=>{const t=new T.Texture();if(srgb)t.colorSpace=T.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;if(!TEXS[k])return t;texWait++;const im=new Image();im.onload=()=>{t.image=im;if(im.width>2048){let q=1;try{q=S.q}catch(e){}if(!q){const c=document.createElement('canvas');c.width=c.height=im.width/2;c.getContext('2d').drawImage(im,0,0,c.width,c.height);t.image=c}}   // 画質「軽い」では、人の絵を半分の大きさにする
+ t.needsUpdate=true;cb&&cb(t);if(!--texWait)for(const f of texOn.splice(0))f()};im.onerror=()=>{texWait--};im.src='data:image/webp;base64,'+TEXS[k];return t};
 scene.fog=new T.Fog(0xbfe0f5,40,320);
 const SUN=V(-.62,.47,.5).normalize();
 const sun=new T.DirectionalLight(0xffffff,1);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;sun.shadow.radius=1.2;scene.add(sun,sun.target);

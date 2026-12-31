@@ -217,8 +217,13 @@ function clearMatch(){for(const a of actors){scene.remove(a.m.root);if(a.m.tag)a
 // 遊ぶマップ。おまかせなら、前と違うものを選ぶ
 const mapPick=()=>MAPS[S.map]?S.map:pick(Object.keys(MAPS).filter(k=>k!=MAP));
 // 見せるための隊員：タイトル、メニュー、結果の画面で、カメラの前に立たせる
-let SHOWN=[];const showClear=()=>{for(const a of SHOWN)scene.remove(a.m.root);SHOWN=[]};
-function showSet(looks,joy,gun){showClear();const [x,y,z,yw]=MAPS[MAP].show,n=looks.length;looks.forEach((k,i)=>{const c=k.replace('2',''),a=mkActor('',0,c,[gun||pick(['ar','smg','dmr','rg','lmg']),'rv'],false,k.endsWith('2')?'2':'1'),o=(i-(n-1)/2)*1.02,b=n>1?Math.abs(i-(n-1)/2)*.35:0,s=Math.sin(yw),q=Math.cos(yw);if(a.m.tag)a.m.tag.visible=false;a.m.tag=null;Object.assign(a,{alive:true,ground:true,prot:0,rel:0,cool:0,sw:0,healT:0,gr:0,yaw:yw-o*.22+(n>1?0:.62),hol:n>1||!!joy,smile:joy?1e9:0,show:true,sp:n>1?['hip','wave','front'][i]:joy?'wave':'hip'});a.pos.set(x+q*o+s*b,y,z-s*o+q*b);a.m.gun.visible=!a.hol;SHOWN.push(a)})}
+let SHOWN=[],SSV=1;
+// キャラを見せる画面（タイトル、メニュー、結果）では、細かく描き、背景をぼかし、影もまわりだけに集めて細かくする
+function showFine(on){const v=on&&S.q?1.6:1,c=sun.shadow.camera,w=on?9:Math.hypot(BX,BZ)*.86+4,h=on?9:w*.8;POST.foc=on?(titleOn?4.6:3.7):0;
+ Object.assign(c,{left:-w,right:w,top:h,bottom:-h});if(on)sun.target.position.set(...MAPS[MAP].show.slice(0,3));else sun.target.position.set(0,0,0);
+ sun.position.copy(SUN).multiplyScalar(110).add(sun.target.position);sun.target.updateMatrixWorld();c.updateProjectionMatrix();if(v!=SSV){SSV=v;size()}}
+const showClear=()=>{for(const a of SHOWN)scene.remove(a.m.root);SHOWN=[];showFine(false)};
+function showSet(looks,joy,gun){showClear();const [x,y,z,yw]=MAPS[MAP].show,n=looks.length;looks.forEach((k,i)=>{const c=k.replace('2',''),a=mkActor('',0,c,[gun||pick(['ar','smg','dmr','rg','lmg']),'rv'],false,k.endsWith('2')?'2':'1'),o=(i-(n-1)/2)*1.02,b=n>1?Math.abs(i-(n-1)/2)*.35:0,s=Math.sin(yw),q=Math.cos(yw);if(a.m.tag)a.m.tag.visible=false;a.m.tag=null;Object.assign(a,{alive:true,ground:true,prot:0,rel:0,cool:0,sw:0,healT:0,gr:0,yaw:yw-o*.22+(n>1?0:.62),hol:n>1||!!joy,smile:joy?1e9:0,show:true,sp:n>1?['hip','wave','front'][i]:joy?'wave':'hip'});a.pos.set(x+q*o+s*b,y,z-s*o+q*b);a.m.gun.visible=!a.hol;SHOWN.push(a)});showFine(true)}
 function showCam(dt,wide){const [x,y,z,yw]=MAPS[MAP].show,s=Math.sin(yw),q=Math.cos(yw),d=wide?3.35:2.75,sw=Math.sin(menuT*2.1)*.10;cam.position.set(x-s*d+q*sw,y+(wide?1.18:1.32),z-q*d-s*sw);cam.fov=wide?40:36;cam.lookAt(x,y+(wide?1.36:1.10),z);for(const a of SHOWN)pose(a,dt);sun.position}
 const LOOKS=['hayate','hayate2','mihari','mihari2','iwato','iwato2'];
 function showMenu(){if(titleOn){const L=LOOKS.slice().sort(()=>Math.random()-.5),m=L[0].replace('2',''),b=L.find(k=>!k.startsWith(m)),c=L.find(k=>!k.startsWith(m)&&!k.startsWith(b.replace('2','')));showSet([b,L[0],c])}else{showSet([S.cls+(S.look=='2'?'2':'')],false,S.w1);const w=$('who');w.firstChild.textContent=CLASSES[S.cls].name;w.lastChild.textContent=LOOKN[S.cls][S.look=='2'?1:0]}}
@@ -244,7 +249,7 @@ function step(dt){now+=dt;if(!G.over)G.t-=dt;if(G.t<=0&&!G.over)finish();
  for(const a of actors){if(!a.alive){a.rt-=dt;if(a.rt<=0&&!G.over){a.scanT=0;spawn(a)}}else if(a.me)playerStep(dt);else{common(a,dt);think(a,dt)}}for(const k in J)J[k]=false;worldStep(dt);fxStep(dt);
  for(const a of actors)if(!a.me||!a.alive)pose(a,dt)}
 let last=0,ft=16,pr=1,prT=0,menuT=rnd(6);
-function size(){const w=innerWidth,h=innerHeight;scopeDraw();ren.setPixelRatio(pr*Math.min(devicePixelRatio||1,S.q==2?1.5:1));ren.setSize(w,h,false);const b=ren.getDrawingBufferSize(new T.Vector2());POST.size(b.x,b.y);cam.aspect=vmCam.aspect=w/h;cam.updateProjectionMatrix();vmCam.updateProjectionMatrix()}addEventListener('resize',size);
+function size(){const w=innerWidth,h=innerHeight;scopeDraw();ren.setPixelRatio(pr*Math.max(SSV,Math.min(devicePixelRatio||1,S.q==2?1.5:1)));ren.setSize(w,h,false);const b=ren.getDrawingBufferSize(new T.Vector2());POST.size(b.x,b.y);cam.aspect=vmCam.aspect=w/h;cam.updateProjectionMatrix();vmCam.updateProjectionMatrix()}addEventListener('resize',size);
 function render(){const v=!G.demo&&!G.res&&me.alive&&(vm.visible||vmCell.visible||vmNade.visible);if(POST.on){POST.draw(v);return}ren.setRenderTarget(null);ren.clear();ren.render(scene,cam);if(v){ren.clearDepth();ren.render(vmScene,vmCam)}}
 function quality(){sun.castShadow=S.q>0;const n=S.q==2?4096:2048;if(sun.shadow.mapSize.x!=n){sun.shadow.mapSize.set(n,n);sun.shadow.map?.dispose();sun.shadow.map=null}pr=1;size()}
 let curS='';function frame(t){requestAnimationFrame(frame);const cu=playing()?'none':'';if(cu!=curS)document.documentElement.style.cursor=curS=cu;const raw=Math.min(100,t-last);last=t;if(!G||document.hidden)return;let dt=Math.min(.05,raw/1000);ft=lerp(ft,raw,.04);prT+=raw;if(prT>1500){prT=0;const o=pr;if(ft>24)pr=Math.max(.5,pr-.12);else if(ft<14&&pr<1)pr=Math.min(1,pr+.06);if(o!=pr)size()}
