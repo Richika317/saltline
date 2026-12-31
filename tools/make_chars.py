@@ -174,16 +174,38 @@ def _vol(p0, c1, cx, cy, R, a0, turns, sg, w, n=34):   # 茎から入って、�
     u = np.linspace(0, 1, n); r = R * ((1 - u) ** .85 * .88 + .12); a = a0 + sg * u * 2 * np.pi * turns; V = np.stack([cx + r * np.cos(a), cy + r * np.sin(a)], 1); t = np.linspace(0, 1, 13)[:-1, None]; q0, q1, q2 = np.array(p0, float), np.array(c1, float), V[0]; B = q0 * (1 - t) ** 2 + 2 * q1 * t * (1 - t) + q2 * t ** 2; P = np.r_[B, V]; k = np.linspace(0, 1, len(P)); return P, w * (.55 + 1.1 * np.sin(np.clip(k * 1.6, 0, 1) * np.pi) * .55 + .25 * (1 - k)) * (1 - .45 * k)
 FIL = [_vol((.02, -.12), (.18, -.22), .60, .10, .30, -2.0, 1.45, 1, .036), _vol((.02, .18), (.05, .52), .33, .72, .205, 2.6, 1.40, -1, .030), _vol((.02, -.30), (.05, -.52), .29, -.60, .16, -2.6, 1.30, 1, .027), _vol((.30, -.13), (.52, -.32), .80, -.30, .125, -2.2, 1.25, 1, .022), _vol((.16, .42), (.40, .36), .66, .56, .13, -2.4, 1.25, 1, .022)]
 FLF = [(.90, .20, .55, .24, .055), (.93, -.02, -.10, .20, .048), (.55, .92, 1.15, .22, .050), (.46, -.74, -.80, .18, .044), (.50, .40, .95, .15, .036), (.12, 1.02, 1.30, .22, .046), (.14, -.86, -1.25, .20, .042)]
-def fil(x, y, s):   # 金のすかし模様（左右対称の唐草）。中心の芯、左右へ巻く枝、葉。s=半分の幅
+_FV = dict(lo=_vol((.02, -.30), (.24, -.46), .62, -.16, .26, -2.0, 1.45, 1, .036), lo2=FIL[2], sm=_vol((.02, -.16), (.40, -.36), .80, -.40, .15, -2.2, 1.35, 1, .026), up=_vol((.30, .05), (.62, .10), .86, .34, .15, -2.0, 1.3, 1, .024), cu=_vol((.56, .02), (.80, -.12), .90, -.34, .13, -1.6, 1.3, -1, .024))
+def _seg(x, y, ax, ay, bx, by, w, e): vx, vy = bx - ax, by - ay; t = np.clip(((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy), 0, 1); return ss(w + e, w - e, np.hypot(x - ax - t * vx, y - ay - t * vy))
+def _filv(kind, x, y, e, s):   # 1人ずつちがう紋の形。x は中心からの距離（左右対称）。使う枝（_FV の名前）と、描いた濃さを返す
+    m = max(.016, .0011 / s); dot = lambda cx, cy, r: ss(r + e, r - e, np.hypot(x - cx, y - cy)); R = []
+    if kind == 'hayate':   # 風切り羽を広げた翼
+        pb = lambda t: np.array([.07 * (1 - t) ** 2 + 2 * .14 * t * (1 - t) + .56 * t * t, -.02 * (1 - t) ** 2 + 2 * .95 * t * (1 - t) + .98 * t * t]); q = [pb(t) for t in np.linspace(0, 1, 13)]; R += [_seg(x, y, *a, *b, max(.034 - .0016 * n, m), e) for n, (a, b) in enumerate(zip(q, q[1:]))]
+        for n, t in enumerate(np.linspace(.16, .97, 7)): c = pb(t); R.append(leafk(x - c[0], y - c[1], -1.02 + .92 * t, .30 + .30 * np.sin(t * 1.9), .056 + .012 * t, .16))
+        for n, t in enumerate(np.linspace(.30, .92, 5)): c = pb(t); R.append(leafk(x - c[0], y - c[1], -.10 + .95 * t, .17, .036, 0))
+        f = x / .13 + np.abs(y + .06) / .26; R += [band(f, .70, 1., e * 6), ss(.36, .28, f), dot(0, .40, .036), dot(0, .58, .024), dot(0, -.46, .040), dot(0, -.64, .028), dot(0, -.78, .018)]; return ('sm',), R
+    if kind == 'hayate2':   # 開いた花火
+        for i, a in enumerate(np.linspace(-.72, np.pi / 2, 13)): L = (.98, .60, .80, .60)[i % 4]; c, d = np.cos(a), np.sin(a); R += [_seg(x, y - .26, .24 * c, .24 * d, L * c, L * d, max(.014, m * .8), e), dot(L * c, .26 + L * d, (.052, .030, .040, .030)[i % 4])]
+        R += [ss(.13 + e, .13 - e, np.hypot(x, y - .26)) * ss(.055, .075, np.hypot(x, y - .26))]; return ('lo2',), R
+    if kind == 'mihari':   # 三日月と星、めぐる軌道
+        q = np.hypot(x, y - .22); R += [ss(.64 + e, .64 - e, q) * ss(.50 - e, .50 + e, np.hypot(x, y - .40)), spark4(x, y - .46, .36), ln(q - .86, m * .7) * ss(.62, .50, y), dot(.86 * np.cos(.30), .22 + .86 * np.sin(.30), .055), dot(.86 * np.cos(-.55), .22 + .86 * np.sin(-.55), .040), spark4(x, y + 1.02, .20), spark4(x - .62, y - .98, .17)]; return ('lo2',), R
+    if kind == 'iwato':   # 咲いた桜と唐草
+        p, _, c = sakurak(x, y - .52, .46); an = np.arctan2(x, y - .52); R += [p * ss(.05, .09, np.hypot(x, y - .52)) * (1 - .0 * c)]; p2 = sakurak(x - .74, y - .50, .19)[0]; R += [p2, leafk(x - .40, y - .12, .55, .34, .070), leafk(x - .30, y - 1.02, .75, .26, .055), dot(.88, .16, .032), dot(.60, .98, .030)]; return ('lo', 'lo2'), R
+    if kind == 'iwato2':   # ばらを抱いたハート
+        hx, hy = x / .56, (y - .34) / .56; h = hx ** 2 + (hy * 1.05 - .62 * np.sqrt(np.abs(hx)) + .12) ** 2 - 1; g = 2.1 / .56; R += [ss(m * g + e * 4, m * g - e * 4, np.abs(h)), ss(m * g * .5 + e * 4, m * g * .5 - e * 4, np.abs(h + .34)), spiralk(x, y - .40, .27, 2.2, max(.030, m)), leafk(x - .20, y - .10, -.25, .26, .070), dot(.76, .98, .040), dot(.90, .70, .030), dot(.86, .20, .030)]; return ('lo', 'lo2'), R
+    return None, R
+def fil(x, y, s):   # 金のすかし模様（左右対称）。s=半分の幅。形は PAL の名前ごとに違う。決まりのない子（森の測量士）は、若木の唐草
     X, Y = np.abs(x) / s, y / s; k = np.zeros(X.shape); I = (X < 1.2) & (np.abs(Y) < 1.65)
     if not I.any(): return k
-    xi, yi = X[I], Y[I]; r = np.zeros(xi.shape); e = max(.010, .0006 / s)
-    for P, w in FIL:
+    xi, yi = X[I], Y[I]; r = np.zeros(xi.shape); e = max(.010, .0006 / s); vs, rs = _filv(PAL[0], xi, yi, e, s)
+    for P, w in (FIL if vs is None else [_FV[v] for v in vs]):
         w = np.maximum(w, .0011 / s)
         for a, b, wa in zip(P, P[1:], w): v = b - a; t = np.clip(((xi - a[0]) * v[0] + (yi - a[1]) * v[1]) / max(v @ v, 1e-9), 0, 1); r = np.maximum(r, ss(wa + e, wa - e, np.hypot(xi - a[0] - t * v[0], yi - a[1] - t * v[1])))
         q = P[-1]; r = np.maximum(r, ss(.034 + e, .034 - e, np.hypot(xi - q[0], yi - q[1])))
-    for lx, ly, la, L, W in FLF: r = np.maximum(r, leafk(xi - lx, yi - ly, la, L, W))
-    ax = .030 * np.clip(1.2 - np.abs(yi) / 1.25, 0, 1); r = np.maximum(r, ss(ax + e, ax - e, xi) * (np.abs(yi) < 1.20)); f = xi / .11 + np.abs(yi - .02) / .20; r = np.maximum(r, band(f, .72, 1., e * 6)); r = np.maximum(r, ss(.34, .28, f)); r = np.maximum(r, leafk(xi, yi - 1.18, np.pi / 2, .40, .070)); r = np.maximum(r, leafk(xi, yi + 1.18, -np.pi / 2, .40, .070)); k[I] = r; return k
+    for q in rs: r = np.maximum(r, q)
+    if vs is None:
+        for lx, ly, la, L, W in FLF: r = np.maximum(r, leafk(xi - lx, yi - ly, la, L, W))
+        f = xi / .11 + np.abs(yi - .02) / .20; r = np.maximum(r, band(f, .72, 1., e * 6)); r = np.maximum(r, ss(.34, .28, f)); r = np.maximum(r, leafk(xi, yi - 1.18, np.pi / 2, .40, .070))
+    ax = .030 * np.clip(1.2 - np.abs(yi) / 1.25, 0, 1); r = np.maximum(r, ss(ax + e, ax - e, xi) * (np.abs(yi) < 1.20) * (yi < (9. if vs is None else -9. if PAL[0] == 'hayate' else -.28))); r = np.maximum(r, leafk(xi, yi + 1.18, -np.pi / 2, .40, .070) if PAL[0] not in ('mihari', 'hayate') else 0); k[I] = r; return k
 # ---------- 塗り ----------
 class Paint:
     def __init__(s, A): s.__dict__.update(A); s.c = np.ones(s.X.shape + (3,)); s.m = np.zeros(s.X.shape); s.al = np.ones(s.X.shape); s.gl = np.zeros(s.X.shape)
@@ -1012,7 +1034,7 @@ def hayate(b):  # ハヤテ：風の運び屋。白い上着と青いマント�
     # ---- 長い上着のすそ（左後ろが長い）、背中へ流れる半分のマント、風の刃 ----
     hm = lambda a: .085 * np.cos(a) + .075 * np.sin(a) * (np.abs(a) < 9)
     def ct(p): satin(p, WH, '#dde5f4', p.t * .8, 0, .9); hemfil(p, p.x, p.e, .205, .058, G2, o=p.o); p.put(fil(p.x, p.e - .300, .085) * p.o * 0, G2); p.put(fil(p.fe - .075, p.e - .290, .048) * p.o, G2)
-    coat(b, .470, .86, CT, ct, hm, (NV, 0))
+    coat(b, .470, .86, [(t[0], *(v - .016 * float(ss(.92, .70, t[0])) for v in t[1:4]), t[4]) for t in CT], ct, hm, (NV, 0))
     def cp2(p): o = 1 - p.inn; p.acc(p.t, '#1d3f8f', .8); p.scroll(.070, '#8fb8ff', .35, team=1, m=o); e = (1 - p.t) * .66; x = (p.a - np.pi) * .235; hemfil(p, x, e, .200, .054, o=o); p.put(fil(x, e - .360, .110) * o, GD); p.put(p.inn, NV); p.put(band(p.e, .03, .04, .004) * o, GD)
     cape(b, 1.360, .700, 1.55, 2 * np.pi - 2.05, .020, .175, cp2, 72, 22, .95, flare=.90, wavy=(6, .11), arm=.030, hem=lambda a: .10 * np.sin(a - .5))
     b.hc = [0, 1.25, .16]
