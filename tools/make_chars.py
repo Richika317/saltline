@@ -219,7 +219,7 @@ def face(b, D):
     surf(b, G, 'body', lambda p: p.fill(sk[0]).put(ss(CHIN - .060, CHIN - .005, p.Y) * .72 * ss(.04, -.01, p.Z), sk[1]).put(np.exp(-((np.abs(p.X) - .012 - (p.Y - CHIN + .09) * .22) / .0035) ** 2) * (p.Z < 0) * ss(CHIN - .02, CHIN - .06, p.Y) * .22, sk[1]), lambda P: (lambda k: k[:, None] * W_HEAD + (1 - k[:, None]) * bw(neck_01=1.) * 1.)(ss(CHIN - .07, CHIN + .010, P[:, 1])), px=500, ctr=np.array([0, CHIN - .04, .02]))
 
 # ---------- 目・まつげ・眉・口 ----------
-EX, EW, EH = .0346, .0212, .0194   # 目の中心と、横・縦の単位
+EX, EW, EH = .0332, .0214, .0194   # 目の中心と、横・縦の単位
 class Draw:  # 拡大して描いて縮める図形描き。座標は目の単位（x は外向き、y は上）
     def __init__(s, x0, x1, y0, y1, w, h, k=4): s.b = (x0, x1, y0, y1); s.w, s.h, s.k = w, h, k; s.im = Image.new('RGBA', (w * k, h * k), (0, 0, 0, 0))
     def xy(s, P): x0, x1, y0, y1 = s.b; return [((x - x0) / (x1 - x0) * s.w * s.k, (y1 - y) / (y1 - y0) * s.h * s.k) for x, y in P]
@@ -244,7 +244,7 @@ def eyes(b, D):
         # 白目：上まぶたの影と、目頭・目じりの赤み
         wh = hexc('#fbfaff') * np.ones(gx.shape + (3,)); sh = ss(top(gx) - .62, top(gx) - .16, gy)[..., None]; wh = wh * (1 - sh * (1 - np.array([.70, .70, .86]))); k = (ss(.62, 1.0, np.abs(gx)) * .30)[..., None]; wh = wh * (1 - k) + mix(D['skin'][1], '#ffffff', .25) * k; d.lay(wh, M)
         # 虹彩：上は暗く、下へ明るい。ふちは細く濃い線。下側に光がたまる
-        cx, cy = e.get('pos', (-.02, -.04)); rx, ry = e.get('size', (.60, .82)); X_, Y_ = (gx - cx) / rx, (gy - cy) / ry; r = (np.abs(X_) ** 2.15 + np.abs(Y_) ** 2.15) ** (1 / 2.15); I = ss(1.012, .988, r) * M; t = np.clip(Y_ * .5 + .5, 0, 1); a = np.arctan2(Y_, X_)
+        cx, cy = e.get('pos', (-.03, -.02)); rx, ry = e.get('size', (.655, .90)); X_, Y_ = (gx - cx) / rx, (gy - cy) / ry; r = (np.abs(X_) ** 2.15 + np.abs(Y_) ** 2.15) ** (1 / 2.15); I = ss(1.012, .988, r) * M; t = np.clip(Y_ * .5 + .5, 0, 1); a = np.arctan2(Y_, X_)
         col = c1 * (1 - ss(.40, .86, t))[..., None] + c0 * ss(.40, .86, t)[..., None]; lowb = (np.exp(-((r - .66) / .24) ** 2) * ss(.10, -.75, Y_))[..., None]; col = col * (1 - lowb) + c2 * lowb
         hue = mix(e['main'], e.get('hue', e['glow']), .55); q = (np.exp(-((X_ + .1) / .62) ** 2 - ((Y_ + .10) / .40) ** 2) * .32)[..., None]; col = col * (1 - q) + hue * q
         ray = np.maximum(0, np.sin(a * 17 + 1.3 * np.sin(a * 5))) ** 2 * ss(.34, .62, r) * ss(.94, .74, r) * ss(.35, -.35, Y_); col = col + (1 - col) * (ray * .22)[..., None]; dk = np.maximum(0, np.sin(a * 23 + 2 * np.sin(a * 4) + 2)) ** 3 * ss(.40, .60, r) * ss(.98, .80, r); col = col * (1 - (dk * .16)[..., None])

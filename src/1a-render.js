@@ -56,7 +56,7 @@ fragmentShader:`varying vec3 d;uniform vec3 lo;uniform float t;uniform sampler2D
 void main(){vec3 v=normalize(d);float el=asin(clamp(v.y,-1.,1.))/1.570796,az=atan(v.z,v.x)/6.28318+.5;vec4 c=textureLod(m,vec2(az,clamp(el,.001,.999)),0.);c.rgb=mix(c.rgb,lo,smoothstep(.004,-.01,v.y));gl_FragColor=vec4(c.rgb,1.);
 #include <colorspace_fragment>
 }`}));sky.frustumCulled=false;sky.renderOrder=-10;scene.add(sky);
-const rng=seed=>{let R=seed*7919%2147483647||7;return(a=1,b)=>{R=R*16807%2147483647;const q=R/2147483647;return b===undefined?q*a:a+q*(b-a)}};
+const rng=seed=>{let R=Math.abs(Math.round(seed*7919))%2147483647||7;return(a=1,b)=>{R=R*16807%2147483647;const q=R/2147483647;return b===undefined?q*a:a+q*(b-a)}};
 const hx=c=>new T.Color(c),mixc=(a,b,t)=>'#'+hx(a).lerp(hx(b),t).getHexString();
 // 入道雲：丸を重ねて形を作り、光の来る方へずらした小さい丸で、中間の色と白を塗り重ねる。p={x,y,w,h,shade,mid,light,dir}
 function cloud(g,r,p){const W=Math.ceil(p.w*1.5),H=Math.ceil(p.h*1.5),c=document.createElement('canvas');c.width=W;c.height=H;const q=c.getContext('2d'),bx=W/2,by=H*.86,C=[];

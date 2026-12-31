@@ -121,8 +121,8 @@ function gable(ax,x0,z0,x1,z1,y,h,c,o={}){const ov=o.ov??.5,X=ax=='x',a0=X?x0:z0
  for(const s of[-1,1]){const g=new T.PlaneGeometry(L,sl);const u=g.attributes.uv;for(let i=0;i<4;i++)u.setXY(i,u.getX(i)*L,(1-u.getY(i))*sl);const M4=new T.Matrix4(),q=new T.Matrix4().makeRotationX(-Math.atan2(W,H)),r=mx(0,y+h-H/2,W/2);let G=g.applyMatrix4(q).applyMatrix4(r);if(s<0)G=G.applyMatrix4(R180);if(!X)G=G.applyMatrix4(mx(0,0,0,0,Math.PI/2));G.translate(X?am:bm,.12,X?bm:am);vgeo(A(o.m||'roof'),G.clone(),c);if(o.sym??1)vgeo(A(o.m||'roof'),G,c,R180.clone());
   // 軒の厚みと鼻隠し
   const g2=boxG(L,.1,.16),y2=y+h-H+.08;X?deco('plain',g2,am,y2,bm+s*(W-.03),o.e||mixc(c,'#ffffff',.25),0,o.sym??1):deco('plain',g2,bm+s*(W-.03),y2,am,o.e||mixc(c,'#ffffff',.25),Math.PI/2,o.sym??1);
-  // けらば（妻側の縁）
-  for(const e of[-1,1]){const g3=boxG(sl+.05,.16,.12),an=Math.atan2(H,W)*-s;X?deco('plain',g3,am+e*(L/2-.03),y+h-H/2+.08,bm+s*W/2,o.e||mixc(c,'#ffffff',.25),-Math.PI/2,o.sym??1,0,-an):deco('plain',g3,bm+s*W/2,y+h-H/2+.08,am+e*(L/2-.03),o.e||mixc(c,'#ffffff',.25),0,o.sym??1,0,an)}}
+  // けらば（妻側の縁）：屋根の面と同じ手順で傾ける
+  for(const e of[-1,1]){let g3=boxG(.13,.18,sl+.04).clone().applyMatrix4(mx(0,0,0,Math.atan2(H,W))).applyMatrix4(mx(e*(L/2-.03),y+h-H/2+.10,W/2));if(s<0)g3=g3.applyMatrix4(R180);if(!X)g3=g3.applyMatrix4(mx(0,0,0,0,Math.PI/2));g3.translate(X?am:bm,0,X?bm:am);deco('plain',g3,0,0,0,o.e||mixc(c,'#ffffff',.25),0,o.sym??1)}}
  // 妻壁
  if(o.wall)for(const e of[-1,1]){const s=new T.Shape();s.moveTo(-(b1-b0)/2,0);s.lineTo((b1-b0)/2,0);s.lineTo(0,h);s.closePath();const g=new T.ShapeGeometry(s);X?deco(o.wm||'plaster',g,e>0?a1:a0,y,bm,o.wall,e*Math.PI/2,o.sym??1):deco(o.wm||'plaster',g,bm,y,e>0?a1:a0,o.wall,e>0?0:Math.PI,o.sym??1)}
  const rg=cyl(.13,L+.1,10).rotateZ(Math.PI/2);X?deco('plain',rg,am,y+h+.16,bm,o.r||mixc(c,'#1d2030',.25),0,o.sym??1):deco('plain',rg,bm,y+h+.16,am,o.r||mixc(c,'#1d2030',.25),Math.PI/2,o.sym??1)}

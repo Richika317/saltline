@@ -10,7 +10,7 @@ const hill=(k,a,b,c=0)=>x=>a+b*(Math.sin(x*k+c)*.5+Math.sin(x*k*2.3+c*1.7)*.3+Ma
 const Q=Math.PI/2;
 
 /* ----- 1. 潮鏡（しおかがみ）：青空を映す塩の湖と、白い精製所 ----- */
-MAPS.salt={name:'潮鏡の精製所',sub:'青空を映す塩の湖。広くて遮蔽物の多い、基本の戦場。',tag:'標準・昼',c:['#4db8f0','#f4fbff'],BX:46,BZ:31,seed:11,ground:['salt'],
+MAPS.salt={show:[-36,0,1.5,1.5708],name:'潮鏡の精製所',sub:'青空を映す塩の湖。広くて遮蔽物の多い、基本の戦場。',tag:'標準・昼',c:['#4db8f0','#f4fbff'],BX:46,BZ:31,seed:11,ground:['salt'],
  light:{dir:[-.55,.62,.5],sun:[1.05,1.02,.97],shade:[.50,.61,.90],rim:[.65,.85,1],fog:'#bfe6fb',near:55,far:430,low:'#a9dcf5',sea:['#8fd8ee','#4fa9e2','#ffffff',1,-.35]},
  sky(g,r,s){skyBase(g,[[90,'#1f63c9'],[60,'#2f83e2'],[32,'#5db1f3'],[14,'#9bd6fb'],[4,'#d3f0fd'],[0,'#e8f8fe']],{...s,c:'rgba(255,250,225,A)',d:'#fffdf2'});cirrus(g,r,9,'rgba(255,255,255,A)');
   clouds(g,r,7,{el:[7,10],w:[330,700],h:[150,330],shade:'#a5c8f0',mid:'#dcedfc',light:'#ffffff',base:'#cfe8fa',k:1});clouds(g,r,13,{el:[2.5,5],w:[260,560],h:[60,150],shade:'#b5d5f4',mid:'#e2f1fd',light:'#ffffff',base:'#dcf1fd'});
@@ -94,7 +94,7 @@ const lanterns=(a,b,n,o={})=>{const A0=V(...a),B0=V(...b);wire(a,b,o.d||.5,'#3a3
 const fence=(x,z,X,l,c='#b98a52')=>{B(null,x-(X?l:.1),0,z-(X?.1:l),x+(X?l:.1),1.15,z+(X?.1:l));const n=Math.round(l*2/.22);for(let i=0;i<n;i++){const u=-l+(i+.5)*2*l/n;deco('plain',cyl(.05,1.1+.06*(i%2),7),x+(X?u:0),.56,z+(X?0:u),i%3?c:mixc(c,'#ffffff',.2))}for(const h of[.3,.9])deco('plain',X?boxG(2*l,.07,.14):boxG(.14,.07,2*l),x,h,z,mixc(c,'#3a2a20',.4))};
 
 /* ----- 2. 潮見坂：夏の海辺の町 ----- */
-MAPS.town={name:'潮見坂',sub:'夏の海辺の町。路地と歩道橋の撃ち合い、電車が見通しを切る。',tag:'町・夏の昼',c:['#38c0d8','#ffb36a'],BX:46,BZ:30,seed:23,ground:['road','pave'],
+MAPS.town={show:[-34.5,0,1.4,1.5708],name:'潮見坂',sub:'夏の海辺の町。路地と歩道橋の撃ち合い、電車が見通しを切る。',tag:'町・夏の昼',c:['#38c0d8','#ffb36a'],BX:46,BZ:30,seed:23,ground:['road','pave'],
  light:{dir:[.50,.66,.42],sun:[1.06,1.02,.94],shade:[.50,.58,.92],rim:[.75,.88,1],fog:'#c4e8f7',near:60,far:460,low:'#9ad6ee',sea:['#3cc4d8','#1f7fd0','#eafcff',1.2,-1.4],vm:[1.0,1.6,1.2]},
  sky(g,r,s){skyBase(g,[[90,'#1a5cc6'],[55,'#2a7ee0'],[28,'#55aef2'],[12,'#9adafb'],[3,'#d9f3fb'],[0,'#eefaf8']],{...s,c:'rgba(255,248,214,A)',d:'#fffdf0'});cirrus(g,r,6,'rgba(255,255,255,A)');
   clouds(g,r,5,{el:[5,8],w:[420,820],h:[230,430],shade:'#9cc0ee',mid:'#d8ebfc',light:'#ffffff',base:'#cbe6f8',k:1,dir:1});clouds(g,r,12,{el:[2,4],w:[220,480],h:[50,120],shade:'#b2d4f2',mid:'#e2f2fd',light:'#ffffff',base:'#dcf2fb',dir:1});
@@ -138,7 +138,7 @@ MAPS.town={name:'潮見坂',sub:'夏の海辺の町。路地と歩道橋の撃�
  }};
 
 /* ----- 3. 暮れの社：夕焼けの神社と、大きな桜 ----- */
-MAPS.shrine={name:'暮れの社',sub:'夕焼けの神社。大桜の高台を取り合い、鳥居と塀の細い道で裏へ回る。',tag:'神社・夕暮れ',c:['#ff8a6a','#ffd0dc'],BX:40,BZ:28,seed:31,ground:['sand','pave'],
+MAPS.shrine={show:[-19.6,0,0,1.5708],name:'暮れの社',sub:'夕焼けの神社。大桜の高台を取り合い、鳥居と塀の細い道で裏へ回る。',tag:'神社・夕暮れ',c:['#ff8a6a','#ffd0dc'],BX:40,BZ:28,seed:31,ground:['sand','pave'],
  light:{dir:[-.70,.40,-.42],sun:[1.14,.96,.80],shade:[.62,.50,.80],rim:[1,.72,.55],fog:'#f7b9a0',near:45,far:330,low:'#8a6a9a',fall:['#ffc4d8','#ff9fc0',.115,0,[.7,-.75,.35],190],vm:[-1.1,1.3,-.6],bloom:1},
  sky(g,r,s){skyBase(g,[[90,'#4a4a9e'],[60,'#7a62b4'],[36,'#c878a8'],[18,'#ff9a7e'],[7,'#ffc47e'],[0,'#ffe2a0']],{...s,c:'rgba(255,214,130,A)',d:'#fff6d0',r:44});cirrus(g,r,14,'rgba(255,196,170,A)',300,820);
   clouds(g,r,6,{el:[6,11],w:[420,900],h:[90,200],shade:'#a070a8',mid:'#ff9f92',light:'#ffd9a8',base:'#f08a92',k:1});clouds(g,r,12,{el:[2,5],w:[240,560],h:[36,90],shade:'#c07aa0',mid:'#ffae8e',light:'#ffe2b4',base:'#ffb08e'});
@@ -180,17 +180,17 @@ MAPS.shrine={name:'暮れの社',sub:'夕焼けの神社。大桜の高台を取
   // 外周：石垣と森
   for(const [x0,z0,x1,z1]of[[-41.4,-29.4,41.4,-28.2],[-41.4,-28.2,-40.2,28.2]]){B('stone',x0,0,z0,x1,1.3,z1,'#b8aeb8');B(null,x0,1.3,z0,x1,6,z1)}
   {const r=rng(12);for(let i=0;i<30;i++){const a=i/30*6.283+r(.1),R0=r(46,62),x=Math.cos(a)*R0*1.12,z=Math.sin(a)*R0*.84;tree(x,z,r(1.6,2.6),['maple','green','sakura','maple','teal'][i%5],-.4,0)}}boxes.splice(0,0);
-  for(let i=0;i<14;i++){const r=rng(i+40),x=-36+r(0,34),z=r(-25,25);disc('plain',x,z,r(.3,.8),'#ffc4d8',1,.02+i*.0006)}
+  {const r=rng(40);for(let i=0;i<420;i++){const q=Math.sqrt(r(1))*(i%3?15:34),a=r(6.283),x=Math.cos(a)*q,z=Math.sin(a)*q*.72;if(Math.abs(x)<8.9&&Math.abs(z)<6.9)continue;const g=new T.CircleGeometry(r(.05,.10),5);g.scale(1,.62,1).rotateX(-Q);deco('plain',g,x,.018+r(.004),z,['#ff9fc4','#ffc4d8','#ffe0ea'][i%3],r(6.283),0)}for(let i=0;i<90;i++){const g=new T.CircleGeometry(r(.05,.10),5);g.scale(1,.62,1).rotateX(-Q);deco('plain',g,r(-8,8),1.68,r(-6,6),['#ff9fc4','#ffc4d8','#ffe0ea'][i%3],r(6.283),0)}}
  }};
 
 /* ----- 4. 灯ヶ谷横丁：夜の飲み屋街 ----- */
-MAPS.night={name:'灯ヶ谷横丁',sub:'夜のネオン街。せまい路地と、屋上をつなぐ渡り板。上と下で挟み撃ち。',tag:'路地・夜',c:['#5a3aa8','#ff5ab0'],BX:38,BZ:27,seed:41,ground:['road'],
- light:{dir:[-.45,.70,-.40],sun:[.74,.78,1.16],shade:[.42,.38,.78],rim:[1,.5,.95],fog:'#3a2f78',near:22,far:230,low:'#231c50',vm:[-.8,1.5,.9],pt:1.5,bloom:1},
+MAPS.night={show:[-29.6,0,.2,1.5708],name:'灯ヶ谷横丁',sub:'夜のネオン街。せまい路地と、屋上をつなぐ渡り板。上と下で挟み撃ち。',tag:'路地・夜',c:['#5a3aa8','#ff5ab0'],BX:38,BZ:27,seed:41,ground:['road'],
+ light:{dir:[-.45,.70,-.40],sun:[.98,.98,1.22],shade:[.60,.56,.96],rim:[1,.5,.95],fog:'#4a3d92',near:30,far:260,low:'#231c50',vm:[-.8,1.5,.9],pt:1.5,bloom:1},
  sky(g,r,s){skyBase(g,[[90,'#0c0f38'],[55,'#1a1a58'],[28,'#38297e'],[12,'#6a3a9a'],[3,'#b04fa0'],[0,'#d868a8']],{...s,c:'rgba(214,226,255,A)',d:'#fffbe8',r:52});for(let i=0;i<900;i++){const y=r(0,860),a=r(.25,1)*(1-y/1100);g.fillStyle=`rgba(255,${240+r(15)|0},${220+r(35)|0},${a})`;g.beginPath();g.arc(r(0,4096),y,r(1)<.06?r(2,3.4):r(.6,1.6),0,7);g.fill()}
   clouds(g,r,7,{el:[7,16],w:[360,760],h:[60,130],shade:'#2f2768',mid:'#5a3f98',light:'#8a62c0',base:'#4a3488',al:.92});const T_=(sd,h0,h1,c0,c1,lit)=>{const q=rng(sd);let x=0;const G=[];while(x<4096){const w=q(40,130),h=q(h0,h1);G.push([x,w,h]);x+=w}for(const [X,w,h]of G){const y=elY(h);const L=g.createLinearGradient(0,y,0,1024);L.addColorStop(0,c0);L.addColorStop(1,c1);g.fillStyle=L;g.fillRect(X,y,w+1,1030-y);if(q(1)<.3)g.fillRect(X+w*.4,y-22,4,24);if(lit)for(let yy=y+10;yy<1010;yy+=13)for(let xx=X+7;xx<X+w-8;xx+=12)if(q(1)<.36){g.fillStyle=['#ffd98a','#ffb36a','#8fe0ff','#ff9fd0'][q(4)|0];g.globalAlpha=q(.35,.95);g.fillRect(xx,yy,6,7);g.globalAlpha=1}}};T_(5,3,13,'#3a2a78','#7a3f92',0);T_(9,2,10,'#241a56','#4a2a70',1)},
- build(){const RD='#4f4a7c',LT_=['#ffd98a','#ffc46a','#8fe6ff','#ffb0d8'];
-  floor('road',-56,-44,56,44,RD,0,0);floor('pave',-38,-1.9,38,1.9,'#6d679c',0,.012);floor('tile',-7.6,-7.2,7.6,7.2,'#7a6fae',0,.014);for(const [x,z,r,k]of[[-13,-5,2.2,1],[-30,3.4,1.8,1],[-9.6,9.6,2.6,1],[-24,-14.4,1.7,1],[-33,-20,2,1],[-15.8,15.4,1.8,1],[-3.6,-13.6,2.1,1]]){const g=new T.CircleGeometry(r,40),p=g.attributes.position;for(let i=1;i<p.count;i++){const a=Math.atan2(p.getY(i),p.getX(i)),q=1+.18*Math.sin(a*3+x)+.1*Math.sin(a*7+z);p.setXY(i,p.getX(i)*q*1.35,p.getY(i)*q*.8)}deco('salt',g.rotateX(-Q),x,.02,z,'#5a5a9a')}
-  const bl=(x0,z0,x1,z1,h,o)=>{house(x0,z0,x1,z1,{f:Math.max(1,Math.round(h/3.6)),h,flat:1,m:o.m||'plaster',wall:o.w,trim:o.t||'#4a3a6a',roof:'#5d578c',base:'#4a4670',lit:LT_,wf:'#3a3360',door:'#8a3a5a',shop:o.s})};
+ build(){const RD='#6f6aa6',LT_=['#ffd98a','#ffc46a','#8fe6ff','#ffb0d8'];
+  floor('road',-56,-44,56,44,RD,0,0);floor('pave',-38,-1.9,38,1.9,'#8f89c4',0,.012);floor('tile',-7.6,-7.2,7.6,7.2,'#9a90d0',0,.014);for(const [x,z,r,k]of[[-13,-5,2.2,1],[-30,3.4,1.8,1],[-9.6,9.6,2.6,1],[-24,-14.4,1.7,1],[-33,-20,2,1],[-15.8,15.4,1.8,1],[-3.6,-13.6,2.1,1]]){const g=new T.CircleGeometry(r,40),p=g.attributes.position;for(let i=1;i<p.count;i++){const a=Math.atan2(p.getY(i),p.getX(i)),q=1+.18*Math.sin(a*3+x)+.1*Math.sin(a*7+z);p.setXY(i,p.getX(i)*q*1.35,p.getY(i)*q*.8)}deco('salt',g.rotateX(-Q),x,.02,z,'#5a5a9a')}
+  const bl=(x0,z0,x1,z1,h,o)=>{house(x0,z0,x1,z1,{f:Math.max(1,Math.round(h/3.6)),h,flat:1,m:o.m||'plaster',wall:o.w,trim:o.t||'#4a3a6a',roof:'#7f79b4',base:'#4a4670',lit:LT_,wf:'#3a3360',door:'#8a3a5a',shop:o.s})};
   // 真ん中の湯屋：屋上が高台
   bl(-5.4,-4.4,5.4,4.4,3.7,{w:'#8a6ab0',m:'tile',s:{dir:'w',t:'灯の湯',bg:'#1f6f9a',neon:1,aw:'#4a6ad8',fl:'ゆ',fb:'#ff4a8a',fr:'#5a3a6a'}});boxes.length;rail(-5.6,-4.6,1.4,-4.6,4,'#ff6ab0','#ffd0ea');rail(-5.6,1.4,-5.6,4.6,4,'#ff6ab0','#ffd0ea');rail(-5.6,-4.6,-5.6,-3.4,4,'#ff6ab0','#ffd0ea');B('plain',-2.6,4,-2.4,-1,5.1,-1.2,'#5a4a9a');B(null,-.7,4,-.7,.7,9,.7,0,0);deco('plain',cyl(.62,5,20),0,6.5,0,'#c9553f',0,0);deco('plain',cyl(.72,.3,20),0,8.9,0,'#4a3a6a',0,0);for(let i=0;i<2;i++)at(0,7.0,0,i*Math.PI,b=>b.text('灯の湯',.95,2.9,0,0,.65,{fg:'#fff3c4',vert:1,neon:1}),0);
   ramp('z',15.2,4.6,-3.4,-.8,4,'#7a74b0',0,{edge:'#ff6ab0'});
@@ -216,13 +216,13 @@ MAPS.night={name:'灯ヶ谷横丁',sub:'夜のネオン街。せまい路地と�
  }};
 
 /* ----- 5. 空中庭園ソラニワ：雲の上の小さな戦場 ----- */
-MAPS.sky={name:'空中庭園ソラニワ',sub:'雲の上の小さな庭。跳躍台で飛び回る、いちばん速い戦場。少人数向き。',tag:'小型・天空',c:['#7fd0ff','#c9f0b0'],BX:29,BZ:21,seed:53,ground:['tile','grass'],
- light:{dir:[-.40,.74,.54],sun:[1.07,1.04,1.0],shade:[.56,.64,.96],rim:[.8,.92,1],fog:'#d5ecfb',near:50,far:380,low:'#e8f5ff',sea:['#ffffff','#cfe6fb','#ffffff',.2,-9],fall:['#ffffff','#fff2b0',.09,1,[.25,.35,.2],120],vm:[-1,1.6,1.3]},
+MAPS.sky={show:[-16.5,0,0,1.5708],name:'空中庭園ソラニワ',sub:'雲の上の小さな庭。跳躍台で飛び回る、いちばん速い戦場。少人数向き。',tag:'小型・天空',c:['#7fd0ff','#c9f0b0'],BX:29,BZ:21,seed:53,ground:['tile','grass'],
+ light:{dir:[-.40,.74,.54],sun:[1.0,.98,.95],shade:[.52,.60,.92],rim:[.8,.92,1],fog:'#d5ecfb',near:50,far:380,low:'#e8f5ff',sea:['#ffffff','#cfe6fb','#ffffff',.2,-9],fall:['#ffffff','#fff2b0',.09,1,[.25,.35,.2],120],vm:[-1,1.6,1.3]},
  sky(g,r,s){skyBase(g,[[90,'#2a5fd8'],[60,'#4a8cf0'],[34,'#82bcfb'],[14,'#bfe0fd'],[4,'#eef7ff'],[0,'#ffffff']],{...s,c:'rgba(255,250,224,A)',d:'#fffef4',r:32});cirrus(g,r,12,'rgba(255,255,255,A)');clouds(g,r,9,{el:[1,4],w:[500,1000],h:[160,380],shade:'#b4cdf4',mid:'#e2eefd',light:'#ffffff',base:'#f4faff',k:1});clouds(g,r,14,{el:[-2,1],w:[360,760],h:[90,180],shade:'#c4d8f6',mid:'#eaf3fe',light:'#ffffff',base:'#ffffff'});
   g.save();g.globalAlpha=.55;for(let i=0;i<7;i++){g.strokeStyle=['#ff9f9f','#ffc98a','#fff0a0','#b8f0b0','#a0e4ff','#b0b8ff','#dcb0ff'][i];g.lineWidth=9;g.beginPath();g.ellipse(2300,1024,720-i*9,560-i*9,0,Math.PI,0);g.stroke()}g.restore()},
- build(){const MB='#fbfaff',GD='#ffcf5a',GL='#a9d8f5',AC='#6fb6f5',GR='#8fd06a';
+ build(){const MB='#f1eff9',GD='#f3c262',GL='#a9d8f5',AC='#6fb6f5',GR='#8fd06a';
   // 庭の床：白い石、芝、水路
-  floor('tile',-29.6,-21.6,29.6,21.6,MB,0,0);for(const [x0,z0,x1,z1]of[[-26,-20.4,-10.5,-14.6],[-26,9.4,-16.5,19.4],[-12.4,14.6,-2.4,20.2],[-20,-9,-13.6,-3.4]])floor('grass',x0,z0,x1,z1,GR,1,.014);disc('plain',0,0,12.4,GD,0,.02,12.2);disc('plain',0,0,12.0,AC,0,.02,11.9);for(let i=0;i<12;i++){const a=i*.5236;const g=new T.CircleGeometry(.55,4).rotateX(-Q);deco('plain',g,Math.cos(a)*13.4,.022,Math.sin(a)*13.4,i%2?GD:AC,-a,0)}floor('salt',-29,-1.0,-13.8,1.0,'#8fd4f4',1,.024);for(const z of[-1.15,1.0])D('plain',-29,0,z,-13.8,.06,z+.15,GD);
+  floor('tile',-29.6,-21.6,29.6,21.6,'#cfd6ea',0,0);for(const [x0,z0,x1,z1]of[[-26,-20.4,-10.5,-14.6],[-26,9.4,-16.5,19.4],[-12.4,14.6,-2.4,20.2],[-20,-9,-13.6,-3.4]])floor('grass',x0,z0,x1,z1,GR,1,.014);disc('plain',0,0,12.4,GD,0,.02,12.2);disc('plain',0,0,12.0,AC,0,.02,11.9);for(let i=0;i<12;i++){const a=i*.5236;const g=new T.CircleGeometry(.55,4).rotateX(-Q);deco('plain',g,Math.cos(a)*13.4,.022,Math.sin(a)*13.4,i%2?GD:AC,-a,0)}floor('salt',-29,-1.0,-13.8,1.0,'#8fd4f4',1,.024);for(const z of[-1.15,1.0])D('plain',-29,0,z,-13.8,.06,z+.15,GD);
   D('tile',-30.4,-1.4,-22.4,30.4,-.02,22.4,'#dfe6f6',0);D('plain',-30.6,-.5,-22.6,30.6,-.25,22.6,GD,0);deco('stone',new T.ConeGeometry(33,26,14,3).rotateX(Math.PI).scale(1.02,1,.76),0,-14.5,0,'#b9b4d0',0,0);for(let i=0;i<16;i++){const a=i*.3927,q=rng(i+3);deco('leaf',new T.PlaneGeometry(4,5),Math.cos(a)*30,-2.6,Math.sin(a)*22.6,LEAF.green[i%3],-a+Q,0)}
   // ふちの低い塀と、すきとおる柵
   for(const [x0,z0,x1,z1]of[[-30,-22,30,-21.4],[-30,-21.4,-29.4,21.4]]){B('tile',x0,0,z0,x1,.7,z1,MB);D('plain',x0-.06,.7,z0-.06,x1+.06,.8,z1+.06,GD);B(null,x0,.8,z0,x1,5,z1)}for(let i=0;i<=10;i++){const x=-29.7+i*5.94;if(i<10||1)deco('plain',cyl(.12,1.0,12),x,1.25,-21.7,GD,0,1);deco('plain',new T.SphereGeometry(.2,14,10),x,1.85,-21.7,MB)}for(let i=0;i<8;i++){const z=-21.7+i*6.2;deco('plain',cyl(.12,1.0,12),-29.7,1.25,z,GD,0,1);deco('plain',new T.SphereGeometry(.2,14,10),-29.7,1.85,z,MB)}for(const h of[1.05,1.5]){D('plain',-30,h,-21.74,30,h+.05,-21.66,GD);D('plain',-29.74,h,-21.7,-29.66,h+.05,21.7,GD)}
