@@ -325,7 +325,7 @@ group('cls',Object.entries(CLASSES).map(([k,c])=>[k,`${uiImg('ui_'+k)}<b>${c.nam
 function lookUI(){group('look',LOOKN[S.cls].map((n,i)=>[i+1,`<b>${n}</b>`]),'look',()=>{showMenu();SHOWN[0].smile=now+.8;SHOWN[0].inT=now})}lookUI();
 const mapInfo=()=>{const m=MAPS[S.map];$('mapi').textContent=m?m.sub:'試合のたびに、5つのマップから選びます。'};
 group('mapc',[...MAPL.map(k=>[k,`${uiImg('ui_'+k)}<b>${MAPS[k].name}</b>`]),['any','<b>おまかせ</b>']],'map',v=>{mapInfo();if(v!='any'&&v!=MAP){loadMap(v);setup(true)}});$('mapc').lastElementChild.classList.add('rd');mapInfo();
-const wl=Object.entries(WEAPONS).map(([k,w])=>[k,`<b>${w.name}</b><small>${w.tag||w.type}</small>`]);group('w1',wl,'w1',k=>{winfo(k);showMenu(true)});group('w2',wl,'w2',winfo);winfo(S.w1);
+const wl=Object.entries(WEAPONS).map(([k,w])=>[k,`<b>${w.name}</b><small>${w.tag||w.type}</small>`]);group('w1',wl,'w1',k=>{winfo(k);showMenu(true);if(SHOWN[0])SHOWN[0].m.swk=1.5});group('w2',wl,'w2',winfo);winfo(S.w1);
 group('size',[['3','3対3'],['4','4対4'],['6','6対6']],'size');group('diff',Object.entries(DIFF).map(([k,d])=>[k,d.name]),'diff');
 const labels=()=>{for(const [e,k]of[['aq','q'],['az','z'],['ag','nade']])$(e).firstElementChild.textContent=keyOf(k)};
 const fmt=(v,n)=>String(+v.toFixed(n));

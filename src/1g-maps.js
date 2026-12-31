@@ -6,7 +6,7 @@ const skyBase=(g,stops,s)=>{const G=g.createLinearGradient(0,0,0,1024);for(const
 // すじ雲
 const cirrus=(g,r,n,c,y0=250,y1=620)=>{for(let i=0;i<n;i++){const x=r(0,4096),y=r(y0,y1),l=r(200,620),a=r(-.10,.10);for(const o of[-4096,0,4096]){g.save();g.translate(x+o,y);g.rotate(a);for(let k=0;k<7;k++){const w=l*r(.4,1),h=r(4,15),X=r(-l*.3,l*.3),Y=r(-34,34),G=g.createLinearGradient(X-w/2,0,X+w/2,0);G.addColorStop(0,c.replace('A',0));G.addColorStop(r(.3,.7),c.replace('A',r(.15,.5)));G.addColorStop(1,c.replace('A',0));g.fillStyle=G;g.beginPath();g.ellipse(X,Y,w/2,h,0,0,7);g.fill()}g.restore()}}};
 const clouds=(g,r,n,o)=>{const L=[];for(let i=0;i<n;i++)L.push({x:(i+r(.1,.9))/n*4096,y:elY(r(...o.el)),w:r(...o.w),h:r(...o.h),shade:o.shade,mid:o.mid,light:o.light,base:o.base,dir:o.dir??-1,al:o.al,k:o.k});L.sort((a,b)=>a.y-b.y);for(const p of L)cloud(g,r,p)};
-const hill=(k,a,b,c=0)=>x=>a+b*(Math.sin(x*k+c)*.5+Math.sin(x*k*2.3+c*1.7)*.3+Math.sin(x*k*5.1+c*3)*.14+Math.sin(x*k*13+c)*.06);
+const hill=(k,a,b,c=0)=>x=>a+b*(Math.sin(x*k+c)*.5+Math.sin(x*Math.round(k*2.3)+c*1.7)*.3+Math.sin(x*Math.round(k*5.1)+c*3)*.14+Math.sin(x*k*13+c)*.06);
 const Q=Math.PI/2;
 
 /* ----- 1. 潮鏡（しおかがみ）：青空を映す塩の湖と、白い精製所 ----- */
