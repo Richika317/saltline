@@ -35,6 +35,7 @@ function vmArms(cls){for(const h of[vmR,vmL,vmCellH,vmNadeH,vmLL,vmLR])if(h)h.fr
 const QC=handQ([.25,.2,-.95],[.95,0,.25]),QN=handQ([-.35,.25,-.9],[-.9,-.05,.35]),QX=new T.Quaternion();
 // 支点のまわりに回す（二連の銃身が折れる）
 function pivot(m,y,z,r){const c=Math.cos(r),s=Math.sin(r);m.rotation.set(r,0,0);m.position.set(0,y-(y*c-z*s),z-(y*s+z*c))}
+const QUP=handQ([.10,1,-.28],[.05,-.25,-1]),QSW=handQ([.15,.55,-1],[-1,.1,-.2]),CASTV={hayateq:[[0,-.22,-.30,-.34],[.10,-.17,-.13,-.60],[.42,-.17,-.14,-.58],[.8,-.2,-.34,-.4]],hayatez:[[0,-.02,-.24,-.44],[.14,-.06,-.17,-.50],[.38,-.40,-.12,-.46],[.8,-.44,-.36,-.36]],mihariq:[[0,-.2,-.42,-.40],[.18,-.20,-.10,-.48],[.46,-.21,-.07,-.48],[.8,-.22,-.44,-.38]],mihariz:[[0,-.2,-.42,-.36],[.18,-.22,-.12,-.38],[.46,-.23,-.11,-.38],[.8,-.24,-.44,-.34]],iwatoq:[[0,-.18,-.30,-.32],[.12,-.17,-.20,-.34],[.24,-.18,-.13,-.56],[.46,-.18,-.13,-.56],[.8,-.22,-.40,-.4]],iwatoz:[[0,-.2,-.40,-.40],[.18,-.21,-.02,-.46],[.32,-.21,.0,-.46],[.46,-.19,-.24,-.54],[.8,-.22,-.46,-.4]]};
 const QB=handQ([-.3,.3,-.9],[-.9,-.35,.2]),QF=handQ([.2,.12,-1],[.25,-1,0]);
 // 銃を持つ手。左手は弾込めの表（RLK）の行き先を順にたどる：被筒、弾倉、レバー、画面の外、早込め器。行き先は動く部品に付いていく
 function vmHands(id,rp,z,K,RH,mt){const H=HOLD[id],D=WEAPONS[id],ss=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
@@ -51,6 +52,8 @@ function vmHands(id,rp,z,K,RH,mt){const H=HOLD[id],D=WEAPONS[id],ss=x=>{x=clamp(
  let W,Q,A,B2=null,k=0;if(rp){const L=K.hand;let i=0;while(i<L.length-1&&rp>=L[i+1][0])i++;const a=AN[L[i][1]]();if(i<L.length-1&&L[i+1][1]!=L[i][1]){const b=AN[L[i+1][1]](),u=(rp-L[i][0])/(L[i+1][0]-L[i][0]),e=ss(u),h=Math.sin(u*Math.PI);W=a[0].lerp(b[0],e);W.x-=h*.035;W.y-=h*.035;Q=QX.copy(a[1]).slerp(b[1],e);if(u<.5){A=a[2];B2=HPOSE.open;k=h}else{A=HPOSE.open;B2=b[2];k=1-h}}else[W,Q,A]=a}else[W,Q,A]=AN.sup();
  // 殴り：左手を離して拳を引き、まっすぐ突き出す
  if(mt<1){const m=kf(MELH,mt),o=ss(mt/.1)*(1-ss((mt-.5)/.25)),iq=vm.quaternion.clone().invert(),fw=V(m[0],m[1],m[2]).sub(vm.position).applyQuaternion(iq);W=W.clone().lerp(fw,o);Q=QX.copy(Q).slerp(iq.multiply(QF),o);B2=HPOSE.fist;k=o}
+ // 能力：左手を離して、掲げる・突き出す・払う（三人称の CASTP に合わせた動き。画面の真ん中はふさがない）
+ {const t=now-(me.csT??-9),o=t<.8?ss(t/.09)*(1-ss((t-.46)/.30)):0;if(o>0){const c=me.cls+me.csK,m=kf(CASTV[c],t),iq=vm.quaternion.clone().invert(),fw=V(m[0],m[1],m[2]).sub(vm.position).applyQuaternion(iq);W=W.clone().lerp(fw,o);Q=QX.copy(Q).slerp(iq.multiply(c=='hayateq'?QF:c=='hayatez'?QSW:QUP),o);B2=c=='hayateq'?HPOSE.fist:HPOSE.open;k=o}}
  vmL.set(W,Q,[lerp(-.2,-.16,z),-.52,-.1],[-.22,-.35,.25]);vmL.fingers(A,B2||A,k)}
 function vmGun(){V0.vid=W_(me).id;const g=GUNS[V0.vid];vmG.geometry=g.body;vmMag.geometry=g.mag;vmBolt.geometry=g.bolt;for(const f of[vmF,vmF2])f.position.set(0,W_(me).id=='rv'?-.01:.014,g.mz-.03);vmFL.position.set(0,.05,g.mz+.12);V0.cyl=0;V0.cylA=0;for(const k in RC)RC[k][0]=RC[k][1]=0;dot.position.set(0,g.sy,-.1);dot.visible=!SCO(W_(me).d)}
 const DOTG={dot:dot.geometry,ring:new T.RingGeometry(.0027,.0038,28),chev:(()=>{const s=new T.Shape();s.moveTo(0,0);s.lineTo(.0044,-.0046);s.lineTo(.0031,-.0055);s.lineTo(0,-.0021);s.lineTo(-.0031,-.0055);s.lineTo(-.0044,-.0046);s.closePath();return new T.ShapeGeometry(s)})()};

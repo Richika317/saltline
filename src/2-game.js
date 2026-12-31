@@ -177,9 +177,9 @@ function dome(a){const f=a.pos.clone();f.y+=.2;const m=new T.Mesh(new T.SphereGe
 function tactical(a){if(a.qT>now||!a.alive)return false;const c=CLASSES[a.cls];
  if(a.cls=='hayate'){const o=eye(a),d=aimDir(a.yaw,a.pitch),r=rayWorld(o,d,34);if(!r.n){if(a.me)banner('','フックが届かない');return false}a.hook={p:o.addScaledVector(d,r.t),t:0};a.zip=null;SND.zap(a.me?0:a.pos)}
  if(a.cls=='mihari'){SND.pulse(a.me?0:a.pos);ring(a.pos,38,.9,a.team?0xff8a6a:0xd8f27a);for(const e of enemies(a))if(e.pos.distanceTo(a.pos)<38)e.scanT=now+4}
- if(a.cls=='iwato')dome(a);a.qT=now+c.qcd;return true}
+ if(a.cls=='iwato')dome(a);a.qT=now+c.qcd;a.csT=now;a.csK='q';return true}
 function ultimate(a){const c=CLASSES[a.cls];if(a.z<c.zneed||a.ulT>0)return;
- if(a.cls=='iwato'){const o=eye(a),d=aimDir(a.yaw,a.pitch),r=rayWorld(o,d,90);const p=o.addScaledVector(d,r.n?r.t:40);p.y=0;strikes.push({p,t:2.2,n:14,a});for(let i=0;i<3;i++)ring(p.clone().add(V(0,.1*i,0)),8,2.2,0xff4b2e);a.ulT=.1}else a.ulT=a.cls=='mihari'?12:9;a.z=0;SND.ult();if(a.me)banner(c.ztext.split('　')[0],c.ztext.split('　')[1])}
+ if(a.cls=='iwato'){const o=eye(a),d=aimDir(a.yaw,a.pitch),r=rayWorld(o,d,90);const p=o.addScaledVector(d,r.n?r.t:40);p.y=0;strikes.push({p,t:2.2,n:14,a});for(let i=0;i<3;i++)ring(p.clone().add(V(0,.1*i,0)),8,2.2,0xff4b2e);a.ulT=.1}else a.ulT=a.cls=='mihari'?12:9;a.z=0;a.csT=now;a.csK='z';SND.ult();if(a.me)banner(c.ztext.split('　')[0],c.ztext.split('　')[1])}
 const floorAt=p=>{const r=rayWorld(V(p.x,24,p.z),V(0,-1,0),40);return 24-r.t};
 function worldStep(dt){bulletStep(dt);for(let i=nades.length;i--;){const n=nades[i];n.t-=dt;n.v.y-=17*dt;const L=n.v.length()*dt,d=n.v.clone().normalize(),r=L>1e-5?rayWorld(n.p,d,L+.1):{};if(r.n){n.p.addScaledVector(d,Math.max(0,r.t-.1));n.v.addScaledVector(r.n,-1.5*n.v.dot(r.n)).multiplyScalar(.62)}else n.p.addScaledVector(n.v,dt);if(n.p.y<.1)n.p.y=.1;n.m.position.copy(n.p);n.m.rotation.x+=dt*n.v.length()*1.4;n.m.rotation.z+=dt*3;n.m.children[0].visible=(n.t*(n.t<.7?12:5)|0)%2==0;if(n.t<=0){scene.remove(n.m);nades.splice(i,1);explode(n.p,6.2,120,n.a,'グレネード')}}
  for(let i=domes.length;i--;){const s=domes[i];s.t-=dt;s.hit=Math.max(0,s.hit-dt*5);s.m.material.opacity=.2+s.hit*.25;s.m.rotation.y+=dt*.2;s.m.scale.setScalar(Math.min(1,(9-s.t)*5));if(s.t<=0){scene.remove(s.m);domes.splice(i,1)}}
