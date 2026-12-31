@@ -10,7 +10,7 @@ const hill=(k,a,b,c=0)=>x=>a+b*(Math.sin(x*k+c)*.5+Math.sin(x*k*2.3+c*1.7)*.3+Ma
 const Q=Math.PI/2;
 
 /* ----- 1. 潮鏡（しおかがみ）：青空を映す塩の湖と、白い精製所 ----- */
-MAPS.salt={show:[-36,0,1.5,1.5708],name:'潮鏡の精製所',sub:'青空を映す塩の湖。広くて遮蔽物の多い、基本の戦場。',tag:'標準・昼',c:['#4db8f0','#f4fbff'],BX:46,BZ:31,seed:11,ground:['salt'],
+MAPS.salt={show:[-32.5,0,-12,1.5708],name:'潮鏡の精製所',sub:'青空を映す塩の湖。広くて遮蔽物の多い、基本の戦場。',tag:'標準・昼',c:['#4db8f0','#f4fbff'],BX:46,BZ:31,seed:11,ground:['salt'],
  light:{dir:[-.55,.62,.5],sun:[1.05,1.02,.97],shade:[.50,.61,.90],rim:[.65,.85,1],fog:'#bfe6fb',near:55,far:430,low:'#a9dcf5',sea:['#8fd8ee','#4fa9e2','#ffffff',1,-.35]},
  sky(g,r,s){skyBase(g,[[90,'#1f63c9'],[60,'#2f83e2'],[32,'#5db1f3'],[14,'#9bd6fb'],[4,'#d3f0fd'],[0,'#e8f8fe']],{...s,c:'rgba(255,250,225,A)',d:'#fffdf2'});cirrus(g,r,9,'rgba(255,255,255,A)');
   clouds(g,r,7,{el:[7,10],w:[330,700],h:[150,330],shade:'#a5c8f0',mid:'#dcedfc',light:'#ffffff',base:'#cfe8fa',k:1});clouds(g,r,13,{el:[2.5,5],w:[260,560],h:[60,150],shade:'#b5d5f4',mid:'#e2f1fd',light:'#ffffff',base:'#dcf1fd'});
