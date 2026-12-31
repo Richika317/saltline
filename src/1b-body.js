@@ -193,6 +193,8 @@ else if(kind<1.5)tC+=(smoothstep(.955,.975,nh)*.28+smoothstep(.42,.5,R.y)*smooth
 else if(kind<3.5){float b=smoothstep(.12,.2,R.y)*smoothstep(.62,.54,R.y);tC*=.86+.36*b;tC+=smoothstep(.93,.95,nh)*.5*sh;}
 else if(kind>5.5&&kind<6.5){tC+=vec3(.25,.6,.9)*smoothstep(.1,.16,R.y+R.x*.5)*smoothstep(.62,.5,R.y+R.x*.5)*.7;}
 tC+=uSky*.16*smoothstep(.70,.80,1.-abs(dot(normal,Vd)))*step(kind,4.5);}`],{},'gun');
+// 前髪の向こうに、目と眉をうすく重ねて描く（奥行きを6cmだけ手前にずらす。横顔や後ろからは見えない）
+const eyeMat=(look,own)=>{const M=new T.MeshBasicMaterial({transparent:true,depthWrite:false});M.onBeforeCompile=s=>{Object.assign(s.uniforms,{uD:{value:bodyTx(look+'_d',true)}},own);s.vertexShader=BV[0]+'\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+BV[1]).replace('#include <project_vertex>','#include <project_vertex>\n{vec4 xq=projectionMatrix*vec4(mvPosition.xyz*(1.-min(.06/length(mvPosition.xyz),.5)),1.);gl_Position.z=xq.z/xq.w*gl_Position.w;}');s.fragmentShader='uniform sampler2D uD;varying vec3 vOb;varying vec2 vU;varying float vK;\n'+s.fragmentShader.replace('#include <color_fragment>','vec4 tx=texture2D(uD,vU);diffuseColor=vec4(tx.rgb,tx.a*.34);')};return M};
 const xrayM=new T.MeshBasicMaterial({color:0xff3b6b,transparent:true,opacity:.6,depthFunc:T.GreaterDepth,depthWrite:false,fog:false});
 // 壁の向こうだけを光らせる：奥行きを0.6m手前にずらして比べるので、自分の腕や装備の裏側は光らない
 xrayM.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 xq=projectionMatrix*vec4(mvPosition.xyz*(1.-min(.6/length(mvPosition.xyz),.5)),1.);gl_Position.z=xq.z/xq.w*gl_Position.w;}')};
@@ -200,30 +202,30 @@ const TEAMC=t=>t?['#ff4d3d','#8a1f22','#ff8a70']:['#19bfe0','#0b5f86','#7fe9ff']
 // 人の材質。絵（名前_d）に色も模様も描いてある。差し色の所（名前_m が白い所）は、朱チームだけ青緑を朱に入れ替える。
 // 種類(kd)は tools/make_girls.py の KINDS の番号。14=光る部品 15=鉄 はゲーム側で足す
 const BODYT={},bodyTx=(k,srgb)=>BODYT[k]||(BODYT[k]=(()=>{return TX(k,srgb,false)})());
-const BV=['attribute float kd,sway;attribute vec3 mb,mj;uniform vec3 uSw;uniform float uBl,uJy;varying vec3 vOb;varying vec2 vU;varying float vK;','vOb=position;vU=uv;vK=kd;transformed+=mb*uBl+mj*uJy;','transformed+=uSw*sway*sway;'];
-const BCUT='float kind=floor(vK+.5);vec4 tx=kind>8.5&&kind<11.5||kind>12.5?vec4(1.):texture2D(uD,vU);float aa=clamp((tx.a-.5)/max(fwidth(tx.a),1e-3)+.5,0.,1.);if(aa<.02)discard;';
+const BV=['attribute float kd,sway;attribute vec4 mb;attribute vec3 mj;uniform vec3 uSw;uniform float uBl,uJy;varying vec3 vOb;varying vec2 vU;varying float vK;','vOb=position;vU=uv;vK=kd;transformed+=mb.xyz*uBl+mj*uJy;','transformed+=uSw*sway*sway;'];
+const BCUT='float kind=floor(vK+.5);vec4 tx=kind>8.5&&kind<11.5||kind>12.5&&kind<15.5?vec4(1.):texture2D(uD,vU);float aa=clamp((tx.a-.5)/max(fwidth(tx.a),1e-3)+.5,0.,1.);if(aa<.02)discard;';
 const swapT='vec3 swapT(vec3 c,float m){return mix(c,vec3(min(c.b*1.08,1.),mix(min(c.r,c.b),c.g,.30),c.r*.9+.05*c.b),m*uTm);}';
 const bodyMat=(team,look,own)=>{const u=Object.assign({uD:{value:bodyTx(look+'_d',true)},uM:{value:bodyTx(look+'_m',false)},uTm:{value:team},uT:{value:hx(TEAMC(team)[0])},uG:{value:hx(CLASSES[look.replace('2','')].col)}},own);
  return toon({side:T.DoubleSide,alphaToCoverage:true},BV,['uniform sampler2D uD,uM;uniform vec3 uT,uG;uniform float uTm;varying vec3 vOb;varying vec2 vU;varying float vK;'+swapT,`
-${BCUT}aOut=aa;vec3 p=vOb,col=tx.rgb;if(kind<8.5&&kind>.5)col=swapT(col,texture2D(uM,vU).r);
-tBias=-.0022;
+${BCUT}aOut=aa;vec3 p=vOb,col=tx.rgb;if(kind<8.5&&kind>.5||kind>15.5)col=swapT(col,texture2D(uM,vU).r);float mt=kind>15.5&&kind<16.5?1.:kind>.5&&kind<2.5||kind>6.5&&kind<7.5?smoothstep(.95,.86,tx.a):0.;
+tBias=-.0050;
 vec3 amb=uShade/max(uShade.b,.01);
-if(kind<.5){tW=vec2(-.42,-.30);col=col*vec3(1.03,1.005,.985);shK=vec3(.97,.83,.82)*mix(vec3(1.),amb,.28);}
+if(kind<.5){tW=vec2(-.95,-.75);col=col*vec3(1.02,1.005,.99);shK=vec3(.98,.86,.85)*mix(vec3(1.),amb,.28);}
 else if(kind>7.5&&kind<8.5){float sk=smoothstep(.02,.10,col.r-col.b)*smoothstep(.55,.72,col.r);tW=mix(tW,vec2(-.10,.0),sk);shK=mix(vec3(.72,.66,.76)*mix(vec3(1.),amb,.4),vec3(.96,.79,.77)*mix(vec3(1.),amb,.28),sk);}
-else if(kind>2.5&&kind<3.5){tW=vec2(-.12,-.03);shK=vec3(.86,.77,.80)*mix(vec3(1.),amb,.32);}
+else if(kind>2.5&&kind<3.5){tW=vec2(-.16,-.06);shK=clamp(col*.40+.50,0.,1.)*vec3(.95,.90,.96)*mix(vec3(1.),amb,.22);}
 else if(kind>3.5&&kind<6.5||kind>11.5&&kind<12.5){tW=vec2(-2.,-1.5);tBias=-.02;shK=mix(uShade,vec3(1.),.35);if(kind>5.5&&kind<6.5)dE=col*.35;}
-else if(kind<8.5)shK=vec3(.74,.67,.77)*mix(vec3(1.),amb,.4);
+else if(kind<8.5||kind>15.5)shK=mix(vec3(.74,.67,.77)*mix(vec3(1.),amb,.4),vec3(.80,.62,.60),mt);
 else {shK=vec3(.74,.67,.77)*mix(vec3(1.),amb,.4);if(kind<9.5)col=vec3(.045,.05,.085);else if(kind<10.5)col=vec3(.80,.83,.90);else if(kind<11.5){col=uT;dE=uT*.25;}else if(kind<13.5)col=vec3(.07,.085,.15);else if(kind<14.5){col=uG;dE=uG*.9;}else col=vec3(.38,.43,.55);}
 diffuseColor.rgb=col;`,`
 {float nv=abs(dot(normal,Vd)),up=dot(normal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz));vec3 H=normalize(Ls+Vd);
-if(kind>2.5&&kind<3.5){float z=vOb.y-1.632+.012*sin(vU.x*210.)+.02*(n21(vec2(vU.x*90.,3.))-.5)-Vd.y*.05;float ring=smoothstep(.026,.008,abs(z))*smoothstep(.45,.75,nv);tC+=(diffuseColor.rgb*.24+.03)*ring*mix(.25,1.,lit);}
+if(kind>2.5&&kind<3.5){float z=vOb.y-1.650+.012*sin(vU.x*210.)+.02*(n21(vec2(vU.x*90.,3.))-.5)-Vd.y*.05;float ring=smoothstep(.026,.008,abs(z))*smoothstep(.45,.75,nv);tC+=(diffuseColor.rgb*.24+.03)*ring*mix(.25,1.,lit);}
 if(kind>.5&&kind<2.5||kind>7.5&&kind<14.)tC+=diffuseColor.rgb*.18*smoothstep(.5,.62,up)*lit;
-if(kind>14.5||kind>9.5&&kind<10.5)tC+=smoothstep(.94,.96,max(dot(normal,H),0.))*.35;
-float rim=smoothstep(.60,.72,1.-nv)*(kind<3.5||kind>6.5?1.:0.)*(kind<.5?.35:1.);tC+=(mix(uSky,uT,.35+.35*uTm)*.30+diffuseColor.rgb*.25)*rim*mix(.35,1.,lit);}`],u,'body')};
+if(kind>14.5&&kind<15.5||kind>9.5&&kind<10.5)tC+=smoothstep(.94,.96,max(dot(normal,H),0.))*.35;
+float rim=smoothstep(.60,.72,1.-nv)*(kind<3.5||kind>6.5?1.:0.)*(kind<.5?.35:1.);tC+=(mix(uSky,uT,.35+.35*uTm)*.30+diffuseColor.rgb*.25)*rim*mix(.35,1.,lit)*(kind>2.5&&kind<3.5?.30:1.)*(1.-mt);if(mt>.01){float b=dot(normal,normalize(vec3(-.25,.85,.45)));vec3 g=diffuseColor.rgb;vec3 m=g*mix(vec3(.62,.46,.50),vec3(1.02),smoothstep(-.35,.25,b));m=mix(m,min(g*1.25+.30,vec3(1.)),smoothstep(.62,.78,b));m*=mix(vec3(.82,.74,.80),vec3(1.),lit);tC=mix(tC,m,mt);}if(kind>16.5){tC=mix(tC*vec3(.70,.68,.78),mix(tC,vec3(.86,.62,.58),.16)*1.10,smoothstep(.25,.95,nv));}}`],u,'body')};
 // 輪郭線：形を少しふくらませて、裏側だけを濃い色で描く。敵は赤、味方は青を混ぜて見分けやすくする
 const lineMat=(team,look,own)=>{const u=Object.assign({uD:{value:bodyTx(look+'_d',true)},uC:{value:hx(team?'#5c0f1f':'#0f2a4d')}},own);
- return toon({side:T.BackSide},[BV[0],BV[1],`${BV[2]}{vec3 n=objectNormal;float d=-(modelViewMatrix*vec4(transformed,1.)).z;transformed+=n*(kd>3.5&&kd<6.5||kd>11.5&&kd<12.5?0.:min(.0008+d*.00062,.012))*(kd<.5?.75:1.)*(kd<.5&&abs(position.x)<.022&&position.z<-.068&&position.y>1.472&&position.y<1.545?0.:1.);}`],
- ['uniform sampler2D uD;uniform vec3 uC;varying vec3 vOb;varying vec2 vU;varying float vK;',BCUT+'if(kind>3.5&&kind<6.5||kind>11.5&&kind<12.5)discard;{vec3 q=tx.rgb*vec3(.40,.28,.32);q=kind<.5||kind>7.5&&kind<8.5?mix(q,vec3(.36,.12,.11),.5):q;diffuseColor.rgb=mix(uC,q,kind<8.5?(kind<.5||kind>2.5&&kind<3.5?.86:.66):.2);}','tC=diffuseColor.rgb;'],u,'line')};
+ return toon({side:T.BackSide},[BV[0],BV[1],`${BV[2]}{vec3 n=objectNormal;float d=-(modelViewMatrix*vec4(transformed,1.)).z;transformed+=n*min(.0007+d*.00056,.012)*mb.w*(kd<.5?.7:kd>2.5&&kd<3.5?.85:1.)*(kd<.5&&abs(position.x)<.020&&position.z<-.068&&position.y>1.480&&position.y<1.535?0.:1.);}`],
+ ['uniform sampler2D uD;uniform vec3 uC;varying vec3 vOb;varying vec2 vU;varying float vK;',BCUT+'if(kind>3.5&&kind<6.5||kind>11.5&&kind<12.5)discard;{vec3 q=tx.rgb*vec3(.40,.28,.32);q=kind<.5||kind>7.5&&kind<8.5?mix(q,vec3(.36,.12,.11),.5):q;diffuseColor.rgb=mix(uC,q,kind<8.5||kind>15.5?(kind<.5||kind>2.5&&kind<3.5?.86:.66):.2);}','tC=diffuseColor.rgb;'],u,'line')};
 
 /* ===== 人の体（assets/model。人のモデルと、実際の人の動きをもとにしたアニメーション） ===== */
 const BM=window.SALT_MODEL.meta,BB=(()=>{const s=atob(window.SALT_MODEL.bin),u=new Uint8Array(s.length);for(let i=0;i<u.length;i++)u[i]=s.charCodeAt(i);return u.buffer})();
@@ -240,7 +242,7 @@ const CHAIN=[['upperarm_l','lowerarm_l'],['lowerarm_l','hand_l'],['upperarm_r','
 const RIGS={};for(const c in BM.chars){const d=BM.chars[c],J=bin(Float32Array,d.joints,NBONE*3),jp=i=>V(J[i*3],J[i*3+1],J[i*3+2]),q=bin(Int16Array,d.pos,d.nv*3),pos=new Float32Array(d.nv*3);for(let i=0;i<pos.length;i++)pos[i]=d.lo[i%3]+(q[i]+32768)/65535*(d.hi[i%3]-d.lo[i%3]);
  const loc=BM.bones.map((b,i)=>b.p<0?V():jp(i).sub(jp(b.p)).applyQuaternion(BINDQ[b.p].clone().invert())),inv=BM.bones.map((b,i)=>new T.Matrix4().compose(jp(i),BINDQ[i],V(1,1,1)).invert());
  const BP=BM.body.map(jp),BAX=BM.body.map((bi,k)=>{const ch=PAR.indexOf(k);return ch<0?V(0,1,0):BP[ch].clone().sub(BP[k]).normalize()});for(const [k,ch]of CHAIN)BAX[slot(k)].copy(BP[slot(ch)]).sub(BP[slot(k)]).normalize();
- RIGS[c]={d,pos,qpos:q,skin:bin(Uint8Array,d.skin,d.nv*4),wgt:bin(Uint8Array,d.wgt,d.nv*4),nor:bin(Int8Array,d.nor,d.nv*4),uv:bin(Uint16Array,d.uv,d.nv*2),kind:bin(Uint8Array,d.kind,d.nv),sway:bin(Uint8Array,d.sway,d.nv),mi:bin(Uint16Array,d.mi,d.nm),mo:bin(Int8Array,d.mo,d.nm*6),ms:d.ms,lod:d.lod.map(l=>bin(Uint16Array,l[0],l[1])),idx:bin(Uint16Array,d.idx,d.ni),loc,inv,jp,LP:BM.body.map(bi=>loc[bi]),BP,BAX,k:d.k,reach:(BP[slot('lowerarm_l')].distanceTo(BP[slot('upperarm_l')])+BP[slot('hand_l')].distanceTo(BP[slot('lowerarm_l')]))/.55}}
+ RIGS[c]={d,pos,qpos:q,skin:bin(Uint8Array,d.skin,d.nv*4),wgt:bin(Uint8Array,d.wgt,d.nv*4),nor:bin(Int8Array,d.nor,d.nv*4),uv:bin(Uint16Array,d.uv,d.nv*2),kind:bin(Uint8Array,d.kind,d.nv),sway:bin(Uint8Array,d.sway,d.nv),line:bin(Uint8Array,d.line,d.nv),mi:bin(Uint16Array,d.mi,d.nm),mo:bin(Int8Array,d.mo,d.nm*6),ms:d.ms,lod:d.lod.map(l=>bin(Uint16Array,l[0],l[1])),idx:bin(Uint16Array,d.idx,d.ni),loc,inv,jp,LP:BM.body.map(bi=>loc[bi]),BP,BAX,k:d.k,reach:(BP[slot('lowerarm_l')].distanceTo(BP[slot('upperarm_l')])+BP[slot('hand_l')].distanceTo(BP[slot('lowerarm_l')]))/.55}}
 // 体の形（3段階の細かさ）。sway=ゆれやすさ（髪とすそ）、mb と mj=まばたきと笑顔の動く量
 function charGeo(look){const R=RIGS[look],cls=look.replace('2','');if(R.geo)return R.geo;const n0=R.d.nv,P=[...R.pos],N=[],U=[],K=[...R.kind],SI=[...R.skin],SW=[...R.wgt],EX=[];for(let i=0;i<n0;i++){N.push(R.nor[i*4]/127,R.nor[i*4+1]/127,R.nor[i*4+2]/127);U.push(R.uv[i*2]/65535,R.uv[i*2+1]/65535)}
  // 能力に関わる装備：ひとつの骨にだけ付く固い部品。座標は、両腕を横に広げた姿勢での位置。関節の位置は体格ごとに違うので、J('骨の名前') を基準に置く
@@ -248,22 +250,22 @@ function charGeo(look){const R=RIGS[look],cls=look.replace('2','');if(R.geo)retu
  const put=(bone,g,m,o,x,y,z,rx=0,ry=0,rz=0)=>{g.applyMatrix4(mx(o.x+x,o.y+y,o.z+z,rx,ry,rz));const b=P.length/3,bi=boneI(bone),p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));U.push(.5,.5);K.push(KN[m]);SI.push(bi,0,0,0);SW.push(255,0,0,0)}if(g.index)for(const i of g.index.array)EX.push(b+i);else for(let i=0;i<p.count;i++)EX.push(b+i)};
  GEAR[cls](put,J,look);
  const A={position:new T.Float32BufferAttribute(P,3),normal:new T.Float32BufferAttribute(N,3),uv:new T.Float32BufferAttribute(U,2),kd:new T.BufferAttribute(new Uint8Array(K),1),skinIndex:new T.Uint8BufferAttribute(SI,4),skinWeight:new T.BufferAttribute(new Uint8Array(SW),4,true)};
- const nv=K.length,sw=new Uint8Array(nv),mb=new Int8Array(nv*4),mj=new Int8Array(nv*4);sw.set(R.sway);for(let i=0;i<R.mi.length;i++)for(let k=0;k<3;k++){mb[R.mi[i]*4+k]=R.mo[i*6+k];mj[R.mi[i]*4+k]=R.mo[i*6+3+k]}const im=n=>new T.InterleavedBufferAttribute(new T.InterleavedBuffer(n,4),3,0,true);A.sway=new T.BufferAttribute(sw,1,true);A.mb=im(mb);A.mj=im(mj);R.geoN=n0;
+ const nv=K.length,sw=new Uint8Array(nv),mb=new Int8Array(nv*4),mj=new Int8Array(nv*4);sw.set(R.sway);for(let i=0;i<nv;i++)mb[i*4+3]=i<n0?R.line[i]:127;for(let i=0;i<R.mi.length;i++)for(let k=0;k<3;k++){mb[R.mi[i]*4+k]=R.mo[i*6+k];mj[R.mi[i]*4+k]=R.mo[i*6+3+k]}const im=(n,c)=>new T.InterleavedBufferAttribute(new T.InterleavedBuffer(n,4),c,0,true);A.sway=new T.BufferAttribute(sw,1,true);A.mb=im(mb,4);A.mj=im(mj,3);R.geoN=n0;
  // 近い順に3段階の細かさ。頂点は共通で、三角形の選び方だけが違う
- R.geo=[R.idx,...R.lod].map(ix=>{const g=new T.BufferGeometry();for(const k in A)g.setAttribute(k,A[k]);g.setIndex(new T.BufferAttribute(new Uint16Array([...ix,...EX]),1));return g});return R.geo}
+ const eyeI=[];for(let i=0;i<R.idx.length;i+=3){const k=K[R.idx[i]];if(k==4||k==5)eyeI.push(R.idx[i],R.idx[i+1],R.idx[i+2])}
+ R.geo=[R.idx,...R.lod,eyeI].map((ix,q)=>{const g=new T.BufferGeometry();for(const k in A)g.setAttribute(k,A[k]);g.setIndex(new T.BufferAttribute(new Uint16Array(q==3?ix:[...ix,...EX]),1));return g});return R.geo}
 // 役割ごとの小さな装備。人の姿が主役なので、能力に関わるものを1つか2つだけ付ける
 const GEAR={
  // ハヤテ：左の前腕にフックの射出機
- hayate(put,J){const o=J('lowerarm_l').lerp(J('hand_l'),.55);put('lowerarm_l',rbox(.1,.026,.042,.01),'hard',o,0,.034,0);put('lowerarm_l',cyl(.009,.11,12),'steel',o,-.02,.05,0,0,0,Math.PI/2);put('lowerarm_l',new T.ConeGeometry(.012,.036,8),'glow',o,-.09,.05,0,0,0,Math.PI/2);put('lowerarm_l',rbox(.03,.005,.022,.002),'glow',o,.028,.047,0)},
- // ミハリ：背中の小さな受信機と、光るアンテナ
- mihari(put,J){const o=J('spine_03');put('spine_03',rbox(.15,.12,.05,.02),'hard',o,0,.02,.135);put('spine_03',rbox(.09,.02,.01,.004),'glow',o,0,.045,.161);put('spine_03',rbox(.09,.012,.01,.004),'pouch',o,0,.012,.161);for(const s of[-1,1]){put('spine_03',cyl(.005,.2,8),'steel',o,s*.06,.15,.15,0,0,-s*.35);put('spine_03',new T.SphereGeometry(.012,12,8),'glow',o,s*.095,.245,.15)}},
- // イワト：背中に防壁の発生機（光る輪）、両肩に当て板
- iwato(put,J,look){const o=J('spine_03');put('spine_03',rbox(.18,.16,.05,.02),'hard',o,0,.02,.135);put('spine_03',new T.TorusGeometry(.045,.009,10,28),'glow',o,0,.025,.162);put('spine_03',cyl(.02,.012,16),'steel',o,0,.025,.162,Math.PI/2);
-  if(look!='iwato')for(const s of[-1,1]){const b=s<0?'upperarm_l':'upperarm_r',u=J(b),q=s*Math.sign(-J('upperarm_l').x);put(b,rbox(.10,.022,.105,.01),'hard',u,q*.045,.058,0,0,0,q*-.16);put(b,rbox(.10,.006,.02,.002),'patch',u,q*.045,.071,0,0,0,q*-.16)}}};
+ hayate(put,J){const o=J('lowerarm_l').lerp(J('hand_l'),.55);put('lowerarm_l',rbox(.092,.020,.034,.009),'hard',o,0,.036,0);put('lowerarm_l',cyl(.007,.10,12),'steel',o,-.02,.050,0,0,0,Math.PI/2);put('lowerarm_l',new T.ConeGeometry(.010,.032,8),'glow',o,-.084,.050,0,0,0,Math.PI/2);put('lowerarm_l',rbox(.026,.004,.018,.002),'glow',o,.028,.047,0)},
+ // ミハリ：腰のうしろに浮かぶ、小さな天球儀（探知の道具）
+ mihari(put,J){const o=J('pelvis');put('pelvis',new T.SphereGeometry(.020,16,12),'glow',o,.11,.06,.165);for(const [rx,rz,r]of[[.5,.3,.036],[1.3,-.5,.043],[1.9,.9,.050]])put('pelvis',new T.TorusGeometry(r,.0028,8,36),'steel',o,.11,.06,.165,rx,0,rz)},
+ // イワト：背中の、細い光の輪（防壁の発生機）
+ iwato(put,J){const o=J('spine_03');put('spine_03',new T.TorusGeometry(.175,.0045,8,56),'glow',o,0,.10,.185,-.12);put('spine_03',new T.TorusGeometry(.150,.0028,8,56),'steel',o,0,.10,.180,-.12);for(let i=0;i<8;i++){const a=i*Math.PI/4;put('spine_03',new T.OctahedronGeometry(i%2?.010:.016).scale(.6,1.3,.5),i%2?'steel':'glow',o,Math.sin(a)*.200,.10+Math.cos(a)*.200,.185+Math.cos(a)*.024,-.12,0,-a)}}};
 function makeChar(a){const look=a.look=RIGS[a.look]&&a.look.startsWith(a.cls)?a.look:a.cls,R=RIGS[look],lod=charGeo(look),geo=lod[0],own={uSw:{value:V()},uBl:{value:0},uJy:{value:0}},m={lod,own,ms:R.ms,root:new T.Group(),x:[],ph:rnd(1),tw:0,air:0,sl:0,low:0,back:false,lq:null,sv:V(),bk:rnd(1,4),joy:0};
  const bones=BM.bones.map((b,i)=>{const o=new T.Bone();o.position.copy(R.loc[i]);o.quaternion.fromArray(REST,i*7+3);return o});BM.bones.forEach((b,i)=>{if(b.p>=0)bones[b.p].add(bones[i])});BM.fingers.forEach((bi,j)=>{const n=BM.bones[bi].n;if(n.endsWith('_l')){const r=BM.fingers.indexOf(boneI(n.slice(0,-1)+'r'))*4;bones[bi].quaternion.set(GRIP[r],-GRIP[r+1],-GRIP[r+2],GRIP[r+3])}else bones[bi].quaternion.fromArray(GRIP,j*4)});
  const arm=new T.Group();arm.matrixAutoUpdate=false;arm.matrix.copy(CM);arm.add(bones[0]);m.root.add(arm);const sk=new T.Skeleton(bones,R.inv);m.bones=BM.body.map(i=>bones[i]);
- const skin=mat=>{const s=new T.SkinnedMesh(geo,mat);s.bind(sk,IDM);s.frustumCulled=false;m.root.add(s);return s};m.body=skin(bodyMat(a.team,look,own));m.body.castShadow=m.body.receiveShadow=true;m.line=skin(lineMat(a.team,look,own));const xr=skin(xrayM);m.xr=xr;xr.visible=false;xr.renderOrder=5;m.x.push(xr);
+ const skin=mat=>{const s=new T.SkinnedMesh(geo,mat);s.bind(sk,IDM);s.frustumCulled=false;m.root.add(s);return s};m.body=skin(bodyMat(a.team,look,own));m.body.castShadow=m.body.receiveShadow=true;m.line=skin(lineMat(a.team,look,own));{const e=skin(eyeMat(look,own));e.geometry=lod[3];e.renderOrder=2;m.eye=e}const xr=skin(xrayM);m.xr=xr;xr.visible=false;xr.renderOrder=5;m.x.push(xr);
  m.gun=new T.Mesh(GUNS[a.w[0].id].geo,gunM);m.gun.castShadow=true;const gx=new T.Mesh(m.gun.geometry,xrayM);gx.visible=false;gx.renderOrder=5;m.gun.add(gx);m.x.push(gx);m.root.add(m.gun);
  if(!a.team&&!a.me){const s=new T.Sprite(new T.SpriteMaterial({map:tex(256,g=>{g.textAlign='center';g.font='900 46px "Zen Maru Gothic","Zen Kaku Gothic New",sans-serif';g.lineWidth=10;g.lineJoin='round';g.strokeStyle='#ffffff';g.strokeText(a.name,128,150);g.fillStyle='#0b9fc4';g.fillText(a.name,128,150);g.beginPath();g.moveTo(108,175);g.lineTo(148,175);g.lineTo(128,198);g.closePath();g.stroke();g.fill()},false),depthTest:false,transparent:true,sizeAttenuation:false,fog:false}));s.scale.set(.13,.13,1);s.position.y=2.05;s.renderOrder=9;m.root.add(s);m.tag=s}
  scene.add(m.root);return m}
