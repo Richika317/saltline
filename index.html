@@ -753,8 +753,8 @@ function rbox(w,h,d,r=.01){const H=[w/2,h/2,d/2];r=Math.min(r,H[0]*.98,H[1]*.98,
 // 材質は uv に入れる（x=粗さ、y=種類×10＋金属らしさ）。細かい傷や模様は gunM のシェーダーが描く
 const GM={poly:[.7,.04,0],paint:[.38,.3,1],metal:[.36,.9,2],steel:[.22,1,3],rubber:[.92,0,4],glow:[.5,0,5],glass:[.05,1,6],wood:[.5,0,7]};
 // 銃の色：白い外板、紺がかった黒、銃ごとにひとつの差し色。形を作るときの仮の色を、ここで本当の色に置き換える（[色, 材質（省くとそのまま）]）
-const GCOM={'#25222a':['#2c3042'],'#9a959c':['#aab4c8'],'#35323b':['#3a4058'],'#141217':['#1d2030'],'#c99a3c':['#ffc13d'],'#b06a3a':['#d98a4a'],'#d9d2c7':['#f3f1f4'],'#15131a':['#23273a'],'#17151b':['#262a3c'],'#1b191f':['#262a3c'],'#1f1d23':['#2a2e40'],'#3a3842':['#454c66'],'#e9ae3a':['#ffd34d']};
-const GCOL={ar:{'#d4492c':['#ff5a4d']},smg:{'#e2a336':['#ffb21f']},sg:{'#4f9a92':['#1fb8a6'],'#d4492c':['#ff6a4d']},dmr:{'#e3dccf':['#f3f1f4'],'#3f8a82':['#2f86ee']},sr:{'#cf8a84':['#ff7fae']},br:{'#3f62a8':['#4a6cf5'],'#cdd2d8':['#eef2fa']},lmg:{'#66703a':['#86c83c']},db:{'#8e3546':['#d93a62'],'#6b4030':['#b87443','wood'],'#d4492c':['#ff6a4d']},rv:{'#b9843c':['#ffbf33']},rg:{'#e6e4ea':['#f6f4fb'],'#6a5cc4':['#8b66ff'],'#b87a4a':['#ffa35c']}};
+const GCOM={'#25222a':['#2c3042'],'#9a959c':['#aab4c8'],'#35323b':['#3a4058'],'#141217':['#1d2030'],'#c99a3c':['#dcae5c'],'#b06a3a':['#b8764a'],'#d9d2c7':['#f3f1f4'],'#15131a':['#23273a'],'#17151b':['#262a3c'],'#1b191f':['#262a3c'],'#1f1d23':['#2a2e40'],'#3a3842':['#454c66'],'#e9ae3a':['#e8bf6a']};
+const GCOL={ar:{'#d4492c':['#a5503c']},smg:{'#e2a336':['#b7873b']},sg:{'#4f9a92':['#2b7672'],'#d4492c':['#a5503c']},dmr:{'#e3dccf':['#f3f1f4'],'#3f8a82':['#2f5592']},sr:{'#cf8a84':['#98587a']},br:{'#3f62a8':['#41509c'],'#cdd2d8':['#eef2fa']},lmg:{'#66703a':['#5b743f']},db:{'#8e3546':['#87304a'],'#6b4030':['#8a5638','wood'],'#d4492c':['#a5503c']},rv:{'#b9843c':['#b0813f']},rg:{'#e6e4ea':['#f6f4fb'],'#6a5cc4':['#6350a6'],'#b87a4a':['#c08a58']}};
 
 const DK='#25222a',MD='#9a959c',LT='#d9d2c7',INK='#141217',GR2='#35323b';
 function gunModel(id){const o=newAcc(),mg=newAcc(),bt=newAcc();let mz,sy,tg=o;const MAG=f=>{tg=mg;f();tg=o},BOLT=f=>{tg=bt;f();tg=o}; // BOLT は撃つと前後に動く部分。MAG の中で作った部品は弾倉：一人称のリロードで外れる
@@ -931,6 +931,10 @@ else if(kind<4.5)diffuseColor.rgb*=.92+.16*step(.5,fract((p.y+p.z*.35)*160.))*sm
 else if(kind>4.5&&kind<5.5){dE=diffuseColor.rgb*1.35;diffuseColor.rgb*=.2;}
 else if(kind>5.5&&kind<6.5)diffuseColor.rgb=vec3(.10,.22,.42);
 else if(kind>6.5)diffuseColor.rgb*=.86+.2*smoothstep(.3,.7,n21(vec2(p.z*6.,p.y*120.+p.x*40.)));
+if(kind<3.5){float mx=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),mn=min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)),ac=smoothstep(.10,.18,mx-mn)*smoothstep(.02,.06,mx),sd=smoothstep(.6,.85,abs(nb.x));   // 差し色の板：織り模様のような彫りと、金のふち
+vec2 q=vec2(p.z*30.,p.y*30.);q.x+=.5*mod(floor(q.y),2.);vec2 c2=fract(q)-.5,e2=abs(c2);float aw=fw*30.*1.2,ang=atan(c2.y,c2.x),rd=length(c2),
+pt=1.-smoothstep(.011,.011+aw,abs(rd-(.20+.13*abs(cos(ang*2.)))));pt=max(pt,1.-smoothstep(.055,.055+aw,rd));pt=max(pt,1.-smoothstep(.009,.009+aw,abs(length(e2-vec2(.5,.5))-.20)));pt=max(pt,1.-smoothstep(.030,.030+aw,length(e2-vec2(.5,.5))));   // 花と輪をつないだ金の細工
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.64,.30),pt*ac*sd*smoothstep(.0050,.0018,fw)*.70);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.56,.22),cv*ac*.85);}
 shK=mix(uShade,vec3(dot(uShade,vec3(.33)))*1.02,.25);`,`
 {vec3 H=normalize(Ls+Vd),R=reflect(-Vd,normal);float nh=max(dot(normal,H),0.),sh=mix(.35,1.,lit);
 if(kind<.5)tC+=smoothstep(.93,.96,nh)*.07*sh;
