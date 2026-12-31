@@ -39,7 +39,7 @@ for(int i=0;i<NUM_POINT_LIGHTS;i++){{vec3 l=pointLights[i].position+vViewPositio
 `;
 // o: 材質の設定、v: [頂点の宣言, 頂点の計算（begin_vertex のあと）, 骨のあと]、f: [断片の宣言, 色, 塗りのあと]、uni: 変数、key: 同じ形のシェーダーをまとめる名前
 function toon(o,v,f,uni={},key){const m=new T.MeshToonMaterial(o);m.uni=uni;m.onBeforeCompile=s=>{Object.assign(s.uniforms,LGT,uni);
-  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+(v[0]||'')).replace('#include <begin_vertex>','#include <begin_vertex>\n'+(v[1]||'')).replace('#include <displacementmap_vertex>',v[2]||'').replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n'+(v[3]||''));
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+(v[0]||'')).replace('#include <begin_vertex>','#include <begin_vertex>\n'+(v[1]||'')).replace('#include <displacementmap_vertex>',v[2]||'').replace('#include <project_vertex>','#include <project_vertex>\n'+(v[4]||'')).replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n'+(v[3]||''));
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+GLSL_LIB+(f[0]||''))
    .replace('#include <color_fragment>','#include <color_fragment>\nvec2 tW=vec2(-.02,.05);float tBias=0.,cL=0.,aOut=opacity;vec3 dE=vec3(0.),shK=uShade;'+(f[1]||''))
    .replace('#include <lights_toon_fragment>','').replace('#include <lights_fragment_begin>',TLIGHT).replace('#include <lights_fragment_maps>','').replace('#include <lights_fragment_end>','')
