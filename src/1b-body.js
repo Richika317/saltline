@@ -7,11 +7,9 @@ function rbox(w,h,d,r=.01){const H=[w/2,h/2,d/2];r=Math.min(r,H[0]*.98,H[1]*.98,
 // 部品：側面の輪郭を押し出したもの(ex)、旋盤で削ったような回転体(la)、角を丸めた箱(bx)、筒(cy,cx)。
 // 材質は uv に入れる（x=粗さ、y=種類×10＋金属らしさ）。細かい傷や模様は gunM のシェーダーが描く
 const GM={poly:[.7,.04,0],paint:[.38,.3,1],metal:[.36,.9,2],steel:[.22,1,3],rubber:[.92,0,4],glow:[.5,0,5],glass:[.05,1,6],wood:[.5,0,7]};
-// 銃の色は、形を作るときの仮の色（骨色、差し色など）を、ここで現実の銃の色に置き換える。
-// 黒染めの鉄、砂色（FDE）や濃い緑の塗装、くるみ材でそろえる。[仮の色]:[本当の色, 材質（省くとそのまま）]。null は「作らない」
-const GCOM={'#25222a':['#1b1c1e'],'#9a959c':['#4a4b4e'],'#35323b':['#202123'],'#141217':['#0d0e0f'],'#c99a3c':['#9a7436'],'#b06a3a':['#7d4a2d'],'#7fe7f0':null,'#ffb36b':null,'#15131a':['#111214'],'#e9ae3a':['#1b1c1e'],'#17151b':['#111214'],'#1b191f':['#131416'],'#1f1d23':['#17181a'],'#3a3842':['#232427']},FDE='#76664a',ODG='#454a37',BLK='#242527',GRY='#4a4c4e';
-const GCOL={ar:{'#d9d2c7':[FDE],'#d4492c':[BLK]},smg:{'#e2a336':[BLK,'poly'],'#d9d2c7':[GRY]},sg:{'#4f9a92':['#1f2022'],'#d9d2c7':['#8a5a34','wood'],'#d4492c':['#7a1d16','poly']},dmr:{'#e3dccf':[ODG],'#3f8a82':[ODG]},sr:{'#cf8a84':[BLK],'#d9d2c7':[BLK]},br:{'#3f62a8':[BLK],'#cdd2d8':[GRY]},lmg:{'#66703a':['#3d422f'],'#d9d2c7':['#232426','poly']},
- db:{'#8e3546':['#3a3a3c','metal'],'#6b4030':['#84532e','wood'],'#d9d2c7':[BLK],'#d4492c':['#7a1d16','poly']},rv:{'#b9843c':['#2a2b2e','metal'],'#d9d2c7':[BLK]},rg:{'#e6e4ea':['#3b3d40'],'#6a5cc4':['#1f2023'],'#b87a4a':['#8a5630']}};
+// 銃の色：白い外板、紺がかった黒、銃ごとにひとつの差し色。形を作るときの仮の色を、ここで本当の色に置き換える（[色, 材質（省くとそのまま）]）
+const GCOM={'#25222a':['#2c3042'],'#9a959c':['#aab4c8'],'#35323b':['#3a4058'],'#141217':['#1d2030'],'#c99a3c':['#ffc13d'],'#b06a3a':['#d98a4a'],'#d9d2c7':['#f3f1f4'],'#15131a':['#23273a'],'#17151b':['#262a3c'],'#1b191f':['#262a3c'],'#1f1d23':['#2a2e40'],'#3a3842':['#454c66'],'#e9ae3a':['#ffd34d']};
+const GCOL={ar:{'#d4492c':['#ff5a4d']},smg:{'#e2a336':['#ffb21f']},sg:{'#4f9a92':['#1fb8a6'],'#d4492c':['#ff6a4d']},dmr:{'#e3dccf':['#f3f1f4'],'#3f8a82':['#2f86ee']},sr:{'#cf8a84':['#ff7fae']},br:{'#3f62a8':['#4a6cf5'],'#cdd2d8':['#eef2fa']},lmg:{'#66703a':['#86c83c']},db:{'#8e3546':['#d93a62'],'#6b4030':['#b87443','wood'],'#d4492c':['#ff6a4d']},rv:{'#b9843c':['#ffbf33']},rg:{'#e6e4ea':['#f6f4fb'],'#6a5cc4':['#8b66ff'],'#b87a4a':['#ffa35c']}};
 
 const DK='#25222a',MD='#9a959c',LT='#d9d2c7',INK='#141217',GR2='#35323b';
 function gunModel(id){const o=newAcc(),mg=newAcc(),bt=newAcc();let mz,sy,tg=o;const MAG=f=>{tg=mg;f();tg=o},BOLT=f=>{tg=bt;f();tg=o}; // BOLT は撃つと前後に動く部分。MAG の中で作った部品は弾倉：一人称のリロードで外れる
@@ -34,7 +32,7 @@ function gunModel(id){const o=newAcc(),mg=newAcc(),bt=newAcc();let mz,sy,tg=o;co
   for(const f of[f0+.004,f1-.004]){for(const y of[y1-.003,y0+.003])bx(w-2*ch+.004,.007,.008,0,y,f,INK,'metal',0,.002);for(const s of[-1,1])bx(.007,y1-y0-2*ch+.004,.008,s*(w/2-.003),(y0+y1)/2,f,INK,'metal',0,.002)}};
  // 飾り：細い溝、文字に見立てた短い棒、注意書きの帯
  const line=(f0,f1,y,x,c=INK)=>{for(const s of(x<0?[-1]:x>0&&x<1?[1]:[-1,1]))bx(.0016,.0022,f1-f0,s*Math.abs(x>=1?x-1:x),y,(f0+f1)/2,c,'rubber',0,.0006)};
- const label=(f,y,x,c=INK,n=3)=>{c='#77787a';for(let i=0;i<n;i++)for(let j=0;j<5-i%2;j++)bx(.0009,.0017,.0026+(j*7+i*5)%3*.0009,x,y-i*.0034,f+j*.0052,c,'rubber',0,.0003)};
+ const label=(f,y,x,c=INK,n=3)=>{for(let i=0;i<n;i++)for(let j=0;j<5-i%2;j++)bx(.0009,.0017,.0026+(j*7+i*5)%3*.0009,x,y-i*.0034,f+j*.0052,c,'rubber',0,.0003)};
  const stripe=(f,y,x,c)=>{return;for(let i=0;i<4;i++)bx(.0012,.016,.005,x,y,f+i*.009,c,'paint',.5,.0004)};
  const slot=(f,y,l,h)=>{const r=h/2,a=[];for(let i=0;i<=6;i++){const t=Math.PI/2+i/6*Math.PI;a.push([f+r+Math.cos(t)*r,y+Math.sin(t)*r])}for(let i=0;i<=6;i++){const t=-Math.PI/2+i/6*Math.PI;a.push([f+l-r+Math.cos(t)*r,y+Math.sin(t)*r])}return a};
  const rail=(f0,f1,y,w=.021)=>{bx(w,.006,f1-f0,0,y,(f0+f1)/2,DK,'metal',0,.0015);for(let f=f0+.005;f<f1-.003;f+=.01)bx(w,.0055,.0052,0,y+.0052,f,DK,'metal',0,.0012)};
@@ -104,10 +102,20 @@ function gunModel(id){const o=newAcc(),mg=newAcc(),bt=newAcc();let mz,sy,tg=o;co
   bx(.004,.012,.03,-.0228,.04,-.07,'#7fe7f0','glow',0,.0015);
   tube(-.074,.046,sy,.0235);la([[.0205,.046],[.027,.056],[.029,.06],[.029,.084],[.025,.086],[.025,.058],[.0205,.05]],sy,'#15131a','metal');la([[.0235,-.074],[.027,-.07],[.027,-.052],[.0235,-.048]],sy,MD,'steel');
   for(const f of[-.045,.016]){ex([[f-.01,.076],[f+.01,.076],[f+.012,sy-.012],[f-.012,sy-.012]],.03,DK,'metal',0,.004);la([[.0237,f-.008],[.0257,f-.006],[.0257,f+.006],[.0237,f+.008]],sy,DK,'metal')}cx(.009,.016,0,sy+.03,-.014,MD,'steel',12);cx(.009,.016,.03,sy,-.014,MD,'steel',12);}
- if(id=='sr'){sy=.066;mz=-.91; // ハクロ：Poly Haven の古い小銃のモデル（assets/props の bolt_action_rifle_7_62、CC0）。弾倉だけは作ったもの
-  const sc=(n,OY=-.02)=>{for(const q of PROPM.meta.bolt_action_rifle_7_62)if(n.includes(q.part)){const g=propGeo(q).toNonIndexed(),u=g.attributes.uv,k=/accesories/.test(q.mat)?110:100,gl=/glass/.test(q.mat);for(let i=0;i<u.count;i++)gl?u.setXY(i,.05,61):u.setXY(i,u.getX(i),k+clamp(u.getY(i),0,.9999));vgeo(tg,g,gl?'#0e1a22':'#ffffff',new T.Matrix4().set(0,0,1,0, 0,1,0,OY, -1,0,0,-.29, 0,0,0,1))}};
-  sc(['scope','wrap','body','trigger']);BOLT(()=>sc(['bolt_a','bolt_b']));
-  MAG(()=>{ex([[.048,-.07],[.124,-.064],[.126,-.122],[.05,-.13]],.026,GR2,'metal',0,.004);ex([[.046,-.124],[.13,-.117],[.13,-.13],[.046,-.138]],.031,INK,'rubber',0,.003);for(const s of[-1,1])bx(.002,.04,.012,s*.0132,-.094,.086,INK,'metal',0,.0008)})}
+ if(id=='sr'){sy=.1;const AC='#cf8a84'; // ハクロ：骨組みの銃床と太い溝つき銃身、大きな制退器と望遠照準
+  loft([[-.18,.0,.03,.036,.008],[-.15,-.006,.05,.05,.012],[.27,-.006,.05,.05,.012],[.305,.0,.04,.042,.012]],DK,'metal');
+  ex([[-.13,.0],[-.13,.028],[-.112,.043],[.17,.043],[.226,.004],[.22,.0]],.058,LT,'paint',0,.004,[[[.02,.014],[.124,.014],[.124,.033],[.02,.033]]]);bx(.053,.017,.1,0,.0235,.072,'#0c0b0e','steel',0,.002);ex([[.184,.043],[.25,.043],[.29,.012],[.29,.0],[.24,.0]],.058,AC,'paint',0,.004);
+  loft([[-.13,-.05,-.002,.038,.006],[-.02,-.062,-.002,.042,.007],[.2,-.052,-.002,.042,.007],[.245,-.03,-.002,.036,.006]],GR2,'poly');rail(-.13,.27,.057);bolts(.01,[-.15,.286],.0255);line(-.12,.16,.006,.0295);label(-.11,.036,.0295);label(-.11,.036,-.0295);stripe(.196,.02,.0295,INK);stripe(.196,.02,-.0295,INK);
+  BOLT(()=>{cx(.006,.05,.052,.024,-.05,MD,'steel',10);add(new T.SphereGeometry(.013,14,10),INK,'rubber',mx(.082,.02,.05));bx(.03,.02,.09,.004,.028,.07,MD,'steel',0,.004)});
+  hguard(.305,.57,-.028,.042,.046,.013,LT,'paint',slots2(.33,4,.058,.007,null,.044,.014));for(const s of[-1,1])bx(.0016,.0022,.22,s*.0236,.031,.43,AC,'paint',0,.0006);
+  la([[.0001,.28],[.0175,.28],[.0175,.6],[.0155,.62],[.0155,.96],[.0001,.96]],.006,'#1f1d23','metal');for(let a=0;a<6;a++)add(rbox(.0035,.0035,.3,.001),'#060608','rubber',mx(Math.cos(a*1.047)*.0155,.006+Math.sin(a*1.047)*.0155,-.79,0,0,a*1.047));
+  loft([[.95,-.02,.032,.03,.009],[1.075,-.02,.032,.03,.009],[1.085,-.012,.024,.022,.006]],INK,'metal');for(let i=0;i<3;i++)bx(.034,.02,.022,0,.006,.972+i*.035,'#050506','rubber',0,.006);cy(.019,.012,0,.006,.944,MD,'steel',20);mz=-1.09;
+  MAG(()=>{ex([[.06,-.058],[.15,-.05],[.15,-.12],[.06,-.126]],.033,GR2,'metal',0,.005);ex([[.056,-.12],[.154,-.114],[.154,-.13],[.056,-.136]],.039,AC,'paint',0,.004);});trig(.0,-.06);grip(-.062,-.058);legs(.37,-.036);
+  loft([[-.39,.008,.03,.022,.005],[-.17,.004,.03,.03,.006]],DK,'metal');loft([[-.39,-.074,-.054,.02,.005],[-.37,-.074,-.05,.02,.005],[-.15,-.03,-.01,.026,.005]],DK,'metal');ex([[-.4,.042],[-.386,.042],[-.386,-.092],[-.4,-.096],[-.414,-.07],[-.414,.02]],.046,INK,'rubber',0,.006);
+  ex([[-.2,.036],[-.34,.036],[-.348,.062],[-.332,.076],[-.21,.076],[-.196,.06]],.04,LT,'paint',0,.011);for(const s of[-1,1])cy(.004,.03,s*.012,.03,-.27,MD,'steel',8);cy(.007,.07,0,-.1,-.36,MD,'steel',10);cy(.012,.012,0,-.14,-.36,INK,'rubber',12);
+  la([[.0001,-.1],[.023,-.1],[.026,-.092],[.026,-.05],[.0185,-.04],[.0185,.13],[.03,.16],[.034,.168],[.034,.24],[.031,.244],[.0001,.244]],.108,'#17151b','metal');cy(.03,.002,0,.108,.245,'#0e1a22','glass',28);cy(.022,.002,0,.108,-.101,'#0e1a22','glass',24);la([[.0342,.176],[.0352,.178],[.0352,.186],[.0342,.188]],.108,AC,'paint');
+  cx(.012,.024,0,.138,.05,DK,'metal',16);cx(.0125,.006,0,.152,.05,MD,'steel',16);cx(.012,.024,.03,.108,.05,DK,'metal',16);cx(.0125,.006,.044,.108,.05,MD,'steel',16);
+  for(const f of[-.02,.11]){ex([[f-.012,.058],[f+.012,.058],[f+.014,.094],[f-.014,.094]],.03,DK,'metal',0,.004);la([[.0195,f-.01],[.0215,f-.008],[.0215,f+.008],[.0195,f+.01]],.108,DK,'metal')}bx(.004,.012,.03,.0295,.02,-.09,'#7fe7f0','glow',0,.0015)}
  if(id=='br'){sy=.138;const AC='#3f62a8',L2='#cdd2d8'; // ヒバナ：背の高い持ち手がそのまま照準台になる。藍と冷たい白、斜めの切り欠き
   loft([[-.15,.0,.044,.036,.008],[-.13,-.004,.062,.046,.011],[.2,-.004,.062,.046,.011],[.24,.002,.05,.04,.011]],DK,'metal');
   ex([[-.12,.0],[-.12,.034],[-.1,.052],[.04,.052],[.09,.02],[.09,.0]],.054,L2,'paint',0,.003);ex([[.1,.0],[.1,.02],[.056,.052],[.17,.052],[.232,.012],[.226,.0]],.054,AC,'paint',0,.003,[[[.116,.018],[.17,.018],[.146,.04],[.098,.04]]]);
@@ -166,67 +174,56 @@ function gunModel(id){const o=newAcc(),mg=newAcc(),bt=newAcc();let mz,sy,tg=o;co
 const loaderG=(()=>{const o=newAcc();for(let a=0;a<6;a++){const x=Math.cos(a*1.047+.52)*.0185,y=Math.sin(a*1.047+.52)*.0185;vgeo(o,cyl(.0062,.032,12),'#c99a3c',mx(x,y,-.016,-Math.PI/2));vgeo(o,cyl(.0058,.012,12,.003),'#8a5a3a',mx(x,y,-.038,-Math.PI/2))}vgeo(o,cyl(.027,.012,20),'#25222a',mx(0,0,.006,-Math.PI/2));vgeo(o,cyl(.011,.022,14),'#d9d2c7',mx(0,0,.022,-Math.PI/2));return bake(o)})();
 const GUNS={};for(const k in WEAPONS){const g=gunModel(k);if(k=='rv'){for(const a of[g.o,g.mg,g.bt])for(let i=1;i<a.p.length;i+=3)a.p[i]-=.052;g.sy-=.052} // リボルバーは握りの高さをほかの銃にそろえる
  const all=newAcc();for(const q in all)all[q]=g.o[q].concat(g.mg[q],g.bt[q]);GUNS[k]={geo:bake(all),body:bake(g.o),mag:bake(g.mg),bolt:bake(g.bt),mz:g.mz,sy:g.sy}}
-const charM=new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.18,envMapIntensity:.7});
-// 細部を描くシェーダーの共通部品：乱数、でこぼこの陰影（高さ h の変化から面の向きを傾ける）
-const GLSL_LIB=`
-float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-float n21(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
-vec3 bumpN(vec3 N,float h){vec3 P=-vViewPosition,dx=dFdx(P),dy=dFdy(P);float hx=dFdx(h),hy=dFdy(h);vec3 r1=cross(dy,N),r2=cross(N,dx);float det=dot(dx,r1);return normalize(abs(det)*N-sign(det)*(hx*r1+hy*r2));}`;
-const detail=(m,vert,frag)=>{m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+vert[0]).replace('#include <begin_vertex>','#include <begin_vertex>\n'+vert[1]);
- s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+GLSL_LIB+frag[0]).replace('#include <color_fragment>','#include <color_fragment>\n'+frag[1]).replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(dR,.04,1.);').replace('#include <metalnessmap_fragment>','float metalnessFactor=clamp(dM,0.,1.);')
-  .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+(frag[3]||'')+'normal=bumpN(normal,dH);').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+(frag[2]||'')+'totalEmissiveRadiance+=dE;').replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directSpecular/=1.+reflectedLight.directSpecular*1.8;');if(m.userData.uni)Object.assign(s.uniforms,m.userData.uni)}};
-// 銃の材質。種類ごとに描き分ける：樹脂（梨地）、塗装（角の剥げ）、金属（ヘアライン）、握り（滑り止めの粒）、ガラス、発光、木目、絵つきの小銃モデル（10=小銃 11=照準鏡と布）。
-// 手あか、擦り傷、ほこりは、実写の金属の絵（metal_r、metal_d）を3方向から投影して乗せる
-const gunM=new T.MeshStandardMaterial({vertexColors:true,envMapIntensity:1.1,side:T.DoubleSide});
-{const g=(k,s)=>{const t=TX(k,s);t.flipY=false;return t},v=k=>({value:k});gunM.userData.uni={gS:v(TX('metal_r')),gA:v(TX('metal_d')),rD:v(g('bolt_action_rifle_7_62_d',1)),rN:v(g('bolt_action_rifle_7_62_n')),rR:v(g('bolt_action_rifle_7_62_r')),bD:v(g('bolt_action_rifle_7_62_b_d',1)),bN:v(g('bolt_action_rifle_7_62_b_n'))}}
-detail(gunM,['varying vec3 vOb,vNb;varying vec2 vPm;','vOb=position;vNb=normal;vPm=uv;'],[`varying vec3 vOb,vNb;varying vec2 vPm;uniform sampler2D gS,gA,rD,rN,rR,bD,bN;
-vec3 tri3(sampler2D t,vec3 p,vec3 w){return texture2D(t,p.zy).rgb*w.x+texture2D(t,p.xz).rgb*w.y+texture2D(t,p.xy).rgb*w.z;}`,`
-vec3 p=vOb,nb=normalize(vNb);float kind=floor(vPm.y/10.+.001),dM=vPm.y-kind*10.,dR=vPm.x,dH=0.,fw=length(fwidth(p))+1e-6,near=smoothstep(.004,.0007,fw);vec3 dE=vec3(0.);vec2 su=vPm;
-vec3 bw=pow(abs(nb),vec3(4.));bw/=bw.x+bw.y+bw.z;float cv=smoothstep(.4,.95,length(fwidth(nb))/fw*.0028),sm=0.,wear=0.;
-if(kind<9.5){vec3 s0=tri3(gS,p*4.3,bw),s1=tri3(gS,p.zxy*1.3+.37,bw),a0=tri3(gA,p*2.1+.13,bw);sm=(s0.g-.5)*.7+(s1.g-.5)*.6;float ch=n21(p.zy*210.)*.6+n21(p.zy*52.+p.x*40.)*.5;wear=cv*smoothstep(.38,.72,ch+sm*.8);
-if(kind<.5){float g=n21(p.zy*2600.)+n21(p.xy*2600.);dH+=g*.00005*near;dR=dR*.92+sm*.45;diffuseColor.rgb*=.75+a0.g*.5+sm*.4;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.7+.012,wear*.7);}
-else if(kind<1.5){float g=n21(p.zy*1900.)+n21(p.xy*1900.);dH+=g*.00003*near;dR=.55+sm*.75;dM=.12;float gr=n21(p.zy*34.)*.6+n21(p.xy*90.+p.z*70.)*.4,sc=smoothstep(.62,.9,n21(vec2(p.z*24.+p.y*60.,p.y*900.-p.z*260.)))*smoothstep(.55,.75,n21(p.zy*26.+9.));diffuseColor.rgb*=(.62+a0.g*.5+sm*.35)*(.8+.34*gr);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.8+.03,sc*.55*near);dR-=sc*.15;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.295,.29),wear*.85);dM=mix(dM,.95,wear*.85);dR=mix(dR,.34,wear*.6);}
-else if(kind<3.5){float st=mix(n21(vec2(p.z*40.,p.y*1800.+p.x*1800.)),.5,smoothstep(.2,.5,abs(nb.z)));dH+=st*.000012*near;dR=(kind<2.5?.42:.3)+sm*.5+(st-.5)*.08;dM=.92;diffuseColor.rgb*=1.1+a0.g*.7+sm*.6;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.41,.40),wear*(kind<2.5?.7:.25));}
-else if(kind<4.5){vec2 g=fract(vec2(p.z+p.y*.5,p.y)/.0036)-.5;float d=smoothstep(.4,.15,length(g))*near*step(.5,abs(nb.x));dH+=d*.0005;dR=.86+sm*.2;diffuseColor.rgb*=.95+.3*d+a0.g*.3;}
-else if(kind<5.5){dE=diffuseColor.rgb*2.6;dR=.4;dM=0.;}
-else if(kind<6.5){dR=.04;dM=1.;diffuseColor.rgb=vec3(.03,.05,.07);}
-else{vec2 g=vec2(p.z*3.+n21(p.zy*vec2(9.,30.))*.25,p.y*46.+p.x*20.);float r=n21(g*vec2(4.,3.)),f=n21(vec2(p.z*90.,(p.y+p.x*.6)*1500.));diffuseColor.rgb*=mix(.42,1.25,r)*(.78+.4*f)*(.85+a0.g*.3);dR=.42+sm*.5+f*.08;dM=0.;dH+=f*.00004*near;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.45,cv*.5);}}
-else{su=vec2(vPm.x,vPm.y-kind*10.);if(kind<10.5){vec3 r=texture2D(rR,su).rgb;diffuseColor.rgb=texture2D(rD,su).rgb*1.12;dR=r.g;dM=r.b;}else{diffuseColor.rgb=texture2D(bD,su).rgb*1.12;dR=.62;dM=.25;}}`,`if(kind>5.5&&kind<6.5){float f=pow(1.-abs(dot(normalize(vViewPosition),normal)),2.);dE+=vec3(.10,.28,.42)*(.04+f*.4);}`,
-`if(kind>9.5){vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 s0=dFdx(su),s1=dFdy(su);vec3 Tn=q0*s1.t-q1*s0.t,Bn=q1*s0.s-q0*s1.s;float d=max(dot(Tn,Tn),dot(Bn,Bn));vec3 t=(kind<10.5?texture2D(rN,su):texture2D(bN,su)).xyz*2.-1.;t.y=-t.y;if(d>0.){float k=inversesqrt(d)*(gl_FrontFacing?1.:-1.);normal=normalize(Tn*k*t.x+Bn*k*t.y+normal*t.z);}}`]);
-const xrayM=new T.MeshBasicMaterial({color:0xff4b2e,transparent:true,opacity:.6,depthFunc:T.GreaterDepth,depthWrite:false,fog:false});
+const charM=toon({vertexColors:true},[],[]);
+// 銃の材質：白や差し色の塗装、樹脂、金属、光る所を、アニメ調の2段の塗りと、細い光の筋で描き分ける
+const gunM=toon({vertexColors:true,side:T.DoubleSide},['varying vec3 vOb,vNb;varying vec2 vPm;','vOb=position;vNb=normal;vPm=uv;'],['varying vec3 vOb,vNb;varying vec2 vPm;',`
+float kind=floor(vPm.y/10.+.001);vec3 p=vOb,nb=normalize(vNb);float fw=length(fwidth(p))+1e-6,cv=smoothstep(.35,.9,length(fwidth(nb))/fw*.0030);
+diffuseColor.rgb*=1.-.10*smoothstep(.02,-.10,p.y);
+if(kind<.5)diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.5+.03,cv*.7);
+else if(kind<1.5)diffuseColor.rgb=mix(diffuseColor.rgb,min(diffuseColor.rgb*1.18+.10,vec3(1.)),cv*.8);
+else if(kind<3.5)diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.4+.08,cv);
+else if(kind<4.5)diffuseColor.rgb*=.92+.16*step(.5,fract((p.y+p.z*.35)*160.))*smoothstep(.0035,.0012,fw);
+else if(kind>4.5&&kind<5.5){dE=diffuseColor.rgb*1.35;diffuseColor.rgb*=.2;}
+else if(kind>5.5&&kind<6.5)diffuseColor.rgb=vec3(.10,.22,.42);
+else if(kind>6.5)diffuseColor.rgb*=.86+.2*smoothstep(.3,.7,n21(vec2(p.z*6.,p.y*120.+p.x*40.)));
+shK=mix(uShade,vec3(dot(uShade,vec3(.33)))*1.02,.25);`,`
+{vec3 H=normalize(Ls+Vd),R=reflect(-Vd,normal);float nh=max(dot(normal,H),0.),sh=mix(.35,1.,lit);
+if(kind<.5)tC+=smoothstep(.93,.96,nh)*.07*sh;
+else if(kind<1.5)tC+=(smoothstep(.955,.975,nh)*.28+smoothstep(.42,.5,R.y)*smoothstep(.9,.82,R.y)*.045)*sh;
+else if(kind<3.5){float b=smoothstep(.12,.2,R.y)*smoothstep(.62,.54,R.y);tC*=.86+.36*b;tC+=smoothstep(.93,.95,nh)*.5*sh;}
+else if(kind>5.5&&kind<6.5){tC+=vec3(.25,.6,.9)*smoothstep(.1,.16,R.y+R.x*.5)*smoothstep(.62,.5,R.y+R.x*.5)*.7;}
+tC+=uSky*.16*smoothstep(.70,.80,1.-abs(dot(normal,Vd)))*step(kind,4.5);}`],{},'gun');
+const xrayM=new T.MeshBasicMaterial({color:0xff3b6b,transparent:true,opacity:.6,depthFunc:T.GreaterDepth,depthWrite:false,fog:false});
 // 壁の向こうだけを光らせる：奥行きを0.6m手前にずらして比べるので、自分の腕や装備の裏側は光らない
 xrayM.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 xq=projectionMatrix*vec4(mvPosition.xyz*(1.-min(.6/length(mvPosition.xyz),.5)),1.);gl_Position.z=xq.z/xq.w*gl_Position.w;}')};
-// 体の材質。肌、髪、目は絵の色のまま。服は灰色の絵に、色（uK）と迷彩を掛ける。装備は絵を使わず、くり返しの座標から織り目と帯を描く。
-// 種類(kd)は tools/make_people.py の KINDS の番号。14=光る部品 15=鉄 はゲーム側で足す
-const BODY_LIB=`uniform vec3 uT,uK[16],uC[3];uniform sampler2D uD,uN;varying vec3 vOb,vN;varying vec2 vU;varying float vK;
-float cam(vec3 p,float s){vec2 a=vec2(p.x+p.z*.7,p.y*1.5+p.z*.4)*s;return n21(a+n21(a*2.3)*1.6)*.7+n21(a*3.1+7.)*.3;}`;
-const BODY_FRAG=`
-vec3 p=vOb;float kind=floor(vK+.5),dR=.8,dM=0.,dH=0.,fw=length(fwidth(p))+1e-6,near=smoothstep(.006,.0012,fw),tn=0.;vec3 dE=vec3(0.),col;
-bool gr=kind>8.5&&kind<11.5||kind>12.5;vec4 tx=gr?vec4(1.):texture2D(uD,vU);if(kind>2.5&&kind<6.5&&tx.a<(kind>4.5?.32:.42))discard;
-vec3 K=uK[int(kind)];float L=tx.g,dirt=n21(vec2(p.x+p.z,p.y)*9.)*.6+n21(vec2(p.x-p.z,p.y)*31.)*.4;
-if(kind<.5){col=tx.rgb*K;float n=n21(p.xy*900.+p.z*700.);dR=.46+(n-.5)*.16*near+dirt*.1;dH+=n*.00008*near+dot(tx.rgb,vec3(.33))*.0006*near;}
-else if(kind<1.5||kind>11.5&&kind<12.5){float c=cam(p,15.),c2=cam(p.zyx+3.7,24.);vec3 cc=c>.58?uC[0]:c<.41?uC[1]:K;cc=mix(cc,uC[2],step(.64,c2)*.9);cc*=.93+.14*n21(vec2(p.x+p.z,p.y)*420.);col=cc*(L*1.5+.05);vec2 g=vec2(p.x+p.z*.8,p.y)*900.;dH+=sin(g.x)*sin(g.y)*.00008*near+L*.0016*near;tn=1.;dR=.86;}
-else if(kind<2.5){col=K*(L*2.+.1);dR=.62;dH+=L*.0012*near;tn=1.;}
-else if(kind<3.5){col=tx.rgb;dR=.48;dH+=L*.001*near;}
-else if(kind<4.5){col=tx.rgb*.8;dR=.08;}
-else if(kind<6.5){col=tx.rgb;dR=.8;}
-else if(kind<7.5){float n=n21(p.xy*1400.+p.z*900.),pd=smoothstep(.25,-.2,vN.y),w=sin((p.x+p.z)*1700.)*sin((p.z-p.x)*1700.);col=K*mix(.95+.12*w*near,.55+.25*n21(p.xz*90.),pd)*(.82+.3*n21(p.xz*46.));dH+=mix(w*.00005,n*.00012,pd)*near;dR=mix(.86,.6,pd);}
-else if(kind<8.5){float r=sin((p.x+p.z)*1500.);col=K*(.92+.12*r*near);dH+=r*.00006*near;dR=.82;}
-else if(kind<9.5||kind>12.5&&kind<13.5){vec2 u=(vU-.5)*40.;float w=sin(u.x*52.)*sin(u.y*52.);dH+=w*.00006*near;float rw=kind<10.?smoothstep(.36,.3,abs(fract(u.y*.5)-.5)):0.,st=smoothstep(.06,.03,abs(fract(u.x*.66)-.5))*rw;
- dH+=rw*.0011*near-st*.0006*near;col=K*(.9+.13*w*near)*(1.-rw*.12)*(1.-st*.35);dR=.88;}
-else if(kind<10.5){float n=n21(p.xy*700.+p.z*500.);col=K*(.9+.2*n);dR=.5+n*.12;}
-else if(kind<11.5){float w=sin((p.x+p.z)*900.)*sin(p.y*900.);col=K*(.92+.1*w*near);dR=.8;dE=K*.3;}
-else if(kind<14.5){col=K;dE=K*2.6;dR=.4;}
-else{col=K;dR=.34;dM=.95;}
-if(kind>.5&&kind<2.5||kind>7.5&&kind<14.){float hi=smoothstep(.5,.0,p.y),fd=n21(vec2(p.x+p.z,p.y)*70.)*.5+n21(vec2(p.x-p.z,p.y)*160.)*.5;col*=.86+.26*dirt;col=mix(col,vec3(.36,.32,.27),clamp((hi*.75+.1)*smoothstep(.25,.95,dirt*.5+fd*.5+hi*.25),0.,.6));}
-if(kind>.5&&kind<1.5||kind>11.5&&kind<12.5||kind>7.5&&kind<8.5){float nf=smoothstep(.012,.002,fw);vec2 w=vec2(n21(p.xy*19.+p.z*11.),n21(p.yz*17.+p.x*13.));float fo=n21(vec2(p.y*34.+w.x*3.,(p.x+p.z)*15.+w.y*4.))*.65+n21(vec2(p.y*21.-w.y*4.,(p.x-p.z)*46.+w.x*3.))*.35;dH+=fo*(kind>7.5&&kind<8.5?.0014:.0046)*nf;col*=mix(1.,.78+.42*fo,nf*.6);}
-diffuseColor.rgb=col;`;
-const BODYM={},BODYT={},bodyTx=(k,srgb)=>BODYT[k]||(BODYT[k]=TX(k,srgb,false));   // tag='v' は一人称の腕用（絵は共通）
-const bodyMat=(team,cls,tag='')=>BODYM[team+cls+tag]||(BODYM[team+cls+tag]=(()=>{const m=new T.MeshStandardMaterial({roughness:.7,metalness:0,envMapIntensity:.9,side:T.DoubleSide}),c=x=>new T.Color(x),TC=TEAMC(team),W=WEAR[cls],kc=[W.skin||'#ffffff',W.top[team],W.shoes,'#fff','#fff','#fff','#fff',W.glove,W.inner,W.vest,'#17181a',TC[0],W.pants[team],W.pouch||W.vest,'#'+c(CLASSES[cls].col).getHexString(),'#8d8f90'];
- m.userData.uni={uT:{value:c(TC[0])},uK:{value:kc.map(c)},uC:{value:W.camo[team].map(c)},uD:{value:bodyTx(cls+'_d',true)},uN:{value:bodyTx(cls+'_n',false)}};
- // 輪郭に沿ってごく薄く光らせる：背景から浮かせ、チームの色も少し乗せる。肌は光が透けたように赤みを足す
- detail(m,['attribute float kd;varying vec3 vOb,vN;varying vec2 vU;varying float vK;','vOb=position;vN=normal;vU=uv;vK=kd;'],[BODY_LIB,BODY_FRAG,`{float f=pow(1.-abs(dot(normalize(vViewPosition),normal)),3.4);dE+=mix(vec3(.5,.55,.6),uT*1.6,.6)*f*(uT.r>uT.b?.24:.15);if(kind<.5)dE+=vec3(.45,.11,.05)*diffuseColor.rgb*(f*1.2+.12);}`,
-  `if(tn>.5){vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 s0=dFdx(vU),s1=dFdy(vU);vec3 Tn=q0*s1.t-q1*s0.t,Bn=q1*s0.s-q0*s1.s;float d=max(dot(Tn,Tn),dot(Bn,Bn));vec3 t=texture2D(uN,vU).xyz*2.-1.;if(d>0.){float k=inversesqrt(d)*(gl_FrontFacing?1.:-1.);normal=normalize(Tn*k*t.x+Bn*k*t.y+normal*t.z);}}`]);return m})());
+const TEAMC=t=>t?['#ff4d3d','#8a1f22','#ff8a70']:['#19bfe0','#0b5f86','#7fe9ff'];
+// 人の材質。絵（名前_d）に色も模様も描いてある。差し色の所（名前_m が白い所）は、朱チームだけ青緑を朱に入れ替える。
+// 種類(kd)は tools/make_girls.py の KINDS の番号。14=光る部品 15=鉄 はゲーム側で足す
+const BODYT={},bodyTx=(k,srgb)=>BODYT[k]||(BODYT[k]=(()=>{return TX(k,srgb,false)})());
+const BV=['attribute float kd,sway;attribute vec3 mb,mj;uniform vec3 uSw;uniform float uBl,uJy;varying vec3 vOb;varying vec2 vU;varying float vK;','vOb=position;vU=uv;vK=kd;transformed+=mb*uBl+mj*uJy;','transformed+=uSw*sway*sway;'];
+const BCUT='float kind=floor(vK+.5);vec4 tx=kind>8.5&&kind<11.5||kind>12.5?vec4(1.):texture2D(uD,vU);float aa=clamp((tx.a-.5)/max(fwidth(tx.a),1e-3)+.5,0.,1.);if(aa<.02)discard;';
+const swapT='vec3 swapT(vec3 c,float m){return mix(c,vec3(min(c.b*1.08,1.),mix(min(c.r,c.b),c.g,.30),c.r*.9+.05*c.b),m*uTm);}';
+const bodyMat=(team,look,own)=>{const u=Object.assign({uD:{value:bodyTx(look+'_d',true)},uM:{value:bodyTx(look+'_m',false)},uTm:{value:team},uT:{value:hx(TEAMC(team)[0])},uG:{value:hx(CLASSES[look.replace('2','')].col)}},own);
+ return toon({side:T.DoubleSide,alphaToCoverage:true},BV,['uniform sampler2D uD,uM;uniform vec3 uT,uG;uniform float uTm;varying vec3 vOb;varying vec2 vU;varying float vK;'+swapT,`
+${BCUT}aOut=aa;vec3 p=vOb,col=tx.rgb;if(kind<8.5&&kind>.5)col=swapT(col,texture2D(uM,vU).r);
+tBias=-.0022;
+vec3 amb=uShade/max(uShade.b,.01);
+if(kind<.5){tW=vec2(-.42,-.30);col=col*vec3(1.03,1.005,.985);shK=vec3(.97,.83,.82)*mix(vec3(1.),amb,.28);}
+else if(kind>7.5&&kind<8.5){float sk=smoothstep(.02,.10,col.r-col.b)*smoothstep(.55,.72,col.r);tW=mix(tW,vec2(-.10,.0),sk);shK=mix(vec3(.72,.66,.76)*mix(vec3(1.),amb,.4),vec3(.96,.79,.77)*mix(vec3(1.),amb,.28),sk);}
+else if(kind>2.5&&kind<3.5){tW=vec2(-.12,-.03);shK=vec3(.86,.77,.80)*mix(vec3(1.),amb,.32);}
+else if(kind>3.5&&kind<6.5||kind>11.5&&kind<12.5){tW=vec2(-2.,-1.5);tBias=-.02;shK=mix(uShade,vec3(1.),.35);if(kind>5.5&&kind<6.5)dE=col*.35;}
+else if(kind<8.5)shK=vec3(.74,.67,.77)*mix(vec3(1.),amb,.4);
+else {shK=vec3(.74,.67,.77)*mix(vec3(1.),amb,.4);if(kind<9.5)col=vec3(.045,.05,.085);else if(kind<10.5)col=vec3(.80,.83,.90);else if(kind<11.5){col=uT;dE=uT*.25;}else if(kind<13.5)col=vec3(.07,.085,.15);else if(kind<14.5){col=uG;dE=uG*.9;}else col=vec3(.38,.43,.55);}
+diffuseColor.rgb=col;`,`
+{float nv=abs(dot(normal,Vd)),up=dot(normal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz));vec3 H=normalize(Ls+Vd);
+if(kind>2.5&&kind<3.5){float z=vOb.y-1.632+.012*sin(vU.x*210.)+.02*(n21(vec2(vU.x*90.,3.))-.5)-Vd.y*.05;float ring=smoothstep(.026,.008,abs(z))*smoothstep(.45,.75,nv);tC+=(diffuseColor.rgb*.24+.03)*ring*mix(.25,1.,lit);}
+if(kind>.5&&kind<2.5||kind>7.5&&kind<14.)tC+=diffuseColor.rgb*.18*smoothstep(.5,.62,up)*lit;
+if(kind>14.5||kind>9.5&&kind<10.5)tC+=smoothstep(.94,.96,max(dot(normal,H),0.))*.35;
+float rim=smoothstep(.60,.72,1.-nv)*(kind<3.5||kind>6.5?1.:0.)*(kind<.5?.35:1.);tC+=(mix(uSky,uT,.35+.35*uTm)*.30+diffuseColor.rgb*.25)*rim*mix(.35,1.,lit);}`],u,'body')};
+// 輪郭線：形を少しふくらませて、裏側だけを濃い色で描く。敵は赤、味方は青を混ぜて見分けやすくする
+const lineMat=(team,look,own)=>{const u=Object.assign({uD:{value:bodyTx(look+'_d',true)},uC:{value:hx(team?'#5c0f1f':'#0f2a4d')}},own);
+ return toon({side:T.BackSide},[BV[0],BV[1],`${BV[2]}{vec3 n=objectNormal;float d=-(modelViewMatrix*vec4(transformed,1.)).z;transformed+=n*(kd>3.5&&kd<6.5||kd>11.5&&kd<12.5?0.:min(.0008+d*.00062,.012))*(kd<.5?.75:1.)*(kd<.5&&abs(position.x)<.022&&position.z<-.068&&position.y>1.472&&position.y<1.545?0.:1.);}`],
+ ['uniform sampler2D uD;uniform vec3 uC;varying vec3 vOb;varying vec2 vU;varying float vK;',BCUT+'if(kind>3.5&&kind<6.5||kind>11.5&&kind<12.5)discard;{vec3 q=tx.rgb*vec3(.40,.28,.32);q=kind<.5||kind>7.5&&kind<8.5?mix(q,vec3(.36,.12,.11),.5):q;diffuseColor.rgb=mix(uC,q,kind<8.5?(kind<.5||kind>2.5&&kind<3.5?.86:.66):.2);}','tC=diffuseColor.rgb;'],u,'line')};
 
 /* ===== 人の体（assets/model。人のモデルと、実際の人の動きをもとにしたアニメーション） ===== */
 const BM=window.SALT_MODEL.meta,BB=(()=>{const s=atob(window.SALT_MODEL.bin),u=new Uint8Array(s.length);for(let i=0;i<u.length;i++)u[i]=s.charCodeAt(i);return u.buffer})();
@@ -237,103 +234,140 @@ const REST=bin(Float32Array,BM.rest,NBONE*7),GRIP=bin(Float32Array,BM.grip,BM.fi
 const CM=new T.Matrix4().set(-1,0,0,0, 0,0,1,0, 0,1,0,0, 0,0,0,1),CQ=new T.Quaternion().setFromRotationMatrix(CM);
 const INV=[...Array(NBONE)].map((_,i)=>new T.Matrix4().fromArray(bin(Float32Array,BM.inv+i*64,16)));
 const BINDP=[],BINDQ=[];for(let i=0;i<NBONE;i++){const w=CM.clone().multiply(INV[i].clone().invert()),p=V(),q=new T.Quaternion();w.decompose(p,q,V());BINDP.push(p);BINDQ.push(q)}
-for(const k in BM.clips){const c=BM.clips[k];c.Q=bin(Int16Array,c.q,c.n*NB*4);c.P=bin(Float32Array,c.p,c.n*3);c.T=(c.n-1)/FPS}
-// 足が滑らない速さ（m/秒）。原データの足の動きから測った値
-const GAIT={walk:.8,jog:4.3,sprint:6.5,sneak:.78};
 const CHAIN=[['upperarm_l','lowerarm_l'],['lowerarm_l','hand_l'],['upperarm_r','lowerarm_r'],['lowerarm_r','hand_r'],['thigh_l','calf_l'],['calf_l','foot_l'],['thigh_r','calf_r'],['calf_r','foot_r']];
-// 役割ごとの体格（RIGS）。骨の向きは動きの原データのまま、関節の位置だけをその人の体に合わせてある。
+// 見た目（look）ごとの体格（RIGS）。役割ごとに2人いる：名前そのまま と 名前2。骨の向きは動きの原データのまま、関節の位置だけをその人の体に合わせてある。
 // だから同じ動きを、腕や脚の長さが違う体でもそのまま再生できる。座標はゲームの向き（Yが上、-Zが前）
 const RIGS={};for(const c in BM.chars){const d=BM.chars[c],J=bin(Float32Array,d.joints,NBONE*3),jp=i=>V(J[i*3],J[i*3+1],J[i*3+2]),q=bin(Int16Array,d.pos,d.nv*3),pos=new Float32Array(d.nv*3);for(let i=0;i<pos.length;i++)pos[i]=d.lo[i%3]+(q[i]+32768)/65535*(d.hi[i%3]-d.lo[i%3]);
  const loc=BM.bones.map((b,i)=>b.p<0?V():jp(i).sub(jp(b.p)).applyQuaternion(BINDQ[b.p].clone().invert())),inv=BM.bones.map((b,i)=>new T.Matrix4().compose(jp(i),BINDQ[i],V(1,1,1)).invert());
  const BP=BM.body.map(jp),BAX=BM.body.map((bi,k)=>{const ch=PAR.indexOf(k);return ch<0?V(0,1,0):BP[ch].clone().sub(BP[k]).normalize()});for(const [k,ch]of CHAIN)BAX[slot(k)].copy(BP[slot(ch)]).sub(BP[slot(k)]).normalize();
- RIGS[c]={d,pos,qpos:q,skin:bin(Uint8Array,d.skin,d.nv*4),wgt:bin(Uint8Array,d.wgt,d.nv*4),nor:bin(Int8Array,d.nor,d.nv*4),uv:bin(Uint16Array,d.uv,d.nv*2),kind:bin(Uint8Array,d.kind,d.nv),lod:d.lod.map(l=>bin(Uint16Array,l[0],l[1])),idx:bin(Uint16Array,d.idx,d.ni),loc,inv,jp,LP:BM.body.map(bi=>loc[bi]),BP,BAX,k:d.k,reach:(BP[slot('lowerarm_l')].distanceTo(BP[slot('upperarm_l')])+BP[slot('hand_l')].distanceTo(BP[slot('lowerarm_l')]))/.55}}
-const TEAMC=t=>t?['#c8341a','#6f241b','#e2573a']:['#0e93a2','#125863','#3fb8c4'];
-// 服と装備の色。[青緑チーム, 朱チーム] の順。落ち着いた色にして、敵味方は服の色味、腕章、胸と背中の章で見分ける
-const WEAR={hayate:{top:['#34494e','#6a4233'],pants:['#34383a','#3a3431'],camo:[['#50666a','#26363a','#1b2224'],['#935845','#4c2c23','#261c19']],inner:'#1d1f22',glove:'#34332f',vest:'#2b2d2f',shoes:'#2a2623'},
- mihari:{top:['#3d4f4e','#6e4a38'],pants:['#5a5a48','#66593f'],camo:[['#66766f','#2b3c3b','#232a27'],['#a0705a','#573527','#332820']],inner:'#2b2d2a',glove:'#5a4e3a',vest:'#6d6148',pouch:'#5f543e',shoes:'#4a3f30'},
- iwato:{top:['#374c4c','#684234'],pants:['#3f4436','#4a4132'],camo:[['#54696a','#243636','#1b2423'],['#925b47','#4b2d24','#2b201a']],inner:'#1f2021',glove:'#3d3a2c',vest:'#40453a',pouch:'#383d33',shoes:'#2c2824',skin:'#ffffff'}};
-function charGeo(team,cls){const R=RIGS[cls];if(R.geo)return R.geo;const n0=R.d.nv,P=[...R.pos],N=[],U=[],K=[...R.kind],SI=[...R.skin],SW=[...R.wgt],EX=[];for(let i=0;i<n0;i++){N.push(R.nor[i*4]/127,R.nor[i*4+1]/127,R.nor[i*4+2]/127);U.push(R.uv[i*2]/65535,R.uv[i*2+1]/65535)}
+ RIGS[c]={d,pos,qpos:q,skin:bin(Uint8Array,d.skin,d.nv*4),wgt:bin(Uint8Array,d.wgt,d.nv*4),nor:bin(Int8Array,d.nor,d.nv*4),uv:bin(Uint16Array,d.uv,d.nv*2),kind:bin(Uint8Array,d.kind,d.nv),sway:bin(Uint8Array,d.sway,d.nv),mi:bin(Uint16Array,d.mi,d.nm),mo:bin(Int8Array,d.mo,d.nm*6),ms:d.ms,lod:d.lod.map(l=>bin(Uint16Array,l[0],l[1])),idx:bin(Uint16Array,d.idx,d.ni),loc,inv,jp,LP:BM.body.map(bi=>loc[bi]),BP,BAX,k:d.k,reach:(BP[slot('lowerarm_l')].distanceTo(BP[slot('upperarm_l')])+BP[slot('hand_l')].distanceTo(BP[slot('lowerarm_l')]))/.55}}
+// 体の形（3段階の細かさ）。sway=ゆれやすさ（髪とすそ）、mb と mj=まばたきと笑顔の動く量
+function charGeo(look){const R=RIGS[look],cls=look.replace('2','');if(R.geo)return R.geo;const n0=R.d.nv,P=[...R.pos],N=[],U=[],K=[...R.kind],SI=[...R.skin],SW=[...R.wgt],EX=[];for(let i=0;i<n0;i++){N.push(R.nor[i*4]/127,R.nor[i*4+1]/127,R.nor[i*4+2]/127);U.push(R.uv[i*2]/65535,R.uv[i*2+1]/65535)}
  // 能力に関わる装備：ひとつの骨にだけ付く固い部品。座標は、両腕を横に広げた姿勢での位置。関節の位置は体格ごとに違うので、J('骨の名前') を基準に置く
- const KN={hard:10,patch:11,cloth:13,glow:14,steel:15},J=n=>R.jp(boneI(n));
+ const KN={hard:10,patch:11,pouch:13,glow:14,steel:15},J=n=>R.jp(boneI(n));
  const put=(bone,g,m,o,x,y,z,rx=0,ry=0,rz=0)=>{g.applyMatrix4(mx(o.x+x,o.y+y,o.z+z,rx,ry,rz));const b=P.length/3,bi=boneI(bone),p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));U.push(.5,.5);K.push(KN[m]);SI.push(bi,0,0,0);SW.push(255,0,0,0)}if(g.index)for(const i of g.index.array)EX.push(b+i);else for(let i=0;i<p.count;i++)EX.push(b+i)};
- GEAR[cls](put,J);
+ GEAR[cls](put,J,look);
  const A={position:new T.Float32BufferAttribute(P,3),normal:new T.Float32BufferAttribute(N,3),uv:new T.Float32BufferAttribute(U,2),kd:new T.BufferAttribute(new Uint8Array(K),1),skinIndex:new T.Uint8BufferAttribute(SI,4),skinWeight:new T.BufferAttribute(new Uint8Array(SW),4,true)};
+ const nv=K.length,sw=new Uint8Array(nv),mb=new Int8Array(nv*4),mj=new Int8Array(nv*4);sw.set(R.sway);for(let i=0;i<R.mi.length;i++)for(let k=0;k<3;k++){mb[R.mi[i]*4+k]=R.mo[i*6+k];mj[R.mi[i]*4+k]=R.mo[i*6+3+k]}const im=n=>new T.InterleavedBufferAttribute(new T.InterleavedBuffer(n,4),3,0,true);A.sway=new T.BufferAttribute(sw,1,true);A.mb=im(mb);A.mj=im(mj);R.geoN=n0;
  // 近い順に3段階の細かさ。頂点は共通で、三角形の選び方だけが違う
  R.geo=[R.idx,...R.lod].map(ix=>{const g=new T.BufferGeometry();for(const k in A)g.setAttribute(k,A[k]);g.setIndex(new T.BufferAttribute(new Uint16Array([...ix,...EX]),1));return g});return R.geo}
 // 役割ごとの小さな装備。人の姿が主役なので、能力に関わるものを1つか2つだけ付ける
 const GEAR={
  // ハヤテ：左の前腕にフックの射出機
- hayate(put,J){const o=J('lowerarm_l').lerp(J('hand_l'),.55);put('lowerarm_l',rbox(.12,.03,.05,.008),'hard',o,0,.036,0);put('lowerarm_l',cyl(.011,.13,12),'steel',o,-.02,.056,0,0,0,Math.PI/2);put('lowerarm_l',new T.ConeGeometry(.011,.04,8),'steel',o,-.1,.056,0,0,0,Math.PI/2);put('lowerarm_l',rbox(.02,.004,.02,.001),'glow',o,.035,.053,0);
-  for(const x of[-.045,.045])put('lowerarm_l',cyl(.0385,.016,20,.0365),'hard',o,x,-.002,0,0,0,Math.PI/2)},
- // ミハリ：背負い袋に探知機のアンテナと受信機
- mihari(put,J){const o=J('spine_03');put('spine_03',cyl(.004,.42,6),'hard',o,.1,.26,.2,-.08);put('spine_03',cyl(.0075,.05,8),'hard',o,.1,.47,.183,-.08);
-  put('spine_03',rbox(.1,.07,.03,.006),'hard',o,-.02,.08,.255);put('spine_03',cyl(.013,.012,16),'steel',o,-.05,.09,.272,Math.PI/2);put('spine_03',rbox(.03,.012,.004,.001),'glow',o,.0,.09,.271)},
- // イワト：背中に防壁の発生機、両肩に当て板
- iwato(put,J){const o=J('spine_03');put('spine_03',rbox(.24,.2,.07,.012),'hard',o,0,.04,.2);put('spine_03',rbox(.12,.03,.01,.003),'patch',o,0,.1,.236);
-  for(const s of[-1,1]){put('spine_03',cyl(.028,.14,16),'steel',o,s*.075,.02,.235);for(const y of[-.045,.045])put('spine_03',cyl(.031,.014,16),'hard',o,s*.075,.02+y,.235);put('spine_03',cyl(.029,.006,16),'glow',o,s*.075,.02,.235);
-   const b=s<0?'upperarm_l':'upperarm_r',u=J(b);put(b,rbox(.13,.03,.14,.01),'cloth',u,s*Math.sign(-J('upperarm_l').x)*.045,.062,0,0,0,s*Math.sign(-J('upperarm_l').x)*-.22)}}};
-function makeChar(a){const R=RIGS[a.cls],lod=charGeo(a.team,a.cls),geo=lod[0],mat=bodyMat(a.team,a.cls),m={lod,root:new T.Group(),x:[],ph:rnd(1),tw:0,air:0,sl:0,low:0,back:false,lq:null};
+ hayate(put,J){const o=J('lowerarm_l').lerp(J('hand_l'),.55);put('lowerarm_l',rbox(.1,.026,.042,.01),'hard',o,0,.034,0);put('lowerarm_l',cyl(.009,.11,12),'steel',o,-.02,.05,0,0,0,Math.PI/2);put('lowerarm_l',new T.ConeGeometry(.012,.036,8),'glow',o,-.09,.05,0,0,0,Math.PI/2);put('lowerarm_l',rbox(.03,.005,.022,.002),'glow',o,.028,.047,0)},
+ // ミハリ：背中の小さな受信機と、光るアンテナ
+ mihari(put,J){const o=J('spine_03');put('spine_03',rbox(.15,.12,.05,.02),'hard',o,0,.02,.135);put('spine_03',rbox(.09,.02,.01,.004),'glow',o,0,.045,.161);put('spine_03',rbox(.09,.012,.01,.004),'pouch',o,0,.012,.161);for(const s of[-1,1]){put('spine_03',cyl(.005,.2,8),'steel',o,s*.06,.15,.15,0,0,-s*.35);put('spine_03',new T.SphereGeometry(.012,12,8),'glow',o,s*.095,.245,.15)}},
+ // イワト：背中に防壁の発生機（光る輪）、両肩に当て板
+ iwato(put,J,look){const o=J('spine_03');put('spine_03',rbox(.18,.16,.05,.02),'hard',o,0,.02,.135);put('spine_03',new T.TorusGeometry(.045,.009,10,28),'glow',o,0,.025,.162);put('spine_03',cyl(.02,.012,16),'steel',o,0,.025,.162,Math.PI/2);
+  if(look!='iwato')for(const s of[-1,1]){const b=s<0?'upperarm_l':'upperarm_r',u=J(b),q=s*Math.sign(-J('upperarm_l').x);put(b,rbox(.10,.022,.105,.01),'hard',u,q*.045,.058,0,0,0,q*-.16);put(b,rbox(.10,.006,.02,.002),'patch',u,q*.045,.071,0,0,0,q*-.16)}}};
+function makeChar(a){const look=a.look=RIGS[a.look]&&a.look.startsWith(a.cls)?a.look:a.cls,R=RIGS[look],lod=charGeo(look),geo=lod[0],own={uSw:{value:V()},uBl:{value:0},uJy:{value:0}},m={lod,own,ms:R.ms,root:new T.Group(),x:[],ph:rnd(1),tw:0,air:0,sl:0,low:0,back:false,lq:null,sv:V(),bk:rnd(1,4),joy:0};
  const bones=BM.bones.map((b,i)=>{const o=new T.Bone();o.position.copy(R.loc[i]);o.quaternion.fromArray(REST,i*7+3);return o});BM.bones.forEach((b,i)=>{if(b.p>=0)bones[b.p].add(bones[i])});BM.fingers.forEach((bi,j)=>{const n=BM.bones[bi].n;if(n.endsWith('_l')){const r=BM.fingers.indexOf(boneI(n.slice(0,-1)+'r'))*4;bones[bi].quaternion.set(GRIP[r],-GRIP[r+1],-GRIP[r+2],GRIP[r+3])}else bones[bi].quaternion.fromArray(GRIP,j*4)});
  const arm=new T.Group();arm.matrixAutoUpdate=false;arm.matrix.copy(CM);arm.add(bones[0]);m.root.add(arm);const sk=new T.Skeleton(bones,R.inv);m.bones=BM.body.map(i=>bones[i]);
- const skin=mat=>{const s=new T.SkinnedMesh(geo,mat);s.bind(sk,IDM);s.frustumCulled=false;m.root.add(s);return s};m.body=skin(mat);m.body.castShadow=m.body.receiveShadow=true;const xr=skin(xrayM);m.xr=xr;xr.visible=false;xr.renderOrder=5;m.x.push(xr);
+ const skin=mat=>{const s=new T.SkinnedMesh(geo,mat);s.bind(sk,IDM);s.frustumCulled=false;m.root.add(s);return s};m.body=skin(bodyMat(a.team,look,own));m.body.castShadow=m.body.receiveShadow=true;m.line=skin(lineMat(a.team,look,own));const xr=skin(xrayM);m.xr=xr;xr.visible=false;xr.renderOrder=5;m.x.push(xr);
  m.gun=new T.Mesh(GUNS[a.w[0].id].geo,gunM);m.gun.castShadow=true;const gx=new T.Mesh(m.gun.geometry,xrayM);gx.visible=false;gx.renderOrder=5;m.gun.add(gx);m.x.push(gx);m.root.add(m.gun);
- if(!a.team&&!a.me){const s=new T.Sprite(new T.SpriteMaterial({map:tex(256,g=>{g.textAlign='center';g.font='900 46px "Zen Kaku Gothic New",sans-serif';g.lineWidth=8;g.strokeStyle='rgba(20,50,60,.8)';g.strokeText(a.name,128,150);g.fillStyle='#7ff1f8';g.fillText(a.name,128,150);g.beginPath();g.moveTo(108,175);g.lineTo(148,175);g.lineTo(128,198);g.fill()},false),depthTest:false,transparent:true,sizeAttenuation:false,fog:false}));s.scale.set(.13,.13,1);s.position.y=2.15;s.renderOrder=9;m.root.add(s);m.tag=s}
+ if(!a.team&&!a.me){const s=new T.Sprite(new T.SpriteMaterial({map:tex(256,g=>{g.textAlign='center';g.font='900 46px "Zen Maru Gothic","Zen Kaku Gothic New",sans-serif';g.lineWidth=10;g.lineJoin='round';g.strokeStyle='#ffffff';g.strokeText(a.name,128,150);g.fillStyle='#0b9fc4';g.fillText(a.name,128,150);g.beginPath();g.moveTo(108,175);g.lineTo(148,175);g.lineTo(128,198);g.closePath();g.stroke();g.fill()},false),depthTest:false,transparent:true,sizeAttenuation:false,fog:false}));s.scale.set(.13,.13,1);s.position.y=2.05;s.renderOrder=9;m.root.add(s);m.tag=s}
  scene.add(m.root);return m}
+// 髪とすそのゆれ、まばたき、笑顔
+const _sv=V();function flow(a,m,dt){const y=a.yaw,sn=Math.sin(y),cs=Math.cos(y),w=wrap(y-(m.yw??y))/Math.max(dt,.004);m.yw=y;_sv.set(-(a.vel.x*cs-a.vel.z*sn)*.026+clamp(w,-9,9)*.013,-clamp(a.vel.y,-9,9)*.016+Math.hypot(a.vel.x,a.vel.z)*.004,(a.vel.x*sn+a.vel.z*cs)*-.026);
+ _sv.x+=Math.sin(now*1.7+m.ph*9)*.007;_sv.z+=Math.sin(now*1.3+m.ph*5)*.006+Math.abs(Math.sin(m.ph*6.283*1))*Math.min(1,Math.hypot(a.vel.x,a.vel.z)/6)*.02;m.vs=m.vs||V();m.vs.addScaledVector(_sv.sub(m.sv),dt*150).multiplyScalar(Math.exp(-dt*9));m.sv.addScaledVector(m.vs,dt);if(m.sv.length()>.24)m.sv.setLength(.24);m.own.uSw.value.copy(m.sv);
+ m.bk-=dt;if(m.bk<-.16)m.bk=rnd(1.2,5);const b=!a.alive?1:m.bk<0?Math.sin(-m.bk/.16*Math.PI):0;m.joy=damp(m.joy,a.smile>now?1:0,10,dt);m.own.uJy.value=m.joy*m.ms;m.own.uBl.value=b*(1-m.joy)*m.ms}
 
-/* ===== 体の動き ===== */
-// 1. 歩く、走る、しゃがむなどの動きを速さに合わせて混ぜる　2. 腰をひねって進む向きへ足を向ける　3. 背骨を曲げて上下を狙う　4. 両手を銃に合わせる
-const Q4=()=>new T.Quaternion(),LQ=[...Array(NB)].map(Q4),WQ=[...Array(NB)].map(Q4),WP=[...Array(NB)].map(()=>V()),LP=BM.body.map(()=>V()),LEN=new Array(NB).fill(0),BP=BM.body.map(()=>V()),BAX=BM.body.map(()=>V(0,1,0)),DEL=new Array(NB).fill(null),ACC=new Float32Array(NB*4),accP=V();let accW=0;
-const SL={};for(const n of['root','pelvis','spine_01','spine_02','spine_03','neck_01','Head','upperarm_l','lowerarm_l','hand_l','upperarm_r','lowerarm_r','hand_r','thigh_l','calf_l','foot_l','thigh_r','calf_r','foot_r'])SL[n]=slot(n);
-const BQ=BM.body.map(bi=>BINDQ[bi]);let RK=1,RA=1;
+/* ===== 体の動き =====
+ 動きの素材は使わず、全部ここの計算で作る。考え方は、持ち主の「ローグアセント 10の試練」の動き（rig.js）から：
+ 1. 走りは「1周の中の、ももの角度とひざの曲げ」の表（GAITS）を曲線でつなぐ。0=着地。足が地面に着いている間は、足を地面の速さで後ろへ流して、すべらせない
+ 2. 腰の高さは、すれ違いで一番低く、空中で一番高い波。腰と胸は逆にひねり、傾きは胸と首で打ち消して、頭を真ん中に保つ
+ 3. 立ち姿は足を前後にずらして、少し内また。呼吸と、毎回ちがうゆらぎ（yura）を足す
+ 4. 速さが変わると体が傾き、着地で沈み、向きを変えると腰から遅れて上半身と頭がついてくる
+ 5. 最後に、手は銃に、足は決めた場所に、2本の骨の計算（ik2）で合わせる */
+const Q4=()=>new T.Quaternion(),LQ=[...Array(NB)].map(Q4),WQ=[...Array(NB)].map(Q4),WP=[...Array(NB)].map(()=>V()),LP=BM.body.map(()=>V()),LEN=new Array(NB).fill(0),BP=BM.body.map(()=>V()),BAX=BM.body.map(()=>V(0,1,0)),DEL=new Array(NB).fill(null);
+const SL={};for(const n of['root','pelvis','spine_01','spine_02','spine_03','neck_01','Head','clavicle_l','clavicle_r','upperarm_l','lowerarm_l','hand_l','upperarm_r','lowerarm_r','hand_r','thigh_l','calf_l','foot_l','ball_l','thigh_r','calf_r','foot_r','ball_r'])SL[n]=slot(n);
+const BQ=BM.body.map(bi=>BINDQ[bi]),D2=Math.PI/180;let RK=1,RA=1,HIPY=.885,LEGL=.8;
 // これから動かす隊員の体格を入れる（骨の長さ、関節の位置、腰の高さの倍率、腕の長さの比）
-function useRig(c){const r=RIGS[c];for(let k=0;k<NB;k++){LP[k].copy(r.LP[k]);LEN[k]=LP[k].length();BP[k].copy(r.BP[k]);BAX[k].copy(r.BAX[k])}RK=r.k;RA=r.reach}
-function clipAdd(name,t,w,loop=1){if(w<.002)return;const c=BM.clips[name],n=c.n-1,A=c.Q;let f=t*FPS;f=loop?((f%n)+n)%n:clamp(f,0,n-.001);const i=f|0,u=f-i,h=1-u,o0=i*NB*4,o1=o0+NB*4;
- for(let k=0;k<NB*4;k+=4){const a=o0+k,b=o1+k;let x=A[a],y=A[a+1],z=A[a+2],s=A[a+3];const g=x*A[b]+y*A[b+1]+z*A[b+2]+s*A[b+3]<0?-u:u;x=x*h+A[b]*g;y=y*h+A[b+1]*g;z=z*h+A[b+2]*g;s=s*h+A[b+3]*g;const q=accW&&ACC[k]*x+ACC[k+1]*y+ACC[k+2]*z+ACC[k+3]*s<0?-w:w;ACC[k]+=x*q;ACC[k+1]+=y*q;ACC[k+2]+=z*q;ACC[k+3]+=s*q}
- const P=c.P,p=i*3;accP.x+=w*(P[p]*h+P[p+3]*u);accP.y+=w*(P[p+1]*h+P[p+4]*u);accP.z+=w*(P[p+2]*h+P[p+5]*u);accW+=w}
-function clipEnd(){for(let k=0;k<NB;k++)LQ[k].set(ACC[k*4],ACC[k*4+1],ACC[k*4+2],ACC[k*4+3]).normalize();LP[SL.pelvis].copy(accP).multiplyScalar(RK/accW);ACC.fill(0);accW=0;accP.set(0,0,0)}
-const _a=Q4(),_b=Q4(),_d1=V(),_e1=V(),_f1=V(),_g1=V(),AX=V(1,0,0),AY=V(0,1,0),AZ=V(0,0,1);
+function useRig(c){const r=RIGS[c];for(let k=0;k<NB;k++){LP[k].copy(r.LP[k]);LEN[k]=LP[k].length();BP[k].copy(r.BP[k]);BAX[k].copy(r.BAX[k])}RK=r.k;RA=r.reach;HIPY=BP[SL.thigh_l].y;LEGL=LEN[SL.calf_l]+LEN[SL.foot_l]}
+const _a=Q4(),_b=Q4(),_d1=V(),_e1=V(),_f1=V(),_g1=V(),AX=V(1,0,0),AY=V(0,1,0),AZ=V(0,0,1),_e=new T.Euler(),BQI=BQ.map(q=>q.clone().invert()),CQI=CQ.clone().invert();
+// 関節の角度（度）を入れる。初めの姿勢（両腕を横に広げて立つ）からの回転。x=+で脚や腕が前へ、体は後ろへ反る。y=+で左を向く。z=+で左へ傾く
+const E=(k,x,y=0,z=0)=>{const p=PAR[k];_a.setFromEuler(_e.set(x*D2,y*D2,z*D2,'YXZ'));LQ[k].copy(p<0?CQI:BQI[p]).multiply(_a).multiply(BQ[k])};
 // 骨を親から順にたどって、体の中での向きと位置を出す。DEL に回転を入れた骨は、その分だけ余計に回す
 function fk(){for(let k=0;k<NB;k++){const p=PAR[k];if(p<0){WQ[k].copy(CQ).multiply(LQ[k]);WP[k].copy(LP[k]).applyQuaternion(CQ)}else{const D=DEL[k];if(D){_a.copy(WQ[p]).invert();LQ[k].premultiply(_b.copy(_a).multiply(D).multiply(WQ[p]))}WQ[k].multiplyQuaternions(WQ[p],LQ[k]);WP[k].copy(LP[k]).applyQuaternion(WQ[p]).add(WP[p])}}}
 const setW=(k,q)=>{LQ[k].copy(WQ[PAR[k]]).invert().multiply(q);WQ[k].copy(q)};
 const point=(k,c,dir)=>{setW(k,_a.setFromUnitVectors(BAX[k],dir).multiply(BQ[k]));WP[c].copy(WP[k]).addScaledVector(dir,LEN[c])};
-// 2本の骨（上腕と前腕、ももとすね）で、先端を目標に届かせる。pole はひじやひざを向けたい方向
-function ik2(a,b,c,H,pole){const S=WP[a],l1=LEN[b],l2=LEN[c];_d1.subVectors(H,S);const L=_d1.length()||1,Lc=clamp(L,Math.abs(l1-l2)+.02,l1+l2-.004);_d1.divideScalar(L);const ca=(l1*l1+Lc*Lc-l2*l2)/(2*l1*Lc),sa=Math.sqrt(Math.max(0,1-ca*ca));
+// 2本の骨（上腕と前腕、ももとすね）で、先端を目標に届かせる。pole はひじやひざを向けたい方向。のびきる手前で、なめらかに止める
+function ik2(a,b,c,H,pole){const S=WP[a],l1=LEN[b],l2=LEN[c],full=l1+l2,so=full*.95;_d1.subVectors(H,S);let L=_d1.length()||1;_d1.divideScalar(L);if(L>so)L=so+(full*.996-so)*(1-Math.exp(-(L-so)/(full*.046)));const Lc=Math.max(L,Math.abs(l1-l2)+.02),ca=(l1*l1+Lc*Lc-l2*l2)/(2*l1*Lc),sa=Math.sqrt(Math.max(0,1-ca*ca));
  _e1.copy(pole).addScaledVector(_d1,-pole.dot(_d1)).normalize();_f1.copy(_d1).multiplyScalar(ca).addScaledVector(_e1,sa);point(a,b,_f1);_g1.copy(S).addScaledVector(_d1,Lc).sub(WP[b]).normalize();point(b,c,_g1)}
+// 走りの1周（18コマ）：[着地からのコマ, ももの角度（前が+）, ひざの曲げ]。全力と小走りは「10の試練」で動画から測った表。歩きはこのゲーム用
+const GAITS={sprint:{bk:.70,D:3.75,W:.185,zs:.31,hip:[.925,.036],T:[[0,44,32.3],[1,34,55.9],[2,22,53.5],[3,7,41.9],[4,-14,25],[5,-28,3],[6.3,-60,14],[7.6,-68,44],[9,-56,88],[10.5,-28,122],[12,14,126],[14,72,104],[15.6,72,58],[16.8,60,28]]},
+ jog:{D:2.65,W:.25,zs:.30,hip:[.935,.026],T:[[0,36,28],[2,28,36],[4,14,48],[6,-10,34],[8,-32,20],[9.5,-39,40],[11,-24,80],[12.5,12,106],[14.5,48,104],[15.9,56,60]]},
+ walk:{D:1.15,W:.56,zs:.26,hip:[.965,.012],T:[[0,24,6],[3,12,16],[6,-6,8],[9,-20,12],[11,-10,48],[13.5,18,58],[16,30,24]]},
+ sneak:{D:1.0,W:.60,zs:.27,hip:[.66,.012],T:[[0,58,62],[3,46,74],[6,28,66],[9,12,62],[11,20,88],[13.5,50,104],[16,62,80]]}};
+function gaitAt(G,u){const P=G.T,n=P.length,t=((u%1)+1)%1*18;let i=n-1;while(i>0&&P[i][0]>t)i--;const g=q=>{const m=((q%n)+n)%n,w=Math.floor(q/n);return[P[m][0]+w*18,P[m][1],P[m][2]]},a=g(i-1),b=g(i),c=g(i+1),d=g(i+2),h=c[0]-b[0],x=(t-b[0])/h,x2=x*x,x3=x2*x;return[1,2].map(e=>{const m0=(c[e]-a[e])/(c[0]-a[0]),m1=(d[e]-b[e])/(d[0]-b[0]);return(2*x3-3*x2+1)*b[e]+(x3-2*x2+x)*h*m0+(3*x2-2*x3)*c[e]+(x3-x2)*h*m1})}
+const TOE=[[0,14],[1.2,0],[3,0],[5,-20],[7,-44],[12,-34],[15,-2],[17,12],[18,14]],toeAt=u=>{const t=((u%1)+1)%1*18;let i=0;while(TOE[i+1][0]<t)i++;const a=TOE[i],b=TOE[i+1];return lerp(a[1],b[1],(t-a[0])/(b[0]-a[0]))};
+const sm=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+// 毎回ちがう なめらかなゆれ（およそ -1〜1）
+const yg=(i,s)=>{const v=Math.sin(i*127.1+s*311.7)*43758.5453;return(v-Math.floor(v))*2-1},yura=(x,s)=>{const i=Math.floor(x),f=x-i,u=f*f*f*(f*(f*6-15)+10);return(yg(i,s)*f*(1-u)+yg(i+1,s)*(f-1)*u)*2.4};
+// 足首の目標：腰の真下を基準に [前へ, 上へ（足首の高さ込み）, 足の傾き（+でつま先が上がる）]
+const ANK=.083,legFK=(H,th,kn)=>{const l1=LEN[SL.calf_l],l2=LEN[SL.foot_l],a=th*D2,b=(th-kn)*D2;return[l1*Math.sin(a)+l2*Math.sin(b),H-l1*Math.cos(a)-l2*Math.cos(b)]};
+function gaitFoot(G,u,H){let [th,kn]=gaitAt(G,u);if(G.bk&&th<0)th*=G.bk;const f=legFK(H,th,kn);let v=((u+.5)%1+1)%1-.5;const w=v<0?sm(1+v/.10):v<G.W?1:sm(1-(v-G.W)/.13),pt=toeAt(u);if(w>0){const x=clamp(v/G.W,-.5,1.5),z=G.zs-x*G.W*G.D,up=sm((x-.45)/.6)*.055;f[0]=lerp(f[0],z,w);f[1]=lerp(f[1],ANK+up,w)}f[1]=Math.max(f[1],ANK);return[f[0],f[1],pt*(f[1]<ANK+.02&&w>.9&&v>0&&v<G.W*.55?0:1)]}
 // 手の向き：右手は銃把を握り、左手は銃身を下から支える
 const RGRIP=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(V(0,0,-1),V(1,0,0),V(0,-1,0))).multiply(new T.Quaternion()),LGRIP=new T.Quaternion().setFromAxisAngle(AZ,Math.PI);
 const HR=RGRIP.clone().multiply(BQ[SL.hand_r]),HL=new T.Quaternion().setFromAxisAngle(AY,-.5).multiply(LGRIP).multiply(BQ[SL.hand_l]);
-const GQ=Q4(),GP=V(),_h=V(),_t=V(),_LM=V(),_LB=V(),PR=V(.5,-.8,.35).normalize(),PL=V(-.6,-.75,.2).normalize(),KN=V(0,.3,-1).normalize(),DTW=Q4(),DS=Q4(),DN=Q4(),DH=Q4(),DPV=Q4(),_e=new T.Euler();
+const GQ=Q4(),GP=V(),_h=V(),_t=V(),_LM=V(),_LB=V(),PR=V(.34,-.88,.32).normalize(),PL=V(-.42,-.88,.12).normalize(),KN=V(0,.3,-1).normalize(),DTW=Q4(),DS=Q4(),DN=Q4(),DH=Q4(),DPV=Q4();
 const ARMS=['upperarm_l','lowerarm_l','hand_l','upperarm_r','lowerarm_r','hand_r'].map(n=>slot(n)),UP=['spine_01','spine_02','spine_03','neck_01','Head'].map(n=>slot(n));
-function pose(a,dt){const m=a.m,R=m.root,vx=a.vel.x,vz=a.vel.z;DEL.fill(null);useRig(a.cls);
+// 倒れ方の表：[時刻, 腰の高さ, 腰の前後, 腰の傾き, 胸の曲げ, 頭, 左もも, 左ひざ, 右もも, 右ひざ, 腕の開き, 腕の前後, ひじ]。0=あお向け 1=ひざから崩れて横へ
+const DEADK=[[[0,1,0,0,0,0,8,12,-6,14,20,10,40],[.10,.97,.04,14,-16,-20,14,22,4,20,48,30,50],[.30,.72,.16,34,-26,-14,46,58,30,62,70,46,34],[.52,.26,.30,74,-14,8,58,54,44,72,84,30,20],[.62,.20,.33,84,-2,14,40,34,34,62,92,10,16],[.74,.225,.34,80,-8,6,34,40,38,70,84,14,24],[.95,.185,.345,84,-3,12,22,30,34,66,78,6,30]],
+ [[0,1,0,0,0,0,8,12,-6,14,20,10,40],[.12,.95,-.02,-10,-22,-24,18,36,2,28,26,36,70],[.36,.56,-.02,-14,-30,-22,40,104,6,86,24,30,60],[.56,.50,-.02,-22,-34,-30,30,112,4,100,30,24,40],[.82,.24,-.16,-62,-12,-8,24,60,10,70,50,60,40],[.94,.20,-.20,-80,-4,10,12,34,4,46,64,84,46],[1.05,.19,-.21,-78,-6,6,12,36,4,48,62,80,50]]];
+function pose(a,dt){const m=a.m,R=m.root,vx=a.vel.x,vz=a.vel.z;DEL.fill(null);useRig(a.look);flow(a,m,dt);for(let k=0;k<NB;k++)E(k,0);
  if(!a.alive){a.anim+=dt;if(!a.ground||a.pos.y>0){a.vel.x*=.95;a.vel.z*=.95;a.vel.y-=19*dt;moveBody(a,dt)}R.position.copy(a.pos);if(a.rt<1.2&&!a.me)R.position.y-=(1.2-a.rt)*.6;
-  clipAdd('death',a.anim*1.3,1,0);clipEnd();smooth(m,dt,14);fk();GQ.copy(WQ[SL.hand_r]).multiply(_a.copy(HR).invert());GP.set(0,-.07,.05).applyQuaternion(GQ).negate().add(WP[SL.hand_r]);write(m);m.x.forEach(x=>x.visible=false);if(m.tag)m.tag.visible=false;return}
+  const K=m.ph*7%1<.62?0:1,s=m.ph*13%1<.5?1:-1,q=kf(DEADK[K],a.anim),[y,z,hp,ch,hd,tl,kl,tr,kr,ab,af,el]=q,rl=K?sm((a.anim-.5)/.5)*38*s:sm(a.anim/.5)*9*s;LP[SL.pelvis].set(0,BP[SL.pelvis].y*y,z).applyQuaternion(CQI);E(SL.pelvis,hp,sm(a.anim/.6)*22*s,rl);for(const k of['spine_01','spine_02','spine_03'])E(SL[k],ch/3,4*s*sm(a.anim/.4),0);E(SL.neck_01,hd*.4,8*s*sm(a.anim/.5));E(SL.Head,hd*.6,16*s*sm(a.anim/.6));
+  E(SL.thigh_l,tl,0,-7);E(SL.calf_l,-kl);E(SL.thigh_r,tr,0,7);E(SL.calf_r,-kr);E(SL.foot_l,-22*sm(a.anim/.5));E(SL.foot_r,-26*sm(a.anim/.5));for(const [e,g]of[['_l',1],['_r',-1]]){const o=1+.12*g*s;E(SL['upperarm'+e],af*o,0,g*(82-ab*o));E(SL['lowerarm'+e],0,-g*el,0)}
+  smooth(m,dt,26);fk();GQ.copy(WQ[SL.hand_r]).multiply(_a.copy(HR).invert());GP.set(0,-.07,.05).applyQuaternion(GQ).negate().add(WP[SL.hand_r]);write(m);m.x.forEach(x=>x.visible=false);if(m.tag)m.tag.visible=false;return}
  const sn=Math.sin(a.yaw),cs=Math.cos(a.yaw),sp=Math.hypot(vx,vz),fw=-(vx*sn+vz*cs),rt=vx*cs-vz*sn,c=clamp((1.8-a.h)/.65,0,1),d=W_(a).d;
  R.position.set(a.pos.x,a.pos.y+a.eyeOff,a.pos.z);R.rotation.y=a.yaw;
  // 進む向き：後ろへ動くときは、前向きの動きを逆再生する
- let th=sp>.4?Math.atan2(rt,fw):0;m.back=Math.abs(th)>(m.back?1.5:1.95);if(m.back)th-=Math.sign(th)*Math.PI;m.tw=damp(m.tw,clamp(th,-1.15,1.15)*clamp(sp/2,0,1),9,dt);
- const airT=!a.ground&&!a.slide?1:0,slT=a.slide&&a.ground?1:0;m.air=damp(m.air,airT,airT?10:16,dt);m.sl=damp(m.sl,slT,12,dt);
- const wA=m.air*(1-m.sl),wS=m.sl,wG=(1-m.air)*(1-m.sl),wSt=wG*(1-c),wCr=wG*c,t0=now+a.phase;
- // 立ち：止まる、歩く、小走り、全力
- const fwdK=m.back?0:clamp(1.4-Math.abs(th),0,1),wk=sp<GAIT.walk?sp/GAIT.walk:sp<GAIT.jog?1-(sp-GAIT.walk)/(GAIT.jog-GAIT.walk):0,sr=clamp((sp-GAIT.jog)/(GAIT.sprint-GAIT.jog),0,1)*fwdK,jg=sp<GAIT.walk?0:(sp<GAIT.jog?(sp-GAIT.walk)/(GAIT.jog-GAIT.walk):1)-sr,id=sp<GAIT.walk?1-wk:0,sk=clamp(sp/GAIT.sneak,0,1);
- const C_=BM.clips,vn=wSt*(wk*GAIT.walk+jg*GAIT.jog+sr*GAIT.sprint)+wCr*sk*GAIT.sneak,fq=wSt*(wk/C_.walk.T+jg/C_.jog.T+sr/C_.sprint.T)+wCr*sk/C_.sneak.T;
- if(vn>.01)m.ph=(m.ph+dt*fq/(wSt*(wk+jg+sr)+wCr*sk||1)*clamp(sp/(vn/(wSt*(wk+jg+sr)+wCr*sk||1)),.5,1.8)*(m.back?-1:1)+1)%1;
- const at=n=>(m.ph+C_[n].lead)*C_[n].T;
- clipAdd('aim',t0,wSt*id);clipAdd('walk',at('walk'),wSt*wk);clipAdd('jog',at('jog'),wSt*jg);clipAdd('sprint',at('sprint'),wSt*sr);clipAdd('crouch',t0,wCr*(1-sk));clipAdd('sneak',at('sneak'),wCr*sk);clipAdd('air',t0,wA);clipAdd('sit',t0,wS);clipEnd();smooth(m,dt,22);
- // 撃たれたときの身じろぎ（上半身だけ）
- const ht=now-a.hurtT;if(ht<.4){const hc=C_.hit,f=clamp(ht*FPS,0,hc.n-1.001),i=f|0,w=.75*(1-ht/.4);for(const k of UP){_a.set(hc.Q[(i*NB+k)*4],hc.Q[(i*NB+k)*4+1],hc.Q[(i*NB+k)*4+2],hc.Q[(i*NB+k)*4+3]).normalize();LQ[k].slerp(_a,w)}}
- // 腰のひねりと、狙う上下の角度。滑走中は腰を落として後ろへ倒す
- const p=a.pitch,tw=m.tw;DPV.setFromEuler(_e.set(wS*.55,-tw,0,'YXZ'));DEL[SL.pelvis]=DPV;const bl=.36*(1-m.low)*(1-wS);DS.setFromEuler(_e.set(p*.2-wS*.1+(now-a.fireT<.12?(1-(now-a.fireT)/.12)*d.kick*.012:0),tw/3-bl/3,0,'YXZ'));DEL[SL.spine_01]=DEL[SL.spine_02]=DEL[SL.spine_03]=DS;DN.setFromEuler(_e.set(p*.12,bl*.4,0,'YXZ'));DEL[SL.neck_01]=DN;DH.setFromEuler(_e.set(p*.22-wS*.2,bl*.6,0,'YXZ'));DEL[SL.Head]=DH;
- if(wS>.01){_a.copy(CQ).multiply(LQ[SL.root]).invert();LP[SL.pelvis].add(_t.set(0,-.3*wS,.12*wS).applyQuaternion(_a))}
+ let th=sp>.4?Math.atan2(rt,fw):0;m.back=Math.abs(th)>(m.back?1.5:1.95);if(m.back)th-=Math.sign(th)*Math.PI;m.tw=damp(m.tw,clamp(th,-1.25,1.25)*clamp(sp/2,0,1),9,dt);
+ const airT=!a.ground&&!a.slide?1:0,slT=a.slide&&a.ground?1:0;m.air=damp(m.air,airT,airT?14:20,dt);m.sl=damp(m.sl,slT,14,dt);m.cr=damp(m.cr??c,c,16,dt);
+ const wA=m.air*(1-m.sl),wS=m.sl,wG=1-wA-wS,cr=m.cr,t0=now+a.phase*3;
+ // 加速と向き変え：動き出すと前へ、止まると後ろへ傾き、曲がる側へ体を倒す
+ const f1=m.back?-sp:sp;m.lv=damp(m.lv||0,clamp((f1-(m.ls??f1))/Math.max(dt,.004)*.55,-9,9)*wG,8,dt);m.ls=f1;m.rl=damp(m.rl||0,clamp((m.yw2===undefined?0:wrap(a.yaw-m.yw2))/Math.max(dt,.004)*1.1,-9,9)*clamp(sp/4,0,1),8,dt);m.yw2=a.yaw;
+ if(!m.gd&&a.ground)m.ldv=Math.min(9,m.fv||0)*-.55;m.gd=a.ground;m.fv=a.ground?0:Math.max(0,-a.vel.y);m.ld=m.ld||0;m.ldv=(m.ldv||0)+(-150*m.ld-17*(m.ldv||0))*dt;m.ld=clamp(m.ld+m.ldv*dt,-.22,.06);
+ // 歩く・小走り・全力の重み
+ const mv=clamp(sp/.9,0,1),wk=clamp(1-(sp-1.7)/1.4,0,1)*mv,sr=clamp((sp-4.9)/1.1,0,1)*(m.back?0:clamp(1.5-Math.abs(th),0,1)),jg=Math.max(0,mv-wk-sr),id=1-mv,GG=GAITS,mvC=cr*mv;
+ const Dd=(wk*GG.walk.D+jg*GG.jog.D+sr*GG.sprint.D)/Math.max(.001,wk+jg+sr);if(mv>.01)m.ph=(m.ph+dt*sp/lerp(Dd,GG.sneak.D*clamp(sp/1.6,1,1.5),cr)*(m.back?-1:1)+1)%1;
+ const u=m.ph,h2=(u*2)%1,wave=Math.cos((h2-.80)*Math.PI*2),A=Math.cos((u-.85)*Math.PI*2),B=Math.cos((u-.90)*Math.PI*2),run=(jg*.7+sr)*(1-cr)*wG;
+ // 腰の高さ
+ const Hs=HIPY*(id*.975+wk*(GG.walk.hip[0]+GG.walk.hip[1]*wave)+jg*(GG.jog.hip[0]+GG.jog.hip[1]*wave)+sr*(GG.sprint.hip[0]+GG.sprint.hip[1]*wave)),Hc=HIPY*lerp(.60,GG.sneak.hip[0]+GG.sneak.hip[1]*wave,mv);
+ const br=Math.sin(t0*1.7),y1=yura(t0*.30,1),y2=yura(t0*.24,6),vy=clamp(a.vel.y/6,-1,1),up=vy*.5+.5;
+ let H=lerp(Hs,Hc,cr)*wG+HIPY*(.97-.03*up)*wA+HIPY*.37*wS+m.ld*wG;H+=br*.002*id;
+ // 足の目標
+ const FT=[];for(const [i,S]of[[0,'_l'],[1,'_r']]){const g=i?1:-1,o=[0,0,0,0],add=(w,z,y,p,x)=>{if(w<=0)return;o[0]+=z*w;o[1]+=y*w;o[2]+=p*w;o[3]+=x*w},uf=u+(i?0:.5);
+  // 立つ：左足を少し前、右足は後ろで少し外向き
+  const st=wG*(1-cr),sc=wG*cr;add(st*id,i?-.105:.085,ANK,0,g*.098);for(const [w,G]of[[wk,GG.walk],[jg,GG.jog],[sr,GG.sprint]])if(w*st>.001){const f=gaitFoot(G,uf,H);add(w*st,...f,g*(.074-.026*sr))}
+  add(sc*id,i?-.24:.17,i?ANK+.075:ANK,i?-46:0,g*.105);if(sc*mv>.001)add(sc*mv,...gaitFoot(GG.sneak,uf,H),g*.09);
+  // 空中：上りは片ひざを引き上げ、下りは足をそろえて着地に備える
+  if(wA>.001){const q=legFK(H,...(i?[lerp(16,70,up),lerp(36,96,up)]:[lerp(30,-6,up),lerp(52,34,up)]));add(wA,q[0],q[1],lerp(-14,-38,up),g*.085)}
+  // 滑走：左足を前へのばし、右ひざを立てる
+  add(wS,i?.36:.80,i?ANK:ANK+.02,i?0:24,g*(i?.13:.08));FT.push(o)}
+ // 腰・背骨・頭
+ const lean=-(id*1+wk*2+jg*8+sr*23)*(1-cr)-cr*(12-4*mv),fwk=m.back?-.6:1,hipX=(lean*.45*fwk-m.lv)*wG+wS*26+wA*lerp(-10,-4,up),twd=m.tw/D2;
+ LP[SL.pelvis].set(0,H+(BP[SL.pelvis].y-HIPY)-.0,wS*.10-.012*run).applyQuaternion(CQI);const swx=(y1*.010*id-A*.012*run-(1-cr)*Math.sin(u*Math.PI*2)*.012*wk);_t.set(swx,0,0).applyQuaternion(CQI);LP[SL.pelvis].add(_t);
+ E(SL.pelvis,hipX,-twd+(-10*id*(1-cr)-14*cr*id)+A*(8*jg+13*sr+5*wk),(A*(2.5*jg+4*sr)+y1*1.6*id-m.rl)*wG);
+ const chY=twd+(10*id*(1-cr)+14*cr*id)-A*(8*jg+13*sr+5*wk)-B*(6*jg+8*sr),chX=lean*.55*fwk*wG+br*1.1-wS*20+wA*lerp(-14,-4,up)+Math.cos((h2-.2)*Math.PI*2)*(1.6*jg+3.5*sr),chZ=(-A*(2.5*jg+4*sr)-y1*2.0*id)*wG;m.chY=chY;
+ for(const [k,w]of[['spine_01',.30],['spine_02',.34],['spine_03',.36]])E(SL[k],chX*w,chY*w,chZ*w);E(SL.neck_01,0,B*4*run);E(SL.Head,yura(t0*.34,5)*1.6*id,yura(t0*.2,2)*3*id+B*5*run,y2*2.2*id+(A*1*run));
+ for(const [e,g]of[['_l',-1],['_r',1]]){E(SL['clavicle'+e],0,g*6,g*(br*1.2+2));E(SL['upperarm'+e],20,0,-g*74);E(SL['lowerarm'+e],0,g*40)}
+ smooth(m,dt,30);
+ // 撃たれたときの身じろぎ（当たった瞬間にのけぞり、ばねで戻る）
+ const ht=now-a.hurtT;if(ht<.5){const e=Math.exp(-7*ht),q=Math.sin(Math.min(ht/.05,1)*Math.PI/2)*e,r=Math.sin(ht*15)*e,s=Math.sin(a.hurtT*91)>0?1:-1;for(const [k,x,y,z]of[['spine_01',5,4,3],['spine_03',9,7,4],['neck_01',-4,3,0],['Head',-9+r*8,9,7]]){_a.setFromEuler(_e.set(x*q*D2,y*q*s*D2,z*q*s*D2,'YXZ'));LQ[SL[k]].premultiply(_b.copy(BQI[PAR[SL[k]]]).multiply(_a).multiply(BQ[PAR[SL[k]]]))}}
+ // 狙う上下の角度は背骨と首で分ける。左肩を少し前へ
+ const p=a.pitch,bl=.30*(1-m.low)*(1-wS);DS.setFromEuler(_e.set(p*.22+(now-a.fireT<.12?(1-(now-a.fireT)/.12)*d.kick*.014:0),-bl/3,0,'YXZ'));DEL[SL.spine_01]=DEL[SL.spine_02]=DEL[SL.spine_03]=DS;DN.setFromEuler(_e.set(p*.12,bl*.4,0,'YXZ'));DEL[SL.neck_01]=DN;DH.setFromEuler(_e.set(p*.22,bl*.6,0,'YXZ'));DEL[SL.Head]=DH;
  fk();
- // 顔はいつも狙う方へ向ける（動きの素材は、照準器をのぞき込んで下を向いているため）。首と頭で分けて起こす
- {_t.set(0,0,-1).applyQuaternion(_a.copy(WQ[SL.Head]).multiply(_b.copy(BQ[SL.Head]).invert()));const e=clamp(p*.85+.02-Math.asin(clamp(_t.y,-1,1)),-.8,.8);setW(SL.neck_01,_a.setFromAxisAngle(AX,e*.4).multiply(WQ[SL.neck_01]));setW(SL.Head,_a.setFromAxisAngle(AX,e).multiply(WQ[SL.Head]))}
+ // 顔はいつも狙う方へ向ける。首と頭で分けて起こす。構えているときは、照準をのぞくように少しだけかしげる
+ {_t.set(0,0,-1).applyQuaternion(_a.copy(WQ[SL.Head]).multiply(_b.copy(BQ[SL.Head]).invert()));const e=clamp(p*.9-Math.asin(clamp(_t.y,-1,1)),-.8,.8),ey=clamp(Math.atan2(_t.x,-_t.z),-.9,.9)*.85;setW(SL.neck_01,_a.setFromAxisAngle(AY,ey*.4).multiply(_b.setFromAxisAngle(AX,e*.4)).multiply(WQ[SL.neck_01]));_e.set(e,ey,-.05*(1-m.low),'YXZ');setW(SL.Head,_a.setFromEuler(_e).multiply(WQ[SL.Head]))}
  // 遠い人は粗い形で描く（スコープで大きく見えるときは細かく）
- const dl=cam.position.distanceTo(R.position)*Math.tan(cam.fov*.00873)/.75,gl=m.lod[dl<5?0:dl<17?1:2];if(m.body.geometry!=gl)m.body.geometry=m.xr.geometry=gl;m.gun.castShadow=dl<20;
+ const dl=cam.position.distanceTo(R.position)*Math.tan(cam.fov*.00873)/.75,gl=m.lod[dl<5?0:dl<17?1:2];if(m.body.geometry!=gl)m.body.geometry=m.line.geometry=m.xr.geometry=gl;m.line.visible=dl<70;m.gun.castShadow=dl<20;
  // 銃の位置：肩の間を基準に、狙う角度で回す。走るときや回復中は下げる
  const firing=now-a.fireT<.5,lowT=a.hol||a.healT>0||a.climbing||a.zip||(sp>5.3&&!firing&&!m.back)?1:0;m.low=damp(m.low,lowT,lowT?8:14,dt);const lw=m.low,ss=x=>{x=clamp(x,0,1);return x*x*(3-2*x)},rp=a.rel>0?clamp(1-a.rel/(a.relT||d.rel),0,1):0,rl=rp?ss(rp/.14)*ss((1-rp)/.16):0,hitM=rp?Math.exp(-(((rp-.61)/.03)**2)):0,ft=now-a.fireT,kick=ft<.16?(ft<.02?ft/.02:1-ss((ft-.02)/.14))*(.5+d.kick*.35):0;
  m.swk=damp(m.swk||0,a.sw>0?1:0,a.sw>0?30:11,dt);const dw=m.swk,cu=d.cyc&&!rp?clamp((ft-d.cyc[0])/(d.cyc[1]-d.cyc[0]),0,1):0,cy=Math.sin(cu*Math.PI);
  _h.copy(WP[SL.upperarm_l]).add(WP[SL.upperarm_r]).multiplyScalar(.5);GQ.setFromEuler(_e.set(p*(1-lw*.7)-lw*.75+rl*.42+hitM*.12+kick*.07-dw*.9+cy*.08,lw*.7+rl*.3+dw*.35,-rl*.55-lw*.2-dw*.3-cy*.16,'YXZ'));
- GP.set(.09-lw*.07,-.115-lw*.14-rl*.03+hitM*.02-dw*.16,(-.2+lw*.06)*RA+kick*.032+dw*.05).applyQuaternion(_b.setFromAxisAngle(AX,p*(1-lw*.5))).add(_h);m.gun.visible=!a.hol;
+ GP.set(.09-lw*.07,-.115-lw*.14-rl*.03+hitM*.02-dw*.16,(-.215+lw*.06)*RA+kick*.032+dw*.05).applyQuaternion(_b.setFromAxisAngle(AX,p*(1-lw*.5))).add(_h);m.gun.visible=!a.hol;
  _t.set(.034,-.07,.135).applyQuaternion(GQ).add(GP);if(d.lift&&cy>0)_t.add(_g1.set(.05*cy,.09*cy,-.04*cy).applyQuaternion(GQ));ik2(SL.upperarm_r,SL.lowerarm_r,SL.hand_r,_t,PR);setW(SL.hand_r,_a.copy(GQ).multiply(HR));
  // 左手：ふだんは被筒。弾込めでは弾倉をつかみ、腰の袋へ行って、新しい弾倉を入れて戻る。投げるときは振りかぶって前へ、壁登りでは縁へ交互に伸ばす
  const HM=HOLD[W_(a).id].mag,mz=GUNS[W_(a).id].mz;_t.set(-.1,-.022+(a.hol?-.2:0),Math.max(mz*.42,-.36*RA)+(d.pump?cy*.09:0)).applyQuaternion(GQ).add(GP);
@@ -341,8 +375,8 @@ function pose(a,dt){const m=a.m,R=m.root,vx=a.vel.x,vz=a.vel.z;DEL.fill(null);us
  const th2=now-(a.thT??-9);if(th2<.6){const u=ss(th2/.07)*(1-ss((th2-.32)/.28)),f=ss((th2-.04)/.16);_LM.set(-.3,.22,.24).lerp(_LB.set(-.08,.2,-.55),f).add(_h);_t.lerp(_LM,u)}
  if(a.climbing){const s=Math.sin(now*11);_LM.set(-.17,.36+s*.16,-.36).add(_h);_t.lerp(_LM,lw)}
  ik2(SL.upperarm_l,SL.lowerarm_l,SL.hand_l,_t,PL);setW(SL.hand_l,_a.copy(GQ).multiply(HL));
- // 滑走中の足：片足を前へ伸ばし、もう片方はひざを立てる
- if(wS>.02){for(const [e,x,y,z]of[['_l',-.1,.1,-.92],['_r',.13,.07,-.5]]){const f=SL['foot'+e];_t.set(x,y,z).lerp(WP[f],1-wS);ik2(SL['thigh'+e],SL['calf'+e],f,_t,KN);setW(f,_a.setFromAxisAngle(AX,.5*wS).multiply(BQ[f]))}}
+ // 足：腰の真下を基準にした目標へ、進む向きに合わせて置く。ひざは少し内向き
+ {const y=-m.tw*(1-wS),c2=Math.cos(y),s2=Math.sin(y),hx=(WP[SL.thigh_l].x+WP[SL.thigh_r].x)/2,hz=(WP[SL.thigh_l].z+WP[SL.thigh_r].z)/2;for(const [i,e]of[[0,'_l'],[1,'_r']]){const f=SL['foot'+e],o=FT[i],g=i?1:-1,X=o[3],Z=-o[0];_t.set(hx+X*c2+Z*s2,Math.max(o[1],ANK-.01),hz-X*s2+Z*c2);_LM.set(-g*.10,.25,-1).applyAxisAngle(AY,y+(i?-.16*id*(1-cr):0)).normalize();ik2(SL['thigh'+e],SL['calf'+e],f,_t,_LM);const ty=y+(i?-.38*id*wG:.05*id);setW(f,_a.setFromEuler(_e.set(o[2]*D2,ty,0,'YXZ')).multiply(BQ[f]));const bl2=SL['ball'+e];if(bl2>=0)setW(bl2,_a.setFromEuler(_e.set(o[2]<0?Math.max(o[2]*D2*.25,-.2):o[2]*D2,ty,0,'YXZ')).multiply(BQ[bl2]))}}
  for(const k of ARMS)m.lq[k].copy(LQ[k]);write(m);const vis=a.team!=me.team&&a.scanT>now;for(const x of m.x)x.visible=vis;if(m.tag)m.tag.visible=!G.demo}
 // 急な切り替わりをなめらかにつなぐ
 function smooth(m,dt,k){if(!m.lq){m.lq=LQ.map(q=>q.clone());m.lp=LP[SL.pelvis].clone();return}const u=1-Math.exp(-k*dt);for(let i=0;i<NB;i++)LQ[i].copy(m.lq[i].slerp(LQ[i],u));LP[SL.pelvis].copy(m.lp.lerp(LP[SL.pelvis],u))}
