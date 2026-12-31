@@ -1102,7 +1102,7 @@ function simNew(J,root,cfg){const N=J.length/12,S={N,J,cfg,b:[],p:new Float32Arr
 function ball_(A,B,r0,r1,c,F){for(let i=0;i<c;i++){const t=c>1?i/(c-1):0,q=SPH[SPN++],x=A.x+(B.x-A.x)*t,y=A.y+(B.y-A.y)*t,z=A.z+(B.z-A.z)*t;q[0]=F.X+x*F.cs+z*F.sn;q[1]=F.Y+y;q[2]=F.Z-x*F.sn+z*F.cs;q[3]=r0+(r1-r0)*t}}
 function simRun(S,a,m,dt,F,sl){const {N,J,cfg,p,v,o:old,L}=S,{X,Y,Z,cs,sn}=F,P0=BP[sl],Pw=WP[sl];_cr.copy(WQ[sl]).multiply(_cq.copy(BQ[sl]).invert());_cd.set(0,0,-1).applyQuaternion(_cr);const py=Math.atan2(-_cd.x,-_cd.z),pc=Math.cos(py),ps=Math.sin(py),ry=py+a.yaw,rc=Math.cos(ry),rs=Math.sin(ry);
  const rest=(k,j,o)=>{const i=(k*4+j)*3,x=J[i]-P0.x,y=J[i+1]-P0.y,z=J[i+2]-P0.z,lx=Pw.x+x*pc+z*ps,lz=Pw.z-x*ps+z*pc;o[0]=X+lx*cs+lz*sn;o[1]=Y+Pw.y+y;o[2]=Z-lx*sn+lz*cs};
- const far=!S.x||Math.hypot(X-S.x[0],Y-S.x[1],Z-S.x[2])>1.2,sub=far?1:dt>.024?2:1,h=Math.min(dt,.05)/sub;S.x=[X,Y,Z];
+ const far=!S.x||Math.hypot(X-S.x[0],Y-S.x[1],Z-S.x[2])>1.2,sub=far?1:dt>.024?2:1,h=clamp(dt,.002,.05)/sub;S.x=[X,Y,Z];
  for(let k=0;k<N;k++){const i=k*12;_co.set(J[i]-P0.x,J[i+1]-P0.y,J[i+2]-P0.z).applyQuaternion(_cr).add(Pw);S.r[k*3]=X+_co.x*cs+_co.z*sn;S.r[k*3+1]=Y+_co.y;S.r[k*3+2]=Z-_co.x*sn+_co.z*cs}
  if(far){for(let k=0;k<N;k++)for(let j=0;j<4;j++){rest(k,j,R3);p.set(R3,(k*4+j)*3)}v.fill(0)}
  const gy=a.ground||!a.alive?a.pos.y+.025:-99,t=now*1.7+m.ph0;
@@ -1132,7 +1132,7 @@ const SPB={hip:[-3,0,2,-3],wave:[-4,5,13,7],front:[3,0,0,5],chin:[5,-2,7,-9],gra
 const seg=(t,a,b)=>sm((t-a)/(b-a)),pulse=(t,c,w)=>Math.exp(-(((t-c)/w)**2)),ACTS={
  hayate:[{d:2.9,f(t,o){o.fr=.75;o.fl=.12;const p=pulse(t,1.0,.10)+pulse(t,1.45,.10),z=seg(t,1.75,2.15);o.r=['spine_03',.055,-.115+z*.02,-.255];o.l=['spine_03',-.030-p*.045-z*.05,-.120-p*.012,-.240];o.ch=[5-z*9,-6+z*8,0];o.hd=[15-z*24,-4+z*10,-3+z*6];o.gz=[.1,-.30*(1-z)];o.joy=z>.6}},
   {d:3.0,f(t,o){o.fr=.06;const s=Math.sin(clamp((t-.7)/1.6,0,1)*Math.PI*2);o.r=['Head',.112,.128,-.085];o.ch=[-3,s*7,0];o.hd=[-4,s*20,2];o.gz=[s*.35,.05]}}],
- hayate2:[{d:2.3,f(t,o){o.fr=1;const k=seg(t,.10,.42),q=seg(t,.42,.62),b=Math.sin(Math.max(0,t-.62)*13)*Math.exp(-Math.max(0,t-.62)*3.2);o.r=k<1?['spine_03',.16,-.16-k*.03,-.10]:['Head',.185,-.24+q*.44+b*.03,-.10+q*.04];o.dn=.045*k*(1-q)-b*.008;o.ch=[6*k*(1-q)-7*q,-6*q,-4*q];o.hd=[-8*q,0,5*q];o.joy=q>.4}},
+ hayate2:[{d:2.3,f(t,o){o.fr=.03;const k=seg(t,.10,.42),q=seg(t,.42,.62),b=Math.sin(Math.max(0,t-.62)*13)*Math.exp(-Math.max(0,t-.62)*3.2);o.r=k<1?['spine_03',.16,-.16-k*.03,-.10]:['Head',.185,-.24+q*.44+b*.03,-.10+q*.04];o.dn=.045*k*(1-q)-b*.008;o.ch=[6*k*(1-q)-7*q,-6*q,-4*q];o.hd=[-8*q,0,5*q];o.joy=q>.4}},
   {d:3.4,f(t,o){const k=seg(t,.15,1.0),y=Math.sin(clamp((t-.9)/1.5,0,1)*Math.PI);o.r=['Head',.055,-.10+k*.34+y*.02,.02];o.l=['Head',-.055,-.10+k*.34+y*.02,.02];o.ch=[-5*k-6*y,0,3*Math.sin(t*2.1)*k];o.hd=[-6*k-5*y,0,4*y];o.dn=-.012*y;o.ey=y>.45?1:0}}],
  mihari:[{d:4.2,f(t,o){o.fr=.12;const k=seg(t,.1,.7);o.r=['spine_03',.125,-.085+Math.sin(t*1.8)*.008,-.275];o.up=k;o.ch=[2,-7,0];o.hd=[9,-14,4];o.gz=[.30,-.18];o.star=seg(t,.7,1.1)*seg(4.0-t,0,.35);o.joy=t>1.5&&t<3.6}},
   {d:2.8,f(t,o){o.fr=o.fl=.70;const k=seg(t,.1,.55),b=seg(t,.55,1.0)*seg(2.5-t,0,.45);o.r=['pelvis',.235,-.035,-.045];o.l=['pelvis',-.235,-.035,-.045];o.dn=.055*b;o.ch=[9*b,0,0];o.hd=[15*b,0,3*k];o.ey=b>.55?1:0;o.joy=t>2.0}}],
