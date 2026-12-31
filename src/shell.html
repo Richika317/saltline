@@ -46,7 +46,7 @@ label.f{grid-template-columns:minmax(0,1fr) auto!important}input[type=number]{wi
 label.s{display:grid;grid-template-columns:200px minmax(0,1fr) 40px;gap:10px;align-items:center;min-height:44px;font-size:15px}input[type=range]{width:100%;accent-color:var(--ally)}
 #touch,#inframe{background:var(--foe);color:#fff;padding:10px 12px;border-radius:9px;margin:0 0 14px}
 .cred{margin:18px 0 0;font-size:12px;color:var(--sub)}
-#who{position:fixed;right:clamp(20px,4vw,64px);bottom:clamp(20px,5vh,54px);color:#fff;text-align:right;text-shadow:var(--ol);pointer-events:none}#who b{display:block;font:400 clamp(34px,4.6vw,66px)/1.05 "Dela Gothic One",sans-serif}#who span{display:block;font-weight:900;font-size:clamp(15px,1.4vw,20px)}@media(max-width:1000px){#who{display:none}}
+#who{position:fixed;right:clamp(20px,4vw,64px);bottom:clamp(20px,5vh,54px);color:#fff;text-align:right;text-shadow:var(--ol);pointer-events:none}#who b{display:block;font:400 clamp(34px,4.6vw,66px)/1.05 "Dela Gothic One",sans-serif}#who span{display:block;font-weight:900;font-size:clamp(15px,1.4vw,20px)}#who small{display:block;margin-top:6px;font-size:13px;font-weight:700}@media(max-width:1000px){#who{display:none}}
 </style>
 <style>
 #title{position:fixed;inset:0;z-index:5;cursor:pointer;display:grid;grid-template-rows:1fr auto;justify-items:center;text-align:center;background:linear-gradient(180deg,rgba(255,255,255,0) 52%,rgba(24,32,70,.62) 100%)}
@@ -78,7 +78,7 @@ label.s{display:grid;grid-template-columns:200px minmax(0,1fr) 40px;gap:10px;ali
 <details><summary>速く動くコツ（よじ登り・武器をしまう・壁ジャン・ストレイフ・バニホ）</summary><p class="note"><b>よじ登り</b>　壁に向かって前進しながらジャンプすると、縁に手をかけて登ります。<br><b>スーパーグライド</b>　登りきる直前にジャンプ、すぐしゃがみで、勢いよく滑り出します。<br><b>武器をしまう</b>　3キーで武器をしまうと、ダッシュが約15%速くなります。もう一度3キーを押すか、撃つ、武器を選ぶ、のどれかで取り出します。取り出すまで約0.4秒は撃てません。</p><p class="note"><b>壁ジャン</b>　スライディングジャンプで壁へ飛び、当たる瞬間に前進キーを離してジャンプを押します。足が床から0.5〜1.2mの低い位置で跳ぶほど高く上がり、それより上では横へ押し出されるだけです。高く跳べるのは着地するまで1回です。</p><p class="note"><b>タップストレイフ</b>　ジャンプした直後（0.2秒以内が最も強い）に視点を曲がりたい方へ振り、「前進」に割り当てたホイールを回します。</p><p class="note"><b>エアストレイフ</b>　空中で前進キーを離し、左右キーと同じ方向へ視点をなめらかに回します。うまく回すと少しずつ加速します。速いほどゆっくり回すのがコツです。</p><p class="note"><b>バニホ</b>　スライディングジャンプのあと、着地のたびにジャンプを押し直します。押しっぱなしでは続きません。連続すると跳ぶ高さは低くなり、ダッシュを超えた勢いは少しずつ減りますが、ダッシュの速さは残ります。シールド回復中に歩くより速く動けます。</p></details>
 <details><summary>キー割り当て</summary><div id="keys"></div></details>
 <p class="cred">効果音：elevenlabs.io で生成（無料プラン）　BGM：CC0の素材　キャラクター、マップ、銃：自作</p>
-</div><div id="who"><b></b><span></span></div></main>
+</div><div id="who"><b></b><span></span><small>ドラッグで回す　ホイールで近づく　ダブルクリックで戻す</small></div></main>
 <style>
 #hud{position:fixed;inset:0;pointer-events:none;text-shadow:var(--ol);font-weight:700}#hud>*{position:absolute}
 #map{left:16px;top:16px;width:184px;height:184px;border-radius:50%;background:var(--plate);border:4px solid #fff;box-shadow:0 0 0 3px var(--navy)}

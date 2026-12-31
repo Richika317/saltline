@@ -217,7 +217,7 @@ else if(kind>7.5&&kind<8.5){float sk=smoothstep(.02,.10,col.r-col.b)*smoothstep(
 else if(kind>2.5&&kind<3.5){tW=vec2(-.16,.10);shK=clamp(col*.34+.58,0.,1.)*vec3(.95,.90,.95)*mix(vec3(1.),amb,.20);}
 else if(kind>3.5&&kind<6.5||kind>11.5&&kind<12.5){tW=vec2(-2.,-1.5);tBias=-.02;shK=mix(uShade,vec3(1.),.35);if(kind>5.5&&kind<6.5)dE=col*.35;}
 else if(kind<8.5||kind>15.5)shK=mix(vec3(.82,.735,.815)*mix(vec3(1.),amb,.34),vec3(.80,.62,.60),mt);
-else {shK=vec3(.74,.67,.77)*mix(vec3(1.),amb,.4);if(kind<9.5)col=vec3(.045,.05,.085);else if(kind<10.5)col=vec3(.80,.83,.90);else if(kind<11.5){col=uT;dE=uT*.25;}else if(kind<13.5)col=vec3(.07,.085,.15);else if(kind<14.5){col=uG;dE=uG*.9;}else col=vec3(.38,.43,.55);}
+else {shK=vec3(.74,.67,.77)*mix(vec3(1.),amb,.4);if(kind<9.5)col=vec3(.045,.05,.085);else if(kind<10.5)col=vec3(.80,.83,.90);else if(kind<11.5){col=uT;dE=uT*.25;}else if(kind<13.5)col=vec3(.07,.085,.15);else if(kind<14.5){col=uG;dE=uG*.9;}else col=vec3(.93,.76,.45);}
 if(kind>.5&&!(kind>3.5&&kind<6.5||kind>11.5&&kind<12.5)){float hr=kind>2.5&&kind<3.5?1.:0.;tW+=(1.-smoothstep(.10,.62,vAo))*mix(1.5,.55,hr);col*=mix(mix(vec3(.66,.56,.70),vec3(.74,.64,.68),hr),vec3(1.),smoothstep(.10,.70,vAo));}   // くぼみの陰
 if(kind>.5&&kind<1.5&&mt<.5){float fw=length(fwidth(p));col*=1.+.045*sin((p.x*.8+p.z*.6+p.y)*2600.)*sin((p.x*.8+p.z*.6-p.y)*2600.)*smoothstep(.0011,.0004,fw);}   // 近くで見える布の織り目
 if(kind>.5)col*=mix(vec3(1.),mix(vec3(.84,.84,.93),vec3(1.),smoothstep(.0,.95,p.y)),uGr);   // 足もとへ向けて、少しだけ沈める
@@ -286,7 +286,7 @@ const GZ={x:0,y:0,t:-1e9},_gz=V(),_gh=V();addEventListener('mousemove',e=>{GZ.x=
 const expo=k=>-Math.log(1-Math.random())*k;
 function gaze(a,m,dt){let ty=0,tp=0,hk=.25;m.hy=m.hy||0;m.hp=m.hp||0;m.ey=m.ey||0;m.ep=m.ep||0;m.gt=(m.gt??1)-dt;if(m.gt<0){const o=Math.random()<.55;m.gr=o?[0,0]:[rnd(-.5,.5),rnd(-.16,.14)];m.gt=o?1.2+expo(2.2):.5+expo(.7)}const g=m.gr||[0,0];
  if(a.show){hk=.66;const sn=Math.sin(a.yaw),cs=Math.cos(a.yaw),live=performance.now()-GZ.t<5000;_gh.copy(a.pos);_gh.y+=1.50;_gz.copy(cam.position);if(live){_gz.set(GZ.x,GZ.y,.5).unproject(cam).sub(cam.position).normalize();_gz.multiplyScalar(Math.max(.6,cam.position.distanceTo(_gh)-.9)).add(cam.position)}
-  _gz.sub(_gh);ty=clamp(Math.atan2(_gz.x*cs-_gz.z*sn,-(_gz.x*sn+_gz.z*cs)),-1.05,1.05);tp=clamp(Math.atan2(_gz.y,Math.hypot(_gz.x,_gz.z)),-.42,.38);if(!live){ty+=g[0]*.7;tp+=g[1]}
+  _gz.sub(_gh);ty=Math.atan2(_gz.x*cs-_gz.z*sn,-(_gz.x*sn+_gz.z*cs));const bk=clamp((2.5-Math.abs(ty))/.6,0,1);ty=clamp(ty,-1.05,1.05)*bk;tp=clamp(Math.atan2(_gz.y,Math.hypot(_gz.x,_gz.z)),-.42,.38)*bk;if(!live){ty+=g[0]*.7;tp+=g[1]}
   _gh.project(cam);const d=Math.hypot((_gh.x-GZ.x)*cam.aspect,_gh.y-GZ.y);m.near=live&&d<(m.near?.34:.20)}
  else{m.near=false;if(now-a.fireT>1.2&&!a.me){ty=g[0];tp=g[1]}}
  m.hy=damp(m.hy,ty*hk,a.show?3.4:2.4,dt);m.hp=damp(m.hp,tp*hk,3,dt);m.ey=damp(m.ey,clamp(ty-m.hy,-.62,.62),26,dt);m.ep=damp(m.ep,clamp(tp-m.hp,-.40,.36),26,dt);m.own.uGz.value.set(Math.sin(m.ey)*.0275,Math.sin(m.ep)*.0215)}
