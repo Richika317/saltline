@@ -202,14 +202,15 @@ const TEAMC=t=>t?['#ff4d3d','#8a1f22','#ff8a70']:['#19bfe0','#0b5f86','#7fe9ff']
 // 人の材質。絵（名前_d）に色も模様も描いてある。差し色の所（名前_m が白い所）は、朱チームだけ青緑を朱に入れ替える。
 // 種類(kd)は tools/make_girls.py の KINDS の番号。14=光る部品 15=鉄 はゲーム側で足す
 const BODYT={},bodyTx=(k,srgb)=>BODYT[k]||(BODYT[k]=(()=>{return TX(k,srgb,false)})());
-const BV=['attribute float kd,sway,ao;varying float vAo;attribute vec4 mb;attribute vec3 mj;uniform vec3 uSw;uniform float uBl,uJy,uT2;uniform vec3 uS2;varying vec3 vOb;varying vec2 vU;varying float vK;uniform vec3 uHc;','vOb=position;vU=uv;vK=kd;vAo=ao;transformed+=mb.xyz*uBl+mj*uJy;if(kd>17.5){vec3 q=transformed-uHc;if(kd<18.5){float a=uT2*.20,s=sin(a),c=cos(a);q.xy=vec2(q.x*c-q.y*s,q.x*s+q.y*c);}else{float a=sin(uT2*1.15)*.085*sign(q.x),s=sin(a),c=cos(a);q.xz=vec2(q.x*c+q.z*s,q.z*c-q.x*s);}transformed=uHc+q;transformed.y+=sin(uT2*1.4)*.008;}','{float s2=sway*sway;transformed+=mix(uSw,uS2,sway)*s2;float w=uT2*2.1-position.y*5.5+position.x*3.;transformed.x+=sin(w)*.011*s2;transformed.z+=cos(w*.8+1.)*.013*s2;}','if(kd>17.5&&kd<18.5){float a=uT2*.20,s=sin(a),c=cos(a);objectNormal.xy=vec2(objectNormal.x*c-objectNormal.y*s,objectNormal.x*s+objectNormal.y*c);}'];
+const BV=['attribute float kd,sway,ao;varying float vAo;attribute vec4 mb;attribute vec3 mj;uniform vec3 uSw;uniform float uBl,uJy,uT2;uniform vec3 uS2;varying vec3 vOb;varying vec2 vU;varying float vK;uniform vec3 uHc;','vOb=position;vU=uv;vK=kd;vAo=ao;transformed+=mb.xyz*uBl+mj*uJy;if(kd>17.5&&kd<19.5){vec3 q=transformed-uHc;if(kd<18.5){float a=uT2*.20,s=sin(a),c=cos(a);q.xy=vec2(q.x*c-q.y*s,q.x*s+q.y*c);}else{float a=sin(uT2*1.15)*.085*sign(q.x),s=sin(a),c=cos(a);q.xz=vec2(q.x*c+q.z*s,q.z*c-q.x*s);}transformed=uHc+q;transformed.y+=sin(uT2*1.4)*.008;}','{float s2=sway*sway;transformed+=mix(uSw,uS2,sway)*s2;float w=uT2*2.1-position.y*5.5+position.x*3.;transformed.x+=sin(w)*.011*s2;transformed.z+=cos(w*.8+1.)*.013*s2;}','if(kd>17.5&&kd<18.5){float a=uT2*.20,s=sin(a),c=cos(a);objectNormal.xy=vec2(objectNormal.x*c-objectNormal.y*s,objectNormal.x*s+objectNormal.y*c);}'];
 // 目の絵は横に3枚：白目、虹彩、上に重ねる陰と光。虹彩だけを視線（uGz）の分だけずらして重ねる
 const EYET='uniform vec2 uGz;vec4 eyeT(sampler2D t,vec2 u){float e=440./3072.;vec4 w=texture2D(t,u),i=texture2D(t,u+vec2(e,0.)-uGz),o=texture2D(t,u+vec2(e*2.,0.));return vec4(mix(mix(w.rgb,i.rgb,i.a),o.rgb,o.a),w.a);}';
 const BCUT='float kind=floor(vK+.5);vec4 tx=kind>8.5&&kind<11.5||kind>12.5&&kind<15.5?vec4(1.):kind>3.5&&kind<4.5?eyeT(uD,vU):texture2D(uD,vU);float aa=clamp((tx.a-.5)/max(fwidth(tx.a),1e-3)+.5,0.,1.);if(aa<.02)discard;';
 const swapT='vec3 swapT(vec3 c,float m){float l=dot(c,vec3(.30,.59,.11));vec3 r=mix(vec3(.13,.012,.025),vec3(.62,.045,.075),smoothstep(.0,.30,l));r=mix(r,vec3(1.,.80,.76),smoothstep(.34,.9,l));return mix(c,r,m*uTm);}';
-const bodyMat=(team,look,own)=>{const u=Object.assign({uD:{value:bodyTx(look+'_d',true)},uM:{value:bodyTx(look+'_m',false)},uTm:{value:team},uT:{value:hx(TEAMC(team)[0])},uG:{value:hx(CLASSES[look.replace('2','')].col)}},own);
- return toon({side:T.DoubleSide,alphaToCoverage:true},BV,['uniform sampler2D uD,uM;uniform vec3 uT,uG;uniform float uTm,uGr,uT2;varying vec3 vOb;varying vec2 vU;varying float vK,vAo;'+EYET+swapT,`
-${BCUT}aOut=aa;vec3 p=vOb,col=tx.rgb;if(kind<8.5&&!(kind>2.5&&kind<3.5)||kind>15.5){vec3 bl=texture2D(uD,vU,1.6).rgb;col=clamp(col+(col-bl)*.85,min(col,bl)*.9,max(col,bl)*1.06+.01);}if(kind<8.5&&kind>.5||kind>15.5){vec2 mk=texture2D(uM,vU).rg;col=swapT(col,mk.r);dE=col*mk.g*(1.05+.40*sin(uT2*1.9-p.y*5.));}float mt=kind>15.5&&kind<16.5?1.:kind>.5&&kind<2.5||kind>6.5&&kind<7.5||kind>17.5?smoothstep(.95,.86,tx.a):0.;
+const bodyMat=(team,look,own)=>{const u=Object.assign({uD:{value:bodyTx(look+'_d',true)},uM:{value:bodyTx(look+'_m',false)},uTm:{value:team},uT:{value:hx(TEAMC(team)[0])},uG:{value:hx(CLASSES[look.replace('2','')].col)},uLn:{value:hx(RIGS[look].d.ln)}},own);
+ return toon({side:T.DoubleSide,alphaToCoverage:true},BV,['uniform sampler2D uD,uM;uniform vec3 uT,uG,uLn;uniform float uTm,uGr,uT2;varying vec3 vOb;varying vec2 vU;varying float vK,vAo;'+EYET+swapT,`
+${BCUT}bool lin=kind>19.5&&!gl_FrontFacing;if(kind>19.5)kind=1.;aOut=aa;vec3 p=vOb,col=tx.rgb;if(kind<8.5&&!(kind>2.5&&kind<3.5)||kind>15.5){vec3 bl=texture2D(uD,vU,1.6).rgb;col=clamp(col+(col-bl)*.85,min(col,bl)*.9,max(col,bl)*1.06+.01);}if(kind<8.5&&kind>.5||kind>15.5){vec2 mk=texture2D(uM,vU).rg;col=swapT(col,mk.r);dE=col*mk.g*(1.05+.40*sin(uT2*1.9-p.y*5.));}float mt=kind>15.5&&kind<16.5?1.:kind>.5&&kind<2.5||kind>6.5&&kind<7.5||kind>17.5?smoothstep(.95,.86,tx.a):0.;
+if(lin){col=uLn*(1.+.05*sin(p.x*900.+p.y*900.)*sin(p.x*900.-p.y*900.));mt=0.;dE=vec3(0.);}
 tBias=-.0085;cL=1.;
 vec3 amb=uShade/max(uShade.b,.01);
 if(kind<.5){tW=vec2(-.10,.02);cL=2.;shK=vec3(.98,.86,.85)*mix(vec3(1.),amb,.28);}
@@ -250,8 +251,9 @@ const BINDP=[],BINDQ=[];for(let i=0;i<NBONE;i++){const w=CM.clone().multiply(INV
 const CHAIN=[['upperarm_l','lowerarm_l'],['lowerarm_l','hand_l'],['upperarm_r','lowerarm_r'],['lowerarm_r','hand_r'],['thigh_l','calf_l'],['calf_l','foot_l'],['thigh_r','calf_r'],['calf_r','foot_r']];
 // 見た目（look）ごとの体格（RIGS）。役割ごとに2人いる：名前そのまま と 名前2。骨の向きは動きの原データのまま、関節の位置だけをその人の体に合わせてある。
 // だから同じ動きを、腕や脚の長さが違う体でもそのまま再生できる。座標はゲームの向き（Yが上、-Zが前）
+const CLN=10;   // すその骨の本数（make_chars.py の CLN と同じ）
 const RIGS={};for(const c in BM.chars){const d=BM.chars[c],J=bin(Float32Array,d.joints,NBONE*3),jp=i=>V(J[i*3],J[i*3+1],J[i*3+2]),q=bin(Int16Array,d.pos,d.nv*3),pos=new Float32Array(d.nv*3);for(let i=0;i<pos.length;i++)pos[i]=d.lo[i%3]+(q[i]+32768)/65535*(d.hi[i%3]-d.lo[i%3]);
- const loc=BM.bones.map((b,i)=>b.p<0?V():jp(i).sub(jp(b.p)).applyQuaternion(BINDQ[b.p].clone().invert())),inv=BM.bones.map((b,i)=>new T.Matrix4().compose(jp(i),BINDQ[i],V(1,1,1)).invert());
+ const loc=BM.bones.map((b,i)=>b.p<0?V():jp(i).sub(jp(b.p)).applyQuaternion(BINDQ[b.p].clone().invert())),inv=BM.bones.map((b,i)=>new T.Matrix4().compose(jp(i),BINDQ[i],V(1,1,1)).invert());for(let k=0;k<CLN;k++)for(let j=0;j<3;j++){const i=(k*4+j)*3;inv.push(new T.Matrix4().makeTranslation(-d.cj[i],-d.cj[i+1],-d.cj[i+2]))}
  const BP=BM.body.map(jp),BAX=BM.body.map((bi,k)=>{const ch=PAR.indexOf(k);return ch<0?V(0,1,0):BP[ch].clone().sub(BP[k]).normalize()});for(const [k,ch]of CHAIN)BAX[slot(k)].copy(BP[slot(ch)]).sub(BP[slot(k)]).normalize();
  RIGS[c]={d,pos,qpos:q,skin:bin(Uint8Array,d.skin,d.nv*4),wgt:bin(Uint8Array,d.wgt,d.nv*4),nor:bin(Int8Array,d.nor,d.nv*4),uv:bin(Uint16Array,d.uv,d.nv*2),kind:bin(Uint8Array,d.kind,d.nv),sway:bin(Uint8Array,d.sway,d.nv),line:bin(Uint8Array,d.line,d.nv),ao:bin(Uint8Array,d.ao,d.nv),mi:bin(Uint32Array,d.mi,d.nm),mo:bin(Int8Array,d.mo,d.nm*6),ms:d.ms,lod:d.lod.map(l=>bin(Uint32Array,l[0],l[1])),idx:bin(Uint32Array,d.idx,d.ni),loc,inv,jp,LP:BM.body.map(bi=>loc[bi]),BP,BAX,k:d.k,reach:(BP[slot('lowerarm_l')].distanceTo(BP[slot('upperarm_l')])+BP[slot('hand_l')].distanceTo(BP[slot('lowerarm_l')]))/.55}}
 // 体の形（3段階の細かさ）。sway=ゆれやすさ（髪とすそ）、mb と mj=まばたきと笑顔の動く量
@@ -266,7 +268,7 @@ function charGeo(look,foe){const R=RIGS[look],cls=look.replace('2','');if(R.geo)
  const eyeI=[];for(let i=0;i<R.idx.length;i+=3){const k=K[R.idx[i]];if(k==4||k==5)eyeI.push(R.idx[i],R.idx[i+1],R.idx[i+2])}
  R.geo=[R.idx,...R.lod,eyeI].map((ix,q)=>{const g=new T.BufferGeometry();for(const k in A)g.setAttribute(k,A[k]);g.setIndex(new T.BufferAttribute(new Uint32Array(q==3?ix:[...ix,...EX]),1));return g});
  // 敵には、背中に浮く飾りを付けない（体より大きな的に見えて、撃っても当たらないため）
- R.geoE=R.geo.map(g=>{const q=g.index.array,o=[];for(let i=0;i<q.length;i+=3)if(K[q[i]]<18)o.push(q[i],q[i+1],q[i+2]);if(o.length==q.length)return g;const h=new T.BufferGeometry();for(const k in A)h.setAttribute(k,A[k]);h.setIndex(new T.BufferAttribute(new Uint32Array(o),1));return h});return foe?R.geoE:R.geo}
+ R.geoE=R.geo.map(g=>{const q=g.index.array,o=[];for(let i=0;i<q.length;i+=3)if(K[q[i]]<18||K[q[i]]>19)o.push(q[i],q[i+1],q[i+2]);if(o.length==q.length)return g;const h=new T.BufferGeometry();for(const k in A)h.setAttribute(k,A[k]);h.setIndex(new T.BufferAttribute(new Uint32Array(o),1));return h});return foe?R.geoE:R.geo}
 // 役割ごとの小さな装備。人の姿が主役なので、能力に関わるものを1つか2つだけ付ける
 const GEAR={
  // ハヤテ：左の前腕にフックの射出機
@@ -276,7 +278,7 @@ const GEAR={
 const bodyOwn=(gr=1,hc=V())=>({uHc:{value:hc},uGr:{value:gr},uSw:{value:V()},uS2:{value:V()},uT2:LGT.uTime,uBl:{value:0},uJy:{value:0},uGz:{value:new T.Vector2()}});
 function makeChar(a){const look=a.look=RIGS[a.look]&&a.look.startsWith(a.cls)?a.look:a.cls,R=RIGS[look],lod=charGeo(look,a.team),geo=lod[0],own=bodyOwn(1,V(...R.d.hc)),m={lod,own,ms:R.ms,root:new T.Group(),x:[],ph:rnd(1),tw:0,air:0,sl:0,low:0,back:false,lq:null,sv:V(),bk:rnd(1,4),joy:0};
  const bones=BM.bones.map((b,i)=>{const o=new T.Bone();o.position.copy(R.loc[i]);o.quaternion.fromArray(REST,i*7+3);return o});BM.bones.forEach((b,i)=>{if(b.p>=0)bones[b.p].add(bones[i])});BM.fingers.forEach((bi,j)=>{const n=BM.bones[bi].n;if(n.endsWith('_l')){const r=BM.fingers.indexOf(boneI(n.slice(0,-1)+'r'))*4;bones[bi].quaternion.set(GRIP[r],-GRIP[r+1],-GRIP[r+2],GRIP[r+3])}else bones[bi].quaternion.fromArray(GRIP,j*4)});
- m.fg=BM.fingers.map(bi=>[bones[bi],new T.Quaternion().fromArray(REST,bi*7+3),bones[bi].quaternion.clone(),BM.bones[bi].n]);const arm=new T.Group();arm.matrixAutoUpdate=false;arm.matrix.copy(CM);arm.add(bones[0]);m.root.add(arm);const sk=new T.Skeleton(bones,R.inv);m.bones=BM.body.map(i=>bones[i]);
+ m.fg=BM.fingers.map(bi=>[bones[bi],new T.Quaternion().fromArray(REST,bi*7+3),bones[bi].quaternion.clone(),BM.bones[bi].n]);const arm=new T.Group();arm.matrixAutoUpdate=false;arm.matrix.copy(CM);arm.add(bones[0]);m.root.add(arm);clothNew(m,R,m.root);m.ph0=rnd(20);const sk=new T.Skeleton([...bones,...m.cb],R.inv);m.bones=BM.body.map(i=>bones[i]);
  const skin=mat=>{const s=new T.SkinnedMesh(geo,mat);s.bind(sk,IDM);s.frustumCulled=false;m.root.add(s);return s};m.body=skin(bodyMat(a.team,look,own));m.body.castShadow=m.body.receiveShadow=true;m.line=skin(lineMat(a.team,look,own));if(a.team){const e=skin(silMat(own));e.geometry=lod[2];m.sil=e}{const e=skin(eyeMat(look,own));e.geometry=lod[3];e.renderOrder=2;m.eye=e}const xr=skin(xrayM);m.xr=xr;xr.visible=false;xr.renderOrder=5;m.x.push(xr);
  m.gun=new T.Mesh(GUNS[a.w[0].id].geo,gunM);m.gun.scale.setScalar(GSC);m.gun.castShadow=true;const gx=new T.Mesh(m.gun.geometry,xrayM);gx.visible=false;gx.renderOrder=5;m.gun.add(gx);m.x.push(gx);m.root.add(m.gun);
  if(!a.team&&!a.me){const s=new T.Sprite(new T.SpriteMaterial({map:tex(256,g=>{g.textAlign='center';g.font='900 46px "Zen Maru Gothic","Zen Kaku Gothic New",sans-serif';g.lineWidth=10;g.lineJoin='round';g.strokeStyle='#ffffff';g.strokeText(a.name,128,150);g.fillStyle='#0b9fc4';g.fillText(a.name,128,150);g.beginPath();g.moveTo(108,175);g.lineTo(148,175);g.lineTo(128,198);g.closePath();g.stroke();g.fill()},false),depthTest:false,transparent:true,sizeAttenuation:false,fog:false}));s.scale.set(.13,.13,1);s.position.y=2.05;s.renderOrder=9;m.root.add(s);m.tag=s}
@@ -320,8 +322,8 @@ const point=(k,c,dir)=>{setW(k,_a.setFromUnitVectors(BAX[k],dir).multiply(BQ[k])
 function ik2(a,b,c,H,pole,k=.95){const S=WP[a],l1=LEN[b],l2=LEN[c],full=l1+l2,so=full*k;_d1.subVectors(H,S);let L=_d1.length()||1;_d1.divideScalar(L);if(L>so)L=so+(full*.996-so)*(1-Math.exp(-(L-so)/(full*(.996-k))));const Lc=Math.max(L,Math.abs(l1-l2)+.02),ca=(l1*l1+Lc*Lc-l2*l2)/(2*l1*Lc),sa=Math.sqrt(Math.max(0,1-ca*ca));
  _e1.copy(pole).addScaledVector(_d1,-pole.dot(_d1)).normalize();_f1.copy(_d1).multiplyScalar(ca).addScaledVector(_e1,sa);point(a,b,_f1);_g1.copy(S).addScaledVector(_d1,Lc).sub(WP[b]).normalize();point(b,c,_g1)}
 // 走りの1周（18コマ）：[着地からのコマ, ももの角度（前が+）, ひざの曲げ]。全力と小走りは「10の試練」で動画から測った表。歩きはこのゲーム用
-const GAITS={sprint:{bk:.70,D:3.75,W:.185,zs:.31,hip:[.925,.036],T:[[0,44,32.3],[1,34,55.9],[2,22,53.5],[3,7,41.9],[4,-14,25],[5,-28,3],[6.3,-60,14],[7.6,-68,44],[9,-56,88],[10.5,-28,122],[12,14,126],[14,72,104],[15.6,72,58],[16.8,60,28]]},
- jog:{D:2.65,W:.25,zs:.30,hip:[.935,.026],T:[[0,36,28],[2,28,36],[4,14,48],[6,-10,34],[8,-32,20],[9.5,-39,40],[11,-24,80],[12.5,12,106],[14.5,48,104],[15.9,56,60]]},
+const GAITS={sprint:{bk:.70,D:3.75,W:.185,zs:.31,hip:[.925,.036],T:[[0,44,32.3],[1,34,55.9],[2,22,53.5],[3,7,41.9],[4,-14,25],[5,-28,3],[6.3,-60,14],[7.6,-64,42],[9,-52,78],[10.5,-24,102],[12,14,108],[14,70,96],[15.6,72,58],[16.8,60,28]]},
+ jog:{D:2.65,W:.25,zs:.30,hip:[.935,.026],T:[[0,36,28],[2,28,36],[4,14,48],[6,-10,34],[8,-32,20],[9.5,-39,40],[11,-22,74],[12.5,12,94],[14.5,46,94],[15.9,56,60]]},
  walk:{D:1.15,W:.56,zs:.26,hip:[.965,.012],T:[[0,24,6],[3,12,16],[6,-6,8],[9,-20,12],[11,-10,48],[13.5,18,58],[16,30,24]]},
  sneak:{D:1.0,W:.60,zs:.27,hip:[.66,.012],T:[[0,58,62],[3,46,74],[6,28,66],[9,12,62],[11,20,88],[13.5,50,104],[16,62,80]]}};
 function gaitAt(G,u){const P=G.T,n=P.length,t=((u%1)+1)%1*18;let i=n-1;while(i>0&&P[i][0]>t)i--;const g=q=>{const m=((q%n)+n)%n,w=Math.floor(q/n);return[P[m][0]+w*18,P[m][1],P[m][2]]},a=g(i-1),b=g(i),c=g(i+1),d=g(i+2),h=c[0]-b[0],x=(t-b[0])/h,x2=x*x,x3=x2*x;return[1,2].map(e=>{const m0=(c[e]-a[e])/(c[0]-a[0]),m1=(d[e]-b[e])/(d[0]-b[0]);return(2*x3-3*x2+1)*b[e]+(x3-2*x2+x)*h*m0+(3*x2-2*x3)*c[e]+(x3-x2)*h*m1})}
@@ -337,6 +339,37 @@ const RGRIP=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(V
 const HR=RGRIP.clone().multiply(BQ[SL.hand_r]),HL=new T.Quaternion().setFromAxisAngle(AY,-.5).multiply(LGRIP).multiply(BQ[SL.hand_l]);
 const _hq=Q4(),_d1q=Q4(),_PL2=V(),GQ=Q4(),GP=V(),_h=V(),_t=V(),_LM=V(),_LB=V(),PR=V(.34,-.88,.32).normalize(),PL=V(-.42,-.88,.12).normalize(),KN=V(0,.3,-1).normalize(),DTW=Q4(),DS=Q4(),DN=Q4(),DH=Q4(),DPV=Q4();
 const ARMS=['upperarm_l','lowerarm_l','hand_l','upperarm_r','lowerarm_r','hand_r'].map(n=>slot(n)),UP=['spine_01','spine_02','spine_03','neck_01','Head'].map(n=>slot(n));
+/* すその骨（10本×3つ）：重力、空気の抵抗、腰の形へ戻る力、脚とのぶつかりを毎コマ計算する。点は世界の座標で持つので、走れば後ろへ流れ、止まれば前へゆれ戻る。
+   ぶつかりは、脚を球の列とみなして、布の点を外側へ押し出すだけ（布は必ず脚の外にいる）。真後ろの2本は横につながず、コートの切れ目が開く */
+const _cw=V(),_cq=Q4(),_cp=V(),_co=V(),_cu=V(),_cd=V(),_cr=Q4(),SPH=[...Array(28)].map(()=>[0,0,0,0]),CLT=[...Array(CLN)].map((_,k)=>{const t=(k+.5)*Math.PI/5;return[Math.sin(t),-Math.cos(t)]});
+function clothNew(m,R,root){const J=R.d.cj;m.cb=[];for(let k=0;k<CLN;k++)for(let j=0;j<3;j++){const b=new T.Bone();b.position.set(J[(k*4+j)*3],J[(k*4+j)*3+1],J[(k*4+j)*3+2]);root.add(b);m.cb.push(b)}m.cp=new Float32Array(CLN*12);m.cv=new Float32Array(CLN*12);m.cx=null;m.CJ=J;
+ m.cL=new Float32Array(CLN*3);for(let k=0;k<CLN;k++)for(let j=0;j<3;j++){const i=(k*4+j)*3;m.cL[k*3+j]=Math.hypot(J[i+3]-J[i],J[i+4]-J[i+1],J[i+5]-J[i+2])}}
+function cloth(a,m,dt){const J=m.CJ,p=m.cp,v=m.cv,yaw=a.yaw,cs=Math.cos(yaw),sn=Math.sin(yaw),X=m.root.position.x,Y=m.root.position.y,Z=m.root.position.z,P0=BP[SL.pelvis],Pw=WP[SL.pelvis];
+ const w=(x,y,z,o)=>{o[0]=X+x*cs+z*sn;o[1]=Y+y;o[2]=Z-x*sn+z*cs};   // 体の座標から世界へ
+ _cr.copy(WQ[SL.pelvis]).multiply(_cq.copy(BQ[SL.pelvis]).invert());_cd.set(0,0,-1).applyQuaternion(_cr);const py=Math.atan2(-_cd.x,-_cd.z),pc=Math.cos(py),ps=Math.sin(py),R3=[0,0,0];
+ // 脚の球
+ let n=0;const seg=(A,B,r0,r1,c)=>{for(let i=0;i<c;i++){const t=i/(c-1),q=SPH[n++];w(A.x+(B.x-A.x)*t,A.y+(B.y-A.y)*t,A.z+(B.z-A.z)*t,q);q[3]=r0+(r1-r0)*t}};for(const e of['_l','_r']){seg(WP[SL['thigh'+e]],WP[SL['calf'+e]],.108,.086,6);seg(WP[SL['calf'+e]],WP[SL['foot'+e]],.080,.066,5);seg(WP[SL['foot'+e]],WP[SL['ball'+e]],.064,.050,3)}
+ const far=!m.cx||Math.hypot(X-m.cx[0],Y-m.cx[1],Z-m.cx[2])>1.2,sub=far?1:dt>.024?2:1,h=Math.min(dt,.05)/sub;
+ const rest=(k,j,o)=>{const i=(k*4+j)*3,x=J[i]-P0.x,y=J[i+1]-P0.y,z=J[i+2]-P0.z;w(Pw.x+x*pc+z*ps,Pw.y+y,Pw.z-x*ps+z*pc,o)};
+ const root0=[...Array(CLN)].map((_,k)=>{const i=k*12;_co.set(J[i]-P0.x,J[i+1]-P0.y,J[i+2]-P0.z).applyQuaternion(_cr).add(Pw);const o=[0,0,0];w(_co.x,_co.y,_co.z,o);return o});
+ if(far){for(let k=0;k<CLN;k++)for(let j=0;j<4;j++){rest(k,j,R3);p.set(R3,(k*4+j)*3)}v.fill(0)}m.cx=[X,Y,Z];
+ const gy=a.ground||!a.alive?a.pos.y+.025:-99,t=now*1.7+m.ph0;
+ for(let s=0;s<sub;s++){const old=m.co||(m.co=new Float32Array(CLN*12));old.set(p);
+  for(let k=0;k<CLN;k++){const o=root0[k],i0=k*12;p[i0]=o[0];p[i0+1]=o[1];p[i0+2]=o[2];
+   const ox=CLT[k][0]*Math.cos(py)+CLT[k][1]*Math.sin(py),oz=-CLT[k][0]*Math.sin(py)+CLT[k][1]*Math.cos(py),ux=ox*cs+oz*sn,uz=-ox*sn+oz*cs;   // 外向き（世界）
+   for(let j=1;j<4;j++){const i=i0+j*3,L=m.cL[k*3+j-1],gust=Math.sin(t+k*1.9+j*.8)*.35+Math.sin(t*2.3+k*.7)*.2,sp2=Math.min(1,Math.hypot(v[i],v[i+2])/6);
+    const dr=Math.exp(-(1.9+.5*j)*h);v[i]=v[i]*dr+ux*gust*h*(1+5*sp2);v[i+1]=(v[i+1]-13.5*h)*Math.exp(-1.5*h);v[i+2]=v[i+2]*dr+uz*gust*h*(1+5*sp2);p[i]+=v[i]*h;p[i+1]+=v[i+1]*h;p[i+2]+=v[i+2]*h;
+    rest(k,j,R3);const ks=1-Math.exp(-[0,16,8,5][j]*h);p[i]+=(R3[0]-p[i])*ks;p[i+1]+=(R3[1]-p[i+1])*ks;p[i+2]+=(R3[2]-p[i+2])*ks;
+    for(let it=0;it<2;it++){
+     // 脚の外へ：外向きにだけ押す。点と、その上の骨の真ん中の両方で調べる
+     for(const f of[1,.5]){const x=p[i-3]+(p[i]-p[i-3])*f,y=p[i-2]+(p[i+1]-p[i-2])*f,z=p[i-1]+(p[i+2]-p[i-1])*f;let mx=0;for(let q=0;q<n;q++){const S=SPH[q],dx=S[0]-x,dy=S[1]-y,dz=S[2]-z,al=dx*ux+dz*uz,l2=dx*dx+dy*dy+dz*dz-al*al,r=S[3];if(l2<r*r){const e=al+Math.sqrt(r*r-l2);if(e>mx)mx=e}}if(mx>0){mx=Math.min(mx,.42);const g=f==1?1:1.25;p[i]+=ux*mx*g;p[i+2]+=uz*mx*g}}
+     if(p[i+1]<gy){p[i+1]=gy}
+     const dx=p[i]-p[i-3],dy=p[i+1]-p[i-2],dz=p[i+2]-p[i-1],q=L/Math.max(1e-4,Math.hypot(dx,dy,dz));p[i]=p[i-3]+dx*q;p[i+1]=p[i-2]+dy*q;p[i+2]=p[i-1]+dz*q}}}
+  // となりの布と離れすぎない（真後ろの切れ目は、下の2つをつながない）
+  for(let j=1;j<4;j++)for(let k=0;k<CLN;k++){const k2=(k+1)%CLN;if(k==4&&j>1)continue;const i=(k*4+j)*3,i2=(k2*4+j)*3,L=Math.hypot(J[i]-J[i2],J[i+2]-J[i2+2]),dx=p[i2]-p[i],dy=p[i2+1]-p[i+1],dz=p[i2+2]-p[i+2],d=Math.hypot(dx,dy,dz);if(d>L*1.18){const q=(d-L*1.18)/d*.42;p[i]+=dx*q;p[i+1]+=dy*q;p[i+2]+=dz*q;p[i2]-=dx*q;p[i2+1]-=dy*q;p[i2+2]-=dz*q}}
+  for(let i=0;i<p.length;i++){let q=(p[i]-old[i])/h;v[i]=far?0:clamp(q,-12,12)}}
+ // 骨へ書く：体の座標に戻し、はじめの向きからの曲がりを渡す
+ for(let k=0;k<CLN;k++)for(let j=0;j<3;j++){const i=(k*4+j)*3,b=m.cb[k*3+j],x=p[i]-X,z=p[i+2]-Z,x2=p[i+3]-X,z2=p[i+5]-Z;b.position.set(x*cs-z*sn,p[i+1]-Y,x*sn+z*cs);_cu.set(x2*cs-z2*sn,p[i+4]-Y,x2*sn+z2*cs).sub(b.position).normalize();_co.set(J[i+3]-J[i],J[i+4]-J[i+1],J[i+5]-J[i+2]).normalize();_cq.setFromAxisAngle(AY,py);_co.applyQuaternion(_cq);b.quaternion.setFromUnitVectors(_co,_cu).multiply(_cq)}}
 // 倒れ方の表：[時刻, 腰の高さ, 腰の前後, 腰の傾き, 胸の曲げ, 頭, 左もも, 左ひざ, 右もも, 右ひざ, 腕の開き, 腕の前後, ひじ]。0=あお向け 1=ひざから崩れて横へ
 const DEADK=[[[0,1,0,0,0,0,8,12,-6,14,20,10,40],[.10,.97,.04,14,-16,-20,14,22,4,20,48,30,50],[.30,.72,.16,34,-26,-14,46,58,30,62,70,46,34],[.52,.26,.30,74,-14,8,58,54,44,72,84,30,20],[.62,.20,.33,84,-2,14,40,34,34,62,92,10,16],[.74,.225,.34,80,-8,6,34,40,38,70,84,14,24],[.95,.185,.345,84,-3,12,22,30,34,66,78,6,30]],
  [[0,1,0,0,0,0,8,12,-6,14,20,10,40],[.12,.95,-.02,-10,-22,-24,18,36,2,28,26,36,70],[.36,.56,-.02,-14,-30,-22,40,104,6,86,24,30,60],[.56,.50,-.02,-22,-34,-30,30,112,4,100,30,24,40],[.82,.24,-.16,-62,-12,-8,24,60,10,70,50,60,40],[.94,.20,-.20,-80,-4,10,12,34,4,46,64,84,46],[1.05,.19,-.21,-78,-6,6,12,36,4,48,62,80,50]]];
@@ -348,7 +381,7 @@ function pose(a,dt){const m=a.m,R=m.root,vx=a.vel.x,vz=a.vel.z;DEL.fill(null);us
  if(!a.alive){a.anim+=dt;if(!a.ground||a.pos.y>0){a.vel.x*=.95;a.vel.z*=.95;a.vel.y-=19*dt;moveBody(a,dt)}R.position.copy(a.pos);if(a.rt<1.2&&!a.me)R.position.y-=(1.2-a.rt)*.6;
   const K=m.ph*7%1<.62?0:1,s=m.ph*13%1<.5?1:-1,q=kf(DEADK[K],a.anim),[y,z,hp,ch,hd,tl,kl,tr,kr,ab,af,el]=q,rl=K?sm((a.anim-.5)/.5)*38*s:sm(a.anim/.5)*9*s;LP[SL.pelvis].set(0,BP[SL.pelvis].y*y,z).applyQuaternion(CQI);E(SL.pelvis,hp,sm(a.anim/.6)*22*s,rl);for(const k of['spine_01','spine_02','spine_03'])E(SL[k],ch/3,4*s*sm(a.anim/.4),0);E(SL.neck_01,hd*.4,8*s*sm(a.anim/.5));E(SL.Head,hd*.6,16*s*sm(a.anim/.6));
   E(SL.thigh_l,tl,0,-7);E(SL.calf_l,-kl);E(SL.thigh_r,tr,0,7);E(SL.calf_r,-kr);E(SL.foot_l,-22*sm(a.anim/.5));E(SL.foot_r,-26*sm(a.anim/.5));for(const [e,g]of[['_l',1],['_r',-1]]){const o=1+.12*g*s;E(SL['upperarm'+e],af*o,0,g*(82-ab*o));E(SL['lowerarm'+e],0,-g*el,0)}
-  smooth(m,dt,26);fk();GQ.copy(WQ[SL.hand_r]).multiply(_a.copy(HR).invert());GP.set(0,-.07,.05).applyQuaternion(GQ).negate().add(WP[SL.hand_r]);write(m);m.x.forEach(x=>x.visible=false);if(m.tag)m.tag.visible=false;return}
+  smooth(m,dt,26);fk();GQ.copy(WQ[SL.hand_r]).multiply(_a.copy(HR).invert());GP.set(0,-.07,.05).applyQuaternion(GQ).negate().add(WP[SL.hand_r]);cloth(a,m,dt);write(m);m.x.forEach(x=>x.visible=false);if(m.tag)m.tag.visible=false;return}
  const sn=Math.sin(a.yaw),cs=Math.cos(a.yaw),sp=Math.hypot(vx,vz),fw=-(vx*sn+vz*cs),rt=vx*cs-vz*sn,c=clamp((1.8-a.h)/.65,0,1),d=W_(a).d;
  R.position.set(a.pos.x,a.pos.y+a.eyeOff,a.pos.z);R.rotation.y=a.yaw;const SB=a.sp&&SPB[a.sp]||null;let hop=0;if(a.show){if(a.merry&&(a.hopN=(a.hopN??rnd(.3,1.6))-dt)<0){a.hopT=now;a.hopN=1.4+expo(1.8)}hop=hopY(a);R.position.y+=Math.max(0,hop);if((a.hopU||0)>.004&&hop<=0)m.ldv=-1.5;a.hopU=hop}
  // 進む向き：後ろへ動くときは、前向きの動きを逆再生する
@@ -413,7 +446,7 @@ function pose(a,dt){const m=a.m,R=m.root,vx=a.vel.x,vz=a.vel.z;DEL.fill(null);us
  {const fk_=1-na*.72;if(Math.abs(fk_-(m.fk_??-1))>.02){m.fk_=fk_;for(const [b,r,q,n]of m.fg)b.quaternion.copy(r).slerp(q,a.sp=='peace'&&n.endsWith('_r')&&!a.show0?(/index|middle/.test(n)?.04:.95):fk_)}}
  // 足：腰の真下を基準にした目標へ、進む向きに合わせて置く。ひざは少し内向き
  {const y=-m.tw*(1-wS),c2=Math.cos(y),s2=Math.sin(y),hx=(WP[SL.thigh_l].x+WP[SL.thigh_r].x)/2,hz=(WP[SL.thigh_l].z+WP[SL.thigh_r].z)/2;for(const [i,e]of[[0,'_l'],[1,'_r']]){const f=SL['foot'+e],o=FT[i],g=i?1:-1,X=o[3],Z=-o[0];_t.set(hx+X*c2+Z*s2,Math.max(o[1],ANK-.01),hz-X*s2+Z*c2);_LM.set(-g*.10,.25,-1).applyAxisAngle(AY,y+(i?-.16*id*(1-cr):0)).normalize();ik2(SL['thigh'+e],SL['calf'+e],f,_t,_LM,a.sp?.988:.965);const ty=y+(i?-.38*id*wG:(a.sp?.30:.05)*id);setW(f,_a.setFromEuler(_e.set(o[2]*D2,ty,0,'YXZ')).multiply(BQ[f]));const bl2=SL['ball'+e];if(bl2>=0)setW(bl2,_a.setFromEuler(_e.set(o[2]<0?Math.max(o[2]*D2*.25,-.2):o[2]*D2,ty,0,'YXZ')).multiply(BQ[bl2]))}}
- for(const k of ARMS)m.lq[k].copy(LQ[k]);write(m);const vis=a.team!=me.team&&a.scanT>now;for(const x of m.x)x.visible=vis;if(m.tag)m.tag.visible=!G.demo}
+ for(const k of ARMS)m.lq[k].copy(LQ[k]);cloth(a,m,dt);write(m);const vis=a.team!=me.team&&a.scanT>now;for(const x of m.x)x.visible=vis;if(m.tag)m.tag.visible=!G.demo}
 // 急な切り替わりをなめらかにつなぐ
 function smooth(m,dt,k){if(!m.lq){m.lq=LQ.map(q=>q.clone());m.lp=LP[SL.pelvis].clone();return}const u=1-Math.exp(-k*dt);for(let i=0;i<NB;i++)LQ[i].copy(m.lq[i].slerp(LQ[i],u));LP[SL.pelvis].copy(m.lp.lerp(LP[SL.pelvis],u))}
 function write(m){for(let k=0;k<NB;k++)m.bones[k].quaternion.copy(LQ[k]);m.bones[SL.pelvis].position.copy(LP[SL.pelvis]);m.gun.position.copy(GP);m.gun.quaternion.copy(GQ)}
