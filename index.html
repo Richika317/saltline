@@ -1047,7 +1047,8 @@ function gaze(a,m,dt){let ty=0,tp=0,hk=.25;m.hy=m.hy||0;m.hp=m.hp||0;m.ey=m.ey||
 const _sv=V();function flow(a,m,dt){const y=a.yaw,sn=Math.sin(y),cs=Math.cos(y),w=wrap(y-(m.yw??y))/Math.max(dt,.004);m.yw=y;_sv.set(-(a.vel.x*cs-a.vel.z*sn)*.026+clamp(w,-9,9)*.013,-clamp(a.vel.y,-9,9)*.016+Math.hypot(a.vel.x,a.vel.z)*.004,(a.vel.x*sn+a.vel.z*cs)*-.026);
  _sv.x+=Math.sin(now*1.7+m.ph*9)*.007;_sv.z+=Math.sin(now*1.3+m.ph*5)*.006+Math.abs(Math.sin(m.ph*6.283*1))*Math.min(1,Math.hypot(a.vel.x,a.vel.z)/6)*.02;m.vs=m.vs||V();m.vs.addScaledVector(_sv.sub(m.sv),dt*150).multiplyScalar(Math.exp(-dt*9));m.sv.addScaledVector(m.vs,dt);if(m.sv.length()>.24)m.sv.setLength(.24);m.own.uSw.value.copy(m.sv);m.own.uS2.value.lerp(m.sv,1-Math.exp(-dt*7));   // 毛先やすそは、根元より遅れて動く（位相差）
  gaze(a,m,dt);
- m.bk-=dt;if(m.bk<-.16)m.bk=Math.random()<.14?.10:1-Math.log(1-Math.random())*2.4;const b=!a.alive?1:m.bk<0?Math.sin(-m.bk/.16*Math.PI):0;m.joy=damp(m.joy,a.smile>now||m.near||ACO.joy?1:0,20,dt);m.eyc=damp(m.eyc||0,Math.max(ACO.ey||0,clamp((.32-(now-a.hurtT))/.12,0,1)*.62),22,dt);m.own.uJy.value=m.joy*m.ms;m.own.uBl.value=Math.max(b,m.eyc)*(1-m.joy)*m.ms}
+ m.bk-=dt;if(m.bk<-.16)m.bk=Math.random()<.14?.10:1-Math.log(1-Math.random())*2.4;const b=!a.alive?1:m.bk<0?Math.sin(-m.bk/.16*Math.PI):0;m.joy=damp(m.joy,a.smile>now||m.near||ACO.joy?1:0,14,dt);m.eyc=damp(m.eyc||0,Math.max(ACO.ey||0,clamp((.32-(now-a.hurtT))/.12,0,1)*.62),22,dt);const jy=m.joy>.5?1:0;m.own.uJy.value=jy*m.ms;   // 笑顔とまばたきは、途中の形を見せずに切り替える（途中だと、瞳がうすく透けて見える）。笑顔へは、いったん目を閉じてから移る
+ m.own.uBl.value=(Math.max(b,m.eyc,1-Math.abs(2*m.joy-1))>.4?1:0)*(1-jy)*m.ms}
 
 /* ===== 体の動き =====
  動きの素材は使わず、全部ここの計算で作る。考え方は、持ち主の「ローグアセント 10の試練」の動き（rig.js）から：
