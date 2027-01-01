@@ -1,4 +1,4 @@
-// 隊員の体（assets/model）に、遠くで使う粗い形を足す：node tools/make_lod.mjs。make_girls.py のあとに毎回実行する。
+// 隊員の体（assets/model）に、遠くで使う粗い形を足す：node tools/make_lod.mjs。make_chars.py のあとに毎回実行する。
 // 頂点はそのまま使い、三角形の選び方（idx）だけを2段階足す。数は1人あたりの三角形の上限（服を作り込んでも、離れたときの重さが変わらないように、割合ではなく数で決める）
 import { MeshoptSimplifier as S } from 'meshoptimizer';
 import { readFileSync, writeFileSync } from 'fs';

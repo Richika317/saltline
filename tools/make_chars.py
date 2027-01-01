@@ -1052,7 +1052,7 @@ def tights(b, s, col, y0=.05, y1=.93, fn=None, brief=False):
     if s < 0 and brief: torso(b, .842, .975, -.007, lambda p: p.fill(col), 'tights', 300, 9, 40, W=lambda P: w_skirt0(b, P, .98, .70))   # 腰まわりの下ばき（スカートが上がっても、すき間が見えないように）
 
 def hayate(b):  # ハヤテ：風の運び屋。白い上着と青いマント、羽のブーツ
-    MOT[0], TRM[0] = 'wind', 'wave'
+    MOT[0], TRM[0] = 'wind', 'laurel'
     D, h, q, d = H_hayate(b); WH, NV, GD, LE = '#f7f4ef', '#28325a', '#f4cf8a', '#8a5a3c'; WT = lambda P: w_torso(b, P)
     # 髪の結び目：金の輪と、風切り羽の飾り
     torus(b, q + d * .012, .0150, .0055, d, 'cloth', W_HEAD, GD); u = norm(np.cross(d, [0, 1, 0])); v = np.cross(u, d)
