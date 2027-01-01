@@ -29,7 +29,7 @@ Ls=directionalLights[0].direction;vec3 L0=Ls;if(cL>.5)Ls=normalize(vec3(-.50+Ls.
 shd=receiveShadow?getShadow(directionalShadowMap[0],directionalLightShadows[0].shadowMapSize,directionalLightShadows[0].shadowBias+tBias,directionalLightShadows[0].shadowRadius,vDirectionalShadowCoord[0]):1.;
 #endif
 if(cL>1.5)shd=1.;else if(cL>.5)shd=mix(1.,shd,smoothstep(.0,.3,dot(normal,L0)));
-lit=smoothstep(tW.x,tW.y,dot(normal,Ls))*(cL>.5?mix(.52,1.,smoothstep(.3,.7,shd)):smoothstep(.3,.7,shd));   // 人は、物の影の中でも形の明暗を残す
+lit=smoothstep(tW.x,tW.y,dot(normal,Ls))*(cL>.5?mix(.64,1.,smoothstep(.3,.7,shd)):smoothstep(.3,.7,shd));   // 人は、物の影の中でも形の明暗を残す
 #endif
 #if NUM_POINT_LIGHTS>0
 #pragma unroll_loop_start
