@@ -24,12 +24,12 @@ float fb(vec2 p){return n21(p)*.5+n21(p*2.13+7.)*.27+n21(p*4.7+3.)*.15+n21(p*9.9
 float ln(float d,float w){float a=fwidth(d);return 1.-smoothstep(w-a,w+a,abs(d));}`;
 const TLIGHT=`float lit=1.,shd=1.;vec3 pL=vec3(0.),Ls=vec3(0.,1.,0.),Vd=normalize(vViewPosition);
 #if NUM_DIR_LIGHTS>0
-Ls=directionalLights[0].direction;vec3 L0=Ls;if(cL>.5)Ls=normalize(vec3(Ls.x,max(Ls.y,.30),abs(Ls.z)*.6+.38));   // 人は、日が後ろにあっても、見ている側から光が当たったように塗る
+Ls=directionalLights[0].direction;vec3 L0=Ls;if(cL>.5)Ls=normalize(vec3(-.50+Ls.x*.22,.60,.56));   // 人は、いつも見ている人の左上から光が当たったように塗る。正面から当てると陰が出ず、のっぺりする
 #if defined(USE_SHADOWMAP)&&NUM_DIR_LIGHT_SHADOWS>0
 shd=receiveShadow?getShadow(directionalShadowMap[0],directionalLightShadows[0].shadowMapSize,directionalLightShadows[0].shadowBias+tBias,directionalLightShadows[0].shadowRadius,vDirectionalShadowCoord[0]):1.;
 #endif
 if(cL>1.5)shd=1.;else if(cL>.5)shd=mix(1.,shd,smoothstep(.0,.3,dot(normal,L0)));
-lit=smoothstep(tW.x,tW.y,dot(normal,Ls))*smoothstep(.3,.7,shd);
+lit=smoothstep(tW.x,tW.y,dot(normal,Ls))*(cL>.5?mix(.52,1.,smoothstep(.3,.7,shd)):smoothstep(.3,.7,shd));   // 人は、物の影の中でも形の明暗を残す
 #endif
 #if NUM_POINT_LIGHTS>0
 #pragma unroll_loop_start
@@ -37,12 +37,12 @@ for(int i=0;i<NUM_POINT_LIGHTS;i++){{vec3 l=pointLights[i].position+vViewPositio
 #pragma unroll_loop_end
 #endif
 `;
-// o: 材質の設定、v: [頂点の宣言, 頂点の計算（begin_vertex のあと）, 骨のあと]、f: [断片の宣言, 色, 塗りのあと]、uni: 変数、key: 同じ形のシェーダーをまとめる名前
+// o: 材質の設定、v: [頂点の宣言, 頂点の計算（begin_vertex のあと）, 骨のあと]、f: [断片の宣言, 色, 塗りのあと, 面の傾き]、uni: 変数、key: 同じ形のシェーダーをまとめる名前
 function toon(o,v,f,uni={},key){const m=new T.MeshToonMaterial(o);m.uni=uni;m.onBeforeCompile=s=>{Object.assign(s.uniforms,LGT,uni);
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+(v[0]||'')).replace('#include <begin_vertex>','#include <begin_vertex>\n'+(v[1]||'')).replace('#include <displacementmap_vertex>',v[2]||'').replace('#include <project_vertex>','#include <project_vertex>\n'+(v[4]||'')).replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n'+(v[3]||''));
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+GLSL_LIB+(f[0]||''))
    .replace('#include <color_fragment>','#include <color_fragment>\nvec2 tW=vec2(-.02,.05);float tBias=0.,cL=0.,aOut=opacity;vec3 dE=vec3(0.),shK=uShade;'+(f[1]||''))
-   .replace('#include <lights_toon_fragment>','').replace('#include <lights_fragment_begin>',TLIGHT).replace('#include <lights_fragment_maps>','').replace('#include <lights_fragment_end>','')
+   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+(f[3]||'')).replace('#include <lights_toon_fragment>','').replace('#include <lights_fragment_begin>',TLIGHT).replace('#include <lights_fragment_maps>','').replace('#include <lights_fragment_end>','')
    .replace(/vec3 outgoingLight = [^;]+;/,`vec3 tC=diffuseColor.rgb*(mix(shK,uSun,lit)+pL*uPt)+dE;${f[2]||''}\nvec3 outgoingLight=tC;`)
    .replace('#include <opaque_fragment>','gl_FragColor=vec4(outgoingLight,aOut);')};
  m.customProgramCacheKey=()=>'toon'+(key||f.join('')+v.join(''));return m}
