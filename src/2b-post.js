@@ -26,7 +26,7 @@ float iz(sampler2D t,vec2 u,vec2 n){return ((n.y-n.x)*texture2D(t,u).x-n.y)/(n.x
 float edge(sampler2D t,vec2 n,float a,float b){vec2 o=px;float c=iz(t,vUv,n),l=iz(t,vUv-vec2(o.x,0.),n),r=iz(t,vUv+vec2(o.x,0.),n),u=iz(t,vUv+vec2(0.,o.y),n),d=iz(t,vUv-vec2(0.,o.y),n);float m=max(c,max(max(l,r),max(u,d)));return smoothstep(a,b,max(abs(l+r-2.*c),abs(u+d-2.*c))/max(m,1e-5))*smoothstep(1./110.,1./45.,m);}
 void main(){vec2 cc=vUv-.5;vec3 c=texture2D(tS,vUv).rgb;float ao=(texture2D(tA,vUv).r*2.+texture2D(tA,vUv+pa*vec2(1.5,.5)).r+texture2D(tA,vUv+pa*vec2(-1.5,-.5)).r+texture2D(tA,vUv+pa*vec2(.5,-1.5)).r+texture2D(tA,vUv+pa*vec2(-.5,1.5)).r)/6.;
 if(dbg>.5){gl_FragColor=vec4(vec3(ao),1.);return;}
-c*=mix(vec3(1.),aoC,smoothstep(.96,.45,ao)*aoK);c=mix(c,c*liC,edge(tD,nf,.018,.05)*liK*(foc>0.?1.-smoothstep(foc,foc*1.8,1./max(iz(tD,vUv,nf),1e-5)):1.));
+{float zc=1./max(iz(tD,vUv,nf),1e-5);c*=mix(vec3(1.),aoC,smoothstep(.96,.45,ao)*aoK*(foc>0.?smoothstep(foc+.7,foc+1.6,zc):smoothstep(.8,2.2,zc)));}c=mix(c,c*liC,edge(tD,nf,.018,.05)*liK*(foc>0.?1.-smoothstep(foc,foc*1.8,1./max(iz(tD,vUv,nf),1e-5)):1.));
 vec4 v=texture2D(tV,vUv);v.rgb=mix(v.rgb,v.rgb*liC,edge(tVD,nv,.030,.075)*.85*step(.5,v.a));c=c*(1.-min(v.a,1.))+v.rgb;
 c+=texture2D(tB,vUv).rgb*bK;c*=ex;
 float l=dot(c,vec3(.2126,.7152,.0722));c=max(mix(vec3(l),c,sat),0.);c*=gT;
