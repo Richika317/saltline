@@ -7,6 +7,9 @@ function tex(n,fn,rep=true){const c=document.createElement('canvas');c.width=c.h
 const WLIB=`varying vec4 vE;varying vec3 vW,vNw;varying vec2 vUw;uniform sampler2D uSkyT;
 float gl(float x,float w){float d=abs(fract(x-.5)-.5),a=fwidth(x)+1e-5;return (1.-smoothstep(w,w+a*1.3,d))*clamp(w/a*1.6,0.,1.);}
 float cell(vec2 p,out vec2 id){vec2 i=floor(p),f=fract(p);float a=9.,b=9.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(float(x),float(y)),o=vec2(h21(i+g),h21(i+g+17.3));vec2 r=g+.15+o*.7-f;float d=dot(r,r);if(d<a){b=a;a=d;id=i+g;}else if(d<b)b=d;}return sqrt(b)-sqrt(a);}
+// 水の上の光の点：ます目ごとに1つ、ばらばらの時刻にまたたく。遠くでも消えないよう、画面で1.2画素より小さくしない
+float glint(vec2 p,float s,float den){vec2 g=p/s,i=floor(g),f=fract(g)-.5;float r=h21(i+3.1);if(r>den)return 0.;vec2 o=vec2(h21(i+7.7),h21(i+1.9))-.5;f=(f-o*.6)*s;float a=max(length(fwidth(p))*.62,.006),tw=pow(max(0.,sin(uTime*(1.1+2.2*h21(i+5.))+r*90.)),9.),R=max(.030*(.5+h21(i+9.)),a*1.2),d=abs(f.x)+abs(f.y)*1.5;return smoothstep(R+a,R*.35,d)*tw;}
+uniform sampler2D uCan;uniform vec2 uCB;
 vec3 skyAt(vec3 v){v.y=max(v.y,.004);v=normalize(v);return textureLod(uSkyT,vec2(atan(v.z,v.x)/6.28318+.5,asin(v.y)/1.570796),0.).rgb;}`;
 const WPRE=`vec3 an=abs(vNw);bool top=an.y>.6;vec2 q=top?vW.xz:an.x>.6?vec2(vW.z,vW.y):an.z>.6?vec2(vW.x,vW.y):vec2(dot(vW.xz,normalize(vec2(-vNw.z,vNw.x)+1e-5)),vW.y);
 vec3 c=diffuseColor.rgb;float fw=length(fwidth(vW))+1e-6,bl=fb(q*.31+vNw.xz*7.3);
@@ -41,10 +44,17 @@ const WPAT={
  grass:`{float a=fb(q*.22+5.),b=fb(q*.9+2.);c=mix(c,c*vec3(1.18,1.10,.72),smoothstep(.50,.53,a)*.6);c=mix(c,c*vec3(.78,.90,.86),smoothstep(.56,.58,b)*.55);float s=n21(q*vec2(24.,9.)+n21(q*3.)*4.);c=mix(c,c*1.22+.01,step(.80,s)*smoothstep(.05,.015,fw)*.7);}`,
  sand:`{float r=sin((q.y+n21(q*.5)*1.6)*7.+n21(q*1.7)*2.);c*=1.-.05*smoothstep(.55,.75,r);c*=1.+.05*step(.85,n21(q*30.))*smoothstep(.03,.008,fw);}`,
  // 塩の湖：うすく水の張った白い地面。空が映る
- salt:`{float w=fb(q*.09+11.);vec2 id;float e=cell(q*.34+.35*vec2(n21(q*.7),n21(q*.7+5.)),id),a=fwidth(e)+.001,k=smoothstep(.10,.02,fw);c=mix(c,vec3(1.),(1.-smoothstep(.03,.03+a*1.5,e))*.85*clamp(.07/a,0.,1.));wet=smoothstep(.42,.46,w);c=mix(c,c*vec3(.70,.86,.98),wet*.55);}`,
+ salt:`{float w=fb(q*.09+11.)+(n21(q*.9)-.5)*.018;vec2 id;float e=cell(q*.34+.35*vec2(n21(q*.7),n21(q*.7+5.)),id),a=fwidth(e)+.001,k=smoothstep(.10,.02,fw);c=mix(c,vec3(1.),(1.-smoothstep(.03,.03+a*1.5,e))*.85*clamp(.07/a,0.,1.));wet=smoothstep(.425,.437,w);float dp=smoothstep(.43,.60,w);
+c*=mix(vec3(1.),vec3(.90,.94,.97),smoothstep(.385,.43,w)*(1.-wet));c=mix(c,c*mix(vec3(.66,.90,.97),vec3(.30,.66,.84),dp),wet*.85);
+if(wet>.01){vec2 i2;vec2 qq=q+vec2(sin(q.y*1.7+uTime*.6),cos(q.x*1.5-uTime*.5))*.10;float n=cell(qq*1.15+uTime*.03,i2);c+=vec3(.10,.13,.12)*(1.-smoothstep(.02,.10,n))*wet*k*(1.-.7*dp);}
+c=mix(c,vec3(1.),(smoothstep(.424,.430,w)-smoothstep(.436,.446,w))*.75);}`,
  leaf:``,glow:``,glass:``};
+// 木もれ日：木の位置を1枚の小さな絵（canC）に丸くぼかして描いておき、地面のシェーダーがそこだけに葉の影と光の粒を描く。影の地図だけだと、葉の影はぼやけて1つの塊になる
+const canC=document.createElement('canvas');canC.width=canC.height=256;const canT=new T.CanvasTexture(canC);canT.flipY=false;const CANU={value:canT},CANB={value:new T.Vector2(50,40)};let CAN_=[];
+function canDraw(){const g=canC.getContext('2d'),W=CANB.value.set(BX+6,BZ+6);g.fillStyle='#000';g.fillRect(0,0,256,256);g.globalCompositeOperation='lighter';for(const [x,z,h,r]of CAN_){const k=h/Math.max(.35,SUN.y),X=(x-SUN.x*k)/W.x*128+128,Z=(z-SUN.z*k)/W.y*128+128,rx=r/W.x*128,rz=r/W.y*128;g.save();g.translate(X,Z);g.scale(rx,rz);const d=g.createRadialGradient(0,0,0,0,0,1);d.addColorStop(0,'#e8e8e8');d.addColorStop(.45,'#9a9a9a');d.addColorStop(1,'#000');g.fillStyle=d;g.fillRect(-1,-1,2,2);g.restore()}g.globalCompositeOperation='source-over';canT.needsUpdate=true;CAN_=[]}
 const wmat=(k,o={},post='')=>toon({vertexColors:true,...o},['attribute vec4 edge;varying vec4 vE;varying vec3 vW,vNw;varying vec2 vUw;','vE=edge;vW=(modelMatrix*vec4(position,1.)).xyz;vNw=normalize(mat3(modelMatrix)*normal);vUw=uv;'],
- [WLIB,`float wet=0.;${WPRE}${WPAT[k]}${WEND}`,`if(wet>.01){vec3 V=normalize(vW-cameraPosition),R=reflect(V,vec3(sin(vW.x*3.+uTime*.7)*.012,1.,sin(vW.z*2.6-uTime*.6)*.012));float f=.18+.62*pow(1.-max(-V.y,0.),2.2);tC=mix(tC,skyAt(R)*mix(.72,1.,lit),wet*f);}${post}`],{uSkyT:{value:skyT}},'w'+k);
+ [WLIB,`float wet=0.;${WPRE}${WPAT[k]}${WEND}`,`if(wet>.01){vec3 V=normalize(vW-cameraPosition),R=reflect(V,vec3(sin(vW.x*3.+uTime*.7)*.012,1.,sin(vW.z*2.6-uTime*.6)*.012));float f=.18+.62*pow(1.-max(-V.y,0.),2.2);tC=mix(tC,skyAt(R)*mix(.72,1.,lit),wet*f);tC+=uSun*glint(vW.xz+vec2(uTime*.05,0.),.46,.34)*wet*mix(.25,1.1,lit);}
+if(top){vec2 cu=vW.xz/uCB*.5+.5;float m=texture2D(uCan,cu).r;if(m>.02){vec2 w=vW.xz+vec2(sin(uTime*.9+vW.z*.6),cos(uTime*.7+vW.x*.5))*.07;float n=n21(w*2.1)*.55+n21(w*5.3+4.)*.45,e=.014+fw*2.,sh=smoothstep(.50-e,.50+e,n+(m-.62)*.42)*smoothstep(.02,.22,m),sp=smoothstep(.66-e,.66+e,n21(w*3.1+11.)*.6+n21(w*7.+2.)*.4)*smoothstep(.45,.8,m);tC*=mix(vec3(1.),shK/max(uSun,vec3(.01)),sh*lit*.78);tC*=mix(vec3(1.),uSun/max(shK,vec3(.2)),sp*(1.-lit)*.55);}}${post}`],{uSkyT:{value:skyT},uCan:CANU,uCB:CANB},'w'+k);
 const M={};for(const k of['plain','conc','plaster','wood','woodv','brick','tile','corr','roof','deck','stone','pave','road','grass','sand','salt'])M[k]=wmat(k);
 M.roof.side=T.DoubleSide;
 // 光る物：昼も夜も同じ明るさ。にじみが付く
@@ -128,7 +138,7 @@ function gable(ax,x0,z0,x1,z1,y,h,c,o={}){const ov=o.ov??.5,X=ax=='x',a0=X?x0:z0
  const rg=cyl(.13,L+.1,10).rotateZ(Math.PI/2);X?deco('plain',rg,am,y+h+.16,bm,o.r||mixc(c,'#1d2030',.25),0,o.sym??1):deco('plain',rg,bm,y+h+.16,am,o.r||mixc(c,'#1d2030',.25),Math.PI/2,o.sym??1)}
 // 木。k: green / sakura / maple / pine。幹だけ当たり判定がある
 const LEAF={green:['#4fae4a','#6cc45a','#8ad467'],sakura:['#ff9fc4','#ffb9d3','#ffd3e2'],maple:['#f0643c','#ff8a45','#ffb055'],teal:['#2fae9a','#4cc8ae','#7fe0c2'],white:['#cfe6ff','#e6f2ff','#ffffff']};
-function tree(x,z,s=1,k='green',y=0,sym=1){const r=rng(Math.round((x*13+z*7+100)*10)),P=LEAF[k],h=2.6*s;B(null,x-.22*s,y,z-.22*s,x+.22*s,y+h+.6*s,z+.22*s,0,sym);const tr=k=='sakura'?'#7a5560':'#8a6248';
+function tree(x,z,s=1,k='green',y=0,sym=1){const r=rng(Math.round((x*13+z*7+100)*10)),P=LEAF[k],h=2.6*s;CAN_.push([x,z,h+.6*s,4.3*s]);if(sym)CAN_.push([-x,-z,h+.6*s,4.3*s]);B(null,x-.22*s,y,z-.22*s,x+.22*s,y+h+.6*s,z+.22*s,0,sym);const tr=k=='sakura'?'#7a5560':'#8a6248';
  const tg=new T.CylinderGeometry(.13*s,.24*s,h,9,4);{const p=tg.attributes.position;for(let i=0;i<p.count;i++){const t=(p.getY(i)/h+.5);p.setX(i,p.getX(i)+Math.sin(t*2.6+x)*.14*s*t);p.setZ(i,p.getZ(i)+Math.cos(t*2.2+z)*.1*s*t)}tg.computeVertexNormals()}deco('plain',tg,x,y+h/2,z,tr,0,sym);
  for(let i=0;i<4;i++){const a=i*1.7+x,l=1.2*s;deco('plain',cyl(.09*s,l,6,.045*s).translate(0,l/2,0),x+Math.sin(2.6+x)*.14*s,y+h*.82,z,tr,a,sym,0,.75)}
  const Bl=[[0,h+1.05*s,0,1.35*s]];for(let i=0;i<5;i++){const a=i*1.2566+r(0,.5);Bl.push([Math.cos(a)*1.15*s,h+r(.25,.8)*s,Math.sin(a)*1.15*s,r(.8,1.05)*s])}
