@@ -94,7 +94,7 @@ const lanterns=(a,b,n,o={})=>{const A0=V(...a),B0=V(...b);wire(a,b,o.d||.5,'#3a3
 const fence=(x,z,X,l,c='#b98a52')=>{B(null,x-(X?l:.1),0,z-(X?.1:l),x+(X?l:.1),1.15,z+(X?.1:l));const n=Math.round(l*2/.22);for(let i=0;i<n;i++){const u=-l+(i+.5)*2*l/n;deco('plain',cyl(.05,1.1+.06*(i%2),7),x+(X?u:0),.56,z+(X?0:u),i%3?c:mixc(c,'#ffffff',.2))}for(const h of[.3,.9])deco('plain',X?boxG(2*l,.07,.14):boxG(.14,.07,2*l),x,h,z,mixc(c,'#3a2a20',.4))};
 
 /* ----- 2. 潮見坂：夏の海辺の町 ----- */
-MAPS.town={show:[-34.5,0,1.4,1.5708],name:'潮見坂',sub:'夏の海辺の町。路地と歩道橋の撃ち合い、電車が見通しを切る。',tag:'町・夏の昼',c:['#38c0d8','#ffb36a'],BX:46,BZ:30,seed:23,ground:['road','pave'],
+MAPS.town={show:[-33.3,0,1.4,1.5708],name:'潮見坂',sub:'夏の海辺の町。路地と歩道橋の撃ち合い、電車が見通しを切る。',tag:'町・夏の昼',c:['#38c0d8','#ffb36a'],BX:46,BZ:30,seed:23,ground:['road','pave'],
  light:{dir:[.50,.66,.42],sun:[1.06,1.02,.94],shade:[.50,.58,.92],rim:[.75,.88,1],fog:'#c4e8f7',near:60,far:460,low:'#9ad6ee',sea:['#3cc4d8','#1f7fd0','#eafcff',1.2,-1.4],vm:[1.0,1.6,1.2]},
  sky(g,r,s){skyBase(g,[[90,'#1a5cc6'],[55,'#2a7ee0'],[28,'#55aef2'],[12,'#9adafb'],[3,'#d9f3fb'],[0,'#eefaf8']],{...s,c:'rgba(255,248,214,A)',d:'#fffdf0'});cirrus(g,r,6,'rgba(255,255,255,A)');
   clouds(g,r,5,{el:[5,8],w:[420,820],h:[230,430],shade:'#9cc0ee',mid:'#d8ebfc',light:'#ffffff',base:'#cbe6f8',k:1,dir:1});clouds(g,r,12,{el:[2,4],w:[220,480],h:[50,120],shade:'#b2d4f2',mid:'#e2f2fd',light:'#ffffff',base:'#dcf2fb',dir:1});

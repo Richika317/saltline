@@ -458,13 +458,13 @@ const seg=(t,a,b)=>sm((t-a)/(b-a)),pulse=(t,c,w)=>Math.exp(-(((t-c)/w)**2)),ACTS
  hayate2:[{d:2.3,f(t,o){o.fr=.03;const k=seg(t,.10,.42),q=seg(t,.42,.62),b=Math.sin(Math.max(0,t-.62)*13)*Math.exp(-Math.max(0,t-.62)*3.2);o.r=k<1?['spine_03',.25,-.13-k*.03,-.13]:['Head',.185,-.24+q*.44+b*.03,-.10+q*.04];o.dn=.045*k*(1-q)-b*.008;o.ch=[6*k*(1-q)-7*q,-6*q,-4*q];o.hd=[-8*q,0,5*q];o.joy=q>.4}},
   {d:3.4,f(t,o){const k=seg(t,.15,1.0),y=Math.sin(clamp((t-.9)/1.5,0,1)*Math.PI);o.r=['Head',.055,-.10+k*.34+y*.02,.02];o.l=['Head',-.055,-.10+k*.34+y*.02,.02];o.ch=[-5*k-6*y,0,3*Math.sin(t*2.1)*k];o.hd=[-6*k-5*y,0,4*y];o.dn=-.012*y;o.ey=y>.45?1:0}}],
  mihari:[{d:4.2,f(t,o){o.fr=.12;const k=seg(t,.1,.7);o.r=['spine_03',.125,-.085+Math.sin(t*1.8)*.008,-.275];o.up=k;o.ch=[2,-7,0];o.hd=[9,-14,4];o.gz=[.30,-.18];o.star=seg(t,.7,1.1)*seg(4.0-t,0,.35);o.joy=t>1.5&&t<3.6}},
-  {d:2.8,f(t,o){o.fr=o.fl=.70;const k=seg(t,.1,.55),b=seg(t,.55,1.0)*seg(2.5-t,0,.45);o.r=['pelvis',.235,-.035,-.045];o.l=['pelvis',-.235,-.035,-.045];o.dn=.055*b;o.ch=[9*b,0,0];o.hd=[15*b,0,3*k];o.ey=b>.55?1:0;o.joy=t>2.0}}],
+  {d:2.8,f(t,o){o.fr=o.fl=.70;const k=seg(t,.1,.55),b=seg(t,.55,1.0)*seg(2.5-t,0,.45);o.qr=QSR;o.ql=QSL;o.r=['pelvis',.262,-.030+b*.035,-.060];o.l=['pelvis',-.262,-.030+b*.035,-.060];o.dn=.055*b;o.ch=[9*b,0,0];o.hd=[15*b,0,3*k];o.ey=b>.55?1:0;o.joy=t>2.0}}],
  mihari2:[{d:3.4,f(t,o){o.fr=.30;o.qr=QYA;const y=seg(t,.5,1.1)*seg(2.7-t,0,.5);o.r=['Head',.072,-.108+y*.008,-.168];o.ch=[-4*y,0,0];o.hd=[-9*y+4*seg(t,2.6,3.0)*seg(3.4-t,0,.3),0,-5];o.ey=y>.3?1:0;o.dn=-.008*y}},
   {d:3.8,f(t,o){o.fl=.12;o.pt=1;o.qr=QNR;o.ql=QNL;const s=Math.sin(t*1.35),w=seg(t,.5,.8)*seg(2.5-t,0,.3);o.r=['spine_03',.128+Math.sin(t*9)*.010*w,-.046+Math.abs(Math.sin(t*4.5))*.006*w,-.262+Math.cos(t*6.3)*.008*w];o.l=['spine_03',-.082,-.100,-.235];o.ch=[4,0,0];o.hd=[16-10*pulse(t,2.7,.4),s*9,-4];o.gz=[s*.28,-.30+.4*pulse(t,2.7,.4)]}}],
  iwato:[{d:2.8,f(t,o){o.fr=.10;const a=seg(t,.15,.65),b=seg(t,.75,1.25);o.r=b<=0?['Head',.115,-.030,-.02]:['Head',.115+b*.20,-.030-b*.10,-.02+b*.11];o.ch=[-3*b,-8*b,0];o.hd=[-6*b,12*a-26*b,6*a-9*b];o.gz=[-.1*b,0];o.ey=pulse(t,1.0,.22)>.5?1:0;o.whip=pulse(t,1.0,.12)}},
-  {d:3.6,f(t,o){o.fr=o.fl=.08;const k=seg(t,.1,.7),b=seg(t,.8,1.3)*seg(3.1-t,0,.5);o.r=['spine_03',.012,-.045,-.205];o.l=['spine_03',-.012,-.045,-.205];o.ch=[5*b,0,0];o.hd=[13*b,0,0];o.ey=b>.4?1:0}}],
+  {d:3.6,f(t,o){o.fr=o.fl=.04;o.qr=QPR;o.ql=QPL;const k=seg(t,.1,.7),b=seg(t,.8,1.3)*seg(3.1-t,0,.5);o.r=['spine_03',.019,-.070,-.245];o.l=['spine_03',-.019,-.070,-.245];o.ch=[5*b,0,0];o.hd=[13*b,0,0];o.ey=b>.4?1:0}}],
  iwato2:[{d:2.6,f(t,o){o.fr=.45;const a=seg(t,.1,.55),b=seg(t,.75,1.05)*seg(2.0-t,0,.3);o.r=['Head',.135,.165-b*.014,-.045];o.ch=[3*b,4*a,-3*a];o.hd=[10*b,6*a,-8*a];o.dn=.012*b;o.joy=t>1.0}},
-  {d:2.9,f(t,o){o.fr=o.fl=.70;const k=seg(t,.1,.55),b=seg(t,.55,1.0)*seg(2.5-t,0,.45);o.r=['pelvis',.245,-.030,-.040];o.l=['pelvis',-.245,-.030,-.040];o.dn=.065*b;o.ch=[7*b,0,4*b];o.hd=[12*b,0,-7*b];o.joy=t>.9}}]},ACO={};
+  {d:2.9,f(t,o){o.fr=o.fl=.70;const k=seg(t,.1,.55),b=seg(t,.55,1.0)*seg(2.5-t,0,.45);o.qr=QSR;o.ql=QSL;o.r=['pelvis',.285,-.020+b*.045,-.060];o.l=['pelvis',-.285,-.020+b*.045,-.060];o.dn=.065*b;o.ch=[7*b,0,4*b];o.hd=[12*b,0,-7*b];o.joy=t>.9}}]},ACO={};
 // 手のひらの上に浮かぶ小さな星（ミハリのしぐさ）
 let STG=null;const starGeo=()=>{if(!STG){const a=[],k=(x,y,z)=>a.push(x,y,z);for(let i=0;i<8;i++){const r0=i%2?.012:.040,r1=i%2?.040:.012,t0=i*Math.PI/4,t1=t0+Math.PI/4,p=[Math.sin(t0)*r0,Math.cos(t0)*r0],q=[Math.sin(t1)*r1,Math.cos(t1)*r1];for(const z of[.010,-.010]){k(0,0,z);if(z>0){k(...q,0);k(...p,0)}else{k(...p,0);k(...q,0)}}}STG=new T.BufferGeometry();STG.setAttribute('position',new T.Float32BufferAttribute(a,3));STG.computeVertexNormals()}return STG};
 function palmStar(m,o,dt){if(!o.star){if(m.star)m.star.visible=false;return}starGeo();
@@ -536,7 +536,7 @@ function pose(a,dt){const m=a.m,R=m.root,vx=a.vel.x,vz=a.vel.z;DEL.fill(null);us
  // 足の目標
  const FT=[];for(const [i,S]of[[0,'_l'],[1,'_r']]){const g=i?1:-1,o=[0,0,0,0],add=(w,z,y,p,x)=>{if(w<=0)return;o[0]+=z*w;o[1]+=y*w;o[2]+=p*w;o[3]+=x*w},uf=u+(i?0:.5);
   // 立つ：左足を少し前、右足は後ろで少し外向き
-  const st=wG*(1-cr),sc=wG*cr;if(a.sp){const q=(STN[a.sp]||STN.hip)[i?0:1];add(st*id,q[0],ANK+q[1],q[2],q[3])}else add(st*id,i?-.105:.085,ANK,0,g*(a.hol?.074:.090)+(a.hol?.012:0));for(const [w,G]of[[wk,GG.walk],[jg,GG.jog],[sr,GG.sprint]])if(w*st>.001){const f=gaitFoot(G,uf,H);add(w*st,...f,g*(.074-.026*sr))}
+  const st=wG*(1-cr),sc=wG*cr;if(a.sp){const q=(STN[a.sp]||STN.hip)[i?0:1];add(st*id,q[0],ANK+q[1],q[2],q[3])}else add(st*id,a.hol?(i?-.105:.085):(i?-.165:.135),ANK,0,g*(a.hol?.074:.098)+(a.hol?.012:0));for(const [w,G]of[[wk,GG.walk],[jg,GG.jog],[sr,GG.sprint]])if(w*st>.001){const f=gaitFoot(G,uf,H);add(w*st,...f,g*(.074-.026*sr))}
   add(sc*id,i?-.24:.17,i?ANK+.075:ANK,i?-46:0,g*.105);if(sc*mv>.001)add(sc*mv,...gaitFoot(GG.sneak,uf,H),g*.09);
   // 空中：上りは片ひざを引き上げ、下りは足をそろえて着地に備える
   if(wA>.001){const q=legFK(H,...(i?[lerp(16,70,up),lerp(36,96,up)]:[lerp(30,-6,up),lerp(52,34,up)]));add(wA,q[0],q[1],lerp(-14,-38,up),g*.085)}
